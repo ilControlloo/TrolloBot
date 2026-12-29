@@ -29,6 +29,13 @@
   .riga2>*,.riga3>*,.cmdRiga>*,.riga>*,.riga label>*,.zonaFile,.toggle>*{min-width:0}
   .riga,.card,.riga3>div,.riga2>div{max-width:100%}.aiuto,.msg,.vuoto,.ok,.ko{overflow-wrap:anywhere}
   @media (max-width:560px){#rapSuono,#rapAnim{width:100%}#cardRapidoFile,.riga3:has(#rapSuono){grid-template-columns:1fr}.toggle{flex-wrap:wrap}}
+  .cerca [hidden],#cercaRis[hidden]{display:none !important}.cerca{position:relative;margin:8px 0 4px}.cerca input{width:100%;padding:.6em 2.8em .6em .9em;border-radius:999px}
+  .cerca>button{position:absolute;right:5px;top:50%;transform:translateY(-50%);margin:0;padding:.35em .7em;background:none;border:0;color:#aba497}
+  #cercaRis{position:absolute;left:0;right:0;top:calc(100% + 6px);max-height:min(62vh,520px);overflow-y:auto;background:#141312;border:1px solid #e5132b;border-radius:14px;padding:6px;box-shadow:0 14px 34px rgba(0,0,0,.75);z-index:30}
+  #cercaRis h3{margin:8px 8px 4px;font-size:.78rem;letter-spacing:.05em;text-transform:uppercase;color:#aba497}
+  #cercaRis button{display:block;width:100%;margin:0;padding:.6em .7em;background:none;border:0;border-radius:9px;text-align:left;color:#efe9dc;font-weight:700;overflow-wrap:anywhere}
+  #cercaRis button:hover,#cercaRis button:focus-visible{background:#2a2826}#cercaRis small{display:block;font-weight:500;color:#aba497;margin-top:.15em}
+  .trovato{outline:3px solid #e5132b;outline-offset:3px;border-radius:12px}.riga,.alertBox,.card,.voce,label,summary{scroll-margin-top:190px}
   #cardVisti:not([data-pieno]){display:none !important}
   .grande{width:100%;justify-content:center;font-size:1.1rem;padding:.9em;margin-top:14px}button:disabled{opacity:.5;cursor:default}
   .visti button{margin:4px 6px 0 0}
@@ -154,6 +161,8 @@
   <div class="testataDentro">
     <h1 class="logo" aria-label="TrolloBot"><svg class="logoIngr" viewBox="-100 -100 200 200" aria-hidden="true"><g class="ingr"><path fill="#efe9dc" d="M-16.17 -63.99L-12.00 -92.00L12.00 -92.00L16.17 -63.99A66 66 0 0 1 33.81 -56.68L56.57 -73.54L73.54 -56.57L56.68 -33.81A66 66 0 0 1 63.99 -16.17L92.00 -12.00L92.00 12.00L63.99 16.17A66 66 0 0 1 56.68 33.81L73.54 56.57L56.57 73.54L33.81 56.68A66 66 0 0 1 16.17 63.99L12.00 92.00L-12.00 92.00L-16.17 63.99A66 66 0 0 1 -33.81 56.68L-56.57 73.54L-73.54 56.57L-56.68 33.81A66 66 0 0 1 -63.99 16.17L-92.00 12.00L-92.00 -12.00L-63.99 -16.17A66 66 0 0 1 -56.68 -33.81L-73.54 -56.57L-56.57 -73.54L-33.81 -56.68A66 66 0 0 1 -16.17 -63.99Z"/></g><path fill="#0e0e0e" d="M-50 0Q0 -56 50 0Q0 56 -50 0Z"/><circle r="21" fill="#e5132b"/><circle r="9" fill="#0e0e0e"/></svg><span class="logoTesto">TROLLO<b>BOT</b></span></h1>
     <p class="aiuto" id="versioneTesto" style="margin:0"></p>
+    <div class="cerca" id="cercaBox"><input type="text" inputmode="search" enterkeyhint="search" id="cercaTutto" placeholder="🔎 Cerca comandi, riscattabili, file…" aria-label="Cerca in tutto TrolloBot" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <button type="button" id="cercaX" aria-label="Cancella la ricerca" hidden>✕</button><div id="cercaRis" hidden></div></div>
   </div>
   <nav class="schede" id="schede">
     <button type="button" data-tab="rapido">⚡ Rapido</button>
@@ -517,7 +526,7 @@
 </div>
 
 <script>
-const VERSIONE = '2026-12-29d';
+const VERSIONE = '2026-12-29e';
 // Cartella del sito. Aperta dal file sul PC (TrolloBot-pannello / TrolloBot-OBS) la dice il file stesso.
 const BASE = window.TROLLO_BASE || (location.origin + location.pathname.replace(/[^/]*$/, ''));
 const LOCALE = !!window.TROLLO_BASE;   // aperta dal PC: può parlare con Streamer.bot sulla rete di casa
@@ -1324,7 +1333,7 @@ function aggiungiRisc(piatt){
   // senza suono: se colleghi un video si sente il suo audio; se lasci tutto vuoto parte il suono base dei riscattabili
   S.riscattabili.push({ nome: '', file: '', img: '', piatt, vol: 1, tts: false });
   disegnaRisc(); salva();
-  const inputs = $('listaRisc').querySelectorAll('input[type=text]'); inputs[inputs.length - 1]?.focus();
+  $('listaRisc').querySelector(':scope > .riga:last-child input')?.focus();
 }
 $('aggiungiRisc').onclick = () => aggiungiRisc('tutte');
 $('aggiungiRiscKick').onclick = () => aggiungiRisc('kick');
@@ -1495,9 +1504,9 @@ function altriVideo(r){
   const disegna = () => {
     box.innerHTML = '';
     (r.altri || []).forEach((f, i) => {
-      const g = document.createElement('div'); g.className = 'riga2'; g.style.gridTemplateColumns = '1fr auto';
+      const g = document.createElement('div'); g.style.cssText = 'display:flex;gap:6px;align-items:center;margin:6px 0';
       g.append(selectAudio(f, v => { r.altri[i] = v; salva(); }, 'video a caso', 'anim'), bottone('✕', 'sec piccolo', () => { r.altri.splice(i, 1); disegna(); salva(); }));
-      box.append(g);
+      g.firstChild.style.flex = '1'; box.append(g);
     });
     if (r.img || (r.altri || []).length) box.append(bottone('🎲 Aggiungi un altro video (ne esce uno a caso)', 'volBtn', () => { r.altri = [...(r.altri || []), '']; disegna(); }));
   };
@@ -1511,7 +1520,7 @@ $('esempioBatteria').onclick = () => {
 $('aggiungiCmd').onclick = () => {
   S.comandi.push({ c: '', file: '', img: '', cd: 30, r: '' });
   disegnaCmd(); salva();
-  const ins = $('listaCmd').querySelectorAll('input[type=text]'); ins[ins.length - 1]?.focus();
+  $('listaCmd').querySelector(':scope > .riga:last-child input')?.focus();
 };
 $('riquadroCmd').checked = !!S.comandiRiquadro;
 $('riquadroCmd').onchange = e => { S.comandiRiquadro = e.target.checked; salva(); };
@@ -2104,6 +2113,81 @@ function mostraTab(t){
 }
 document.querySelectorAll('.schede button').forEach(b => { b.onclick = () => mostraTab(b.dataset.tab); });
 document.addEventListener('click', e => { const a = e.target.closest('[data-vai]'); if (a){ e.preventDefault(); mostraTab(a.dataset.vai); } });
+
+// ---------- RICERCA IN TUTTO ----------
+const perCerca = x => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+// porta alla voce trovata: apre la scheda giusta, scorre fin lì e la evidenzia
+function vaiA(tab, trova){
+  chiudiCerca(); $('cercaTutto').blur(); mostraTab(tab);
+  setTimeout(() => {
+    const el = trova && trova(); if (!el) return;
+    for (let d = el.closest('details'); d; d = d.parentElement.closest('details')) d.open = true;
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    el.classList.add('trovato'); setTimeout(() => el.classList.remove('trovato'), 2600);
+  }, 60);
+}
+function trovaRigaFile(f){
+  const box = $('eliminaBox'), righe = () => [...box.querySelectorAll('.voce')];
+  if (collegato()){
+    if (!box.offsetParent || !righe().length) $('gestisciAudio').click();
+    const r = righe()[[...altriFiles, ...audioFiles].indexOf(f)]; if (r && r.offsetParent) return r;
+  }
+  return [...document.querySelectorAll('#listaEffetti > .riga')].find(x => perCerca(x.textContent).includes(perCerca(nomeBello(f)))) || document.querySelector('.card[data-tab="file"]');
+}
+function risultatiCerca(q){
+  const parole = perCerca(q).split(/\s+/).filter(Boolean); if (!parole.length) return [];
+  const si = (...t) => { const x = perCerca(t.flat().filter(Boolean).join(' ')); return parole.every(p => x.includes(p)); };
+  const riga = (box, i) => () => document.querySelectorAll(box)[i];
+  const media = (...l) => l.flat().filter(Boolean).map(f => (ANIM_RE.test(f) ? '🎬 ' : '🎵 ') + nomeBello(f)).join(' · ');
+  const nomeUguale = n => perCerca(n).includes(parole.join(' '));   // prima chi ha la parola nel nome
+  const ordina = l => l.sort((a, b) => nomeUguale(b.n) - nomeUguale(a.n));
+  const gruppi = [];
+  gruppi.push(['💬 Comandi', ordina(S.comandi.map((c, i) => ({ c, i })).filter(({ c }) => si(c.c, c.file, c.img, c.r, c.az, (c.acc || {}).si, (c.acc || {}).no))
+    .map(({ c, i }) => ({ n: normCmd(c.c) || '(senza nome)', s: [media(c.file, c.img), c.r].filter(Boolean).join(' · '), go: () => vaiA('comandi', riga('#listaCmd > .riga', i)) })))]);
+  gruppi.push(['🎁 Riscattabili', ordina(S.riscattabili.map((r, i) => ({ r, i })).filter(({ r }) => si(r.nome, r.file, r.img, r.altri, r.az, (r.acc || {}).si, (r.acc || {}).no))
+    .map(({ r, i }) => ({ n: r.nome || '(senza nome)', s: media(r.file, r.img, r.altri || []), go: () => vaiA('riscattabili', riga('#listaRisc > .riga', i)) })))]);
+  gruppi.push(['🔔 Alert', Object.keys(NOMI).map((k, i) => ({ k, i })).filter(({ k }) => si('alert', NOMI[k], S.suoni[k], S.immagini[k]) && si(NOMI[k], S.suoni[k], S.immagini[k]))
+    .map(({ k, i }) => ({ n: NOMI[k], s: (S.attivi[k] === false ? 'spento' : 'acceso') + (S.suoni[k] || S.immagini[k] ? ' · ' + media(S.suoni[k], S.immagini[k]) : ''), go: () => vaiA('alert', riga('#listaFissi .alertBox', i)) }))]);
+  gruppi.push(['🎵 File', [...new Set([...audioFiles, ...altriFiles])].filter(f => si(f, nomeBello(f))).map(f => ({ n: (ANIM_RE.test(f) ? '🎬 ' : AUDIO_RE.test(f) ? '🎵 ' : '📄 ') + f,
+    s: [...S.comandi.filter(c => [c.file, c.img].includes(f)).map(c => normCmd(c.c)), ...S.riscattabili.filter(r => [r.file, r.img, ...(r.altri || [])].includes(f)).map(r => r.nome), ...Object.keys(NOMI).filter(k => [S.suoni[k], S.immagini[k]].includes(f)).map(k => NOMI[k])].join(', ') || 'non usato',
+    go: () => vaiA('file', () => trovaRigaFile(f)) }))]);
+  gruppi.push(['🚫 Utenti esclusi', S.esclusi.map((n, i) => ({ n, i })).filter(({ n }) => si(n)).map(({ n, i }) => ({ n, s: 'escluso da tutto', go: () => vaiA('accessi', riga('#listaEsclusi > .voce', i)) }))]);
+  // schede e impostazioni della pagina
+  const visti = new Set(), imp = [];
+  document.querySelectorAll('.schede button').forEach(b => { if (si(b.textContent)) imp.push({ n: b.textContent.trim(), s: 'scheda', go: () => vaiA(b.dataset.tab) }); });
+  document.querySelectorAll('.card[data-tab] h2, .card[data-tab] label, .card[data-tab] summary').forEach(e => {
+    if (e.closest('#listaCmd,#listaRisc,#listaFissi,#listaEffetti,#rapSuono,#rapAnim,#rapAccesso')) return;
+    const tab = e.closest('.card').dataset.tab, b = document.querySelector(`.schede [data-tab="${tab}"]`), n = e.textContent.replace(/\s+/g, ' ').trim();
+    if (!b || !n || visti.has(tab + n) || !si(n)) return; visti.add(tab + n);
+    imp.push({ n: n.length > 90 ? n.slice(0, 88) + '…' : n, s: 'in ' + b.textContent.trim(), go: () => vaiA(tab, () => e.tagName === 'H2' ? e.closest('.card') : e) });
+  });
+  gruppi.push(['⚙️ Impostazioni', imp]);
+  return gruppi.filter(g => g[1].length);
+}
+const tuttiAperti = new Set();
+function mostraCerca(){
+  const q = $('cercaTutto').value, box = $('cercaRis'); $('cercaX').hidden = !q;
+  if (!q.trim()){ box.hidden = true; return; }
+  box.innerHTML = ''; const g = risultatiCerca(q);
+  if (!g.length) box.innerHTML = '<div class="vuoto" style="margin:8px">Non ho trovato niente.</div>';
+  g.forEach(([titolo, voci]) => {
+    const h = document.createElement('h3'); h.textContent = titolo + ' · ' + voci.length; box.append(h);
+    const max = tuttiAperti.has(titolo) ? voci.length : 6;
+    voci.slice(0, max).forEach(v => { const b = document.createElement('button'); b.type = 'button'; b.textContent = v.n; if (v.s){ const s = document.createElement('small'); s.textContent = v.s.length > 110 ? v.s.slice(0, 108) + '…' : v.s; b.append(s); } b.onclick = v.go; box.append(b); });
+    if (voci.length > max){ const b = document.createElement('button'); b.type = 'button'; b.textContent = '＋ Altri ' + (voci.length - max); b.style.color = '#ff6b7c'; b.onclick = e => { e.stopPropagation(); tuttiAperti.add(titolo); mostraCerca(); }; box.append(b); }
+  });
+  box.hidden = false; 
+}
+function chiudiCerca(){ $('cercaRis').hidden = true; tuttiAperti.clear(); }
+$('cercaTutto').oninput = () => { tuttiAperti.clear(); mostraCerca(); $('cercaRis').scrollTop = 0; };
+$('cercaTutto').onfocus = mostraCerca;
+$('cercaTutto').onkeydown = e => {
+  if (e.key === 'Escape'){ $('cercaTutto').value = ''; mostraCerca(); }
+  else if (e.key === 'Enter'){ e.preventDefault(); $('cercaRis').querySelector('button')?.click(); }
+  else if (e.key === 'ArrowDown'){ e.preventDefault(); $('cercaRis').querySelector('button')?.focus(); }
+};
+$('cercaX').onclick = () => { $('cercaTutto').value = ''; mostraCerca(); $('cercaTutto').focus(); };
+document.addEventListener('click', e => { if (!e.target.closest('#cercaBox')) chiudiCerca(); });
 
 // ---------- RIEPILOGO COLLEGAMENTI ----------
 function aggiornaRiepilogo(){
