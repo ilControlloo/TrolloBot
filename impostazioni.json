@@ -1,6 +1,6 @@
 {
  "versione": 1,
- "salvato": "2026-12-29T17:06:59.000Z",
+ "salvato": "2026-12-29T17:46:59.052Z",
  "impostazioni": {
   "sb": {
    "host": "192.168.0.2",
@@ -177,6 +177,8 @@
    ]
   },
   "riscattabiliAcc": {},
+  "riscattabiliIntero": {},
+  "alertIntero": {},
   "esclusi": [
    "bloodcrown_"
   ],
@@ -417,6 +419,20 @@
     "a": "",
     "cd": 0,
     "r": "CLICCA IL LINK PER PARTECIPARE AL GIVEAWAY🎁È GRATIS🎁https://www.cdkeyit.it/giveaway/ilcontrolloo/capodanno/hgI6r-356220411/"
+   },
+   {
+    "c": "!cuzzimma",
+    "s": "",
+    "a": "",
+    "cd": 30,
+    "r": "{utente}  ha la benedizione di Santa Cuzzi al {numero}%"
+   },
+   {
+    "c": "!trolliente",
+    "s": "",
+    "a": "",
+    "cd": 10,
+    "r": "🔋 {bersaglio} ha il Trolliente Cuzzativo di: {numero}!"
    }
   ],
   "comandiRiquadro": false,
@@ -475,9 +491,7 @@
   "ttsNome": false,
   "ttsVel": 1,
   "ttsMax": 150,
-  "ttsVietate": "",
-  "riscattabiliIntero": {},
-  "alertIntero": {}
+  "ttsVietate": ""
  },
  "pagina": {}
 }
