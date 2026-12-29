@@ -1,6 +1,6 @@
 {
  "versione": 1,
- "salvato": "2026-12-29T17:55:03.991Z",
+ "salvato": "2026-12-29T18:36:57.785Z",
  "impostazioni": {
   "sb": {
    "host": "192.168.0.2",
@@ -269,6 +269,12 @@
   "ttsRiscNome": false,
   "effetti": {},
   "comandi": [
+   {
+    "c": "!wtf",
+    "s": "",
+    "a": "dramatic-look.mp4",
+    "cd": 30
+   },
    {
     "c": "!bonobo",
     "s": "",
