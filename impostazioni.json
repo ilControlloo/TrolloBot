@@ -1,6 +1,6 @@
 {
  "versione": 1,
- "salvato": "2026-12-29T21:26:23.350Z",
+ "salvato": "2026-12-29T22:44:51.251Z",
  "impostazioni": {
   "sb": {
    "host": "192.168.0.2",
@@ -267,8 +267,21 @@
    "ruota": 1
   },
   "ttsRiscNome": false,
-  "effetti": {},
+  "effetti": {
+   "72d1f3d88d519826ce03d4b095348a0f.mp4": {
+    "modo": "verde",
+    "colore": "#00ff00",
+    "tol": 0.4,
+    "morb": 0.08
+   }
+  },
   "comandi": [
+   {
+    "c": "!ecco",
+    "s": "",
+    "a": "72d1f3d88d519826ce03d4b095348a0f.mp4",
+    "cd": 30
+   },
    {
     "c": "!colpadi",
     "s": "colpa-di-salvini-matteo-salvini.mp3",
