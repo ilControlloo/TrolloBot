@@ -1,6 +1,6 @@
 {
  "versione": 1,
- "salvato": "2026-12-29T17:01:11.000Z",
+ "salvato": "2026-12-29T17:06:59.000Z",
  "impostazioni": {
   "sb": {
    "host": "192.168.0.2",
@@ -14,7 +14,7 @@
    "jumpscare-3-negative.webm": 0.39,
    "martina.webm": 0.28,
    "maledetti.webm": 0.53,
-   "sayan.mp4": 0.31,
+   "sayan.webm": 0.31,
    "paura.mp4": 0.47
   },
   "pos": {
@@ -96,19 +96,19 @@
     "w": 41.04,
     "h": 41.02
    },
-   "pugni.mp4": {
+   "pugni.webm": {
     "x": 0,
     "y": 0,
     "w": 100,
     "h": 100
    },
-   "oh.mp4": {
+   "oh.webm": {
     "x": 0,
     "y": 0.04,
     "w": 100,
     "h": 99.92
    },
-   "sayan.mp4": {
+   "sayan.webm": {
     "x": 40.69,
     "y": 25.09,
     "w": 40.96,
@@ -126,13 +126,13 @@
      0
     ]
    },
-   "pubblicita-1-assorbenti.mp4": {
+   "pubblicita-1-assorbenti.webm": {
     "x": 15.55,
     "y": 0,
     "w": 84.38,
     "h": 100
    },
-   "pubblicita-2-trollotina.mp4": {
+   "pubblicita-2-trollotina.webm": {
     "x": 50.73,
     "y": 31.85,
     "w": 40.7,
@@ -156,7 +156,7 @@
      0
     ]
    },
-   "182879-869766891-medium.mp4": {
+   "bonobo.webm": {
     "m": "schermo"
    }
   },
@@ -172,7 +172,7 @@
     "jumpscare-6-headless.webm"
    ],
    "Pubblicità": [
-    "pubblicita-2-trollotina.mp4",
+    "pubblicita-2-trollotina.webm",
     "pubblicita-3-streaming.mov"
    ]
   },
@@ -230,7 +230,7 @@
   "riscattabiliImg": {
    "Cuzzi Blessing": "cuzzi-blessing.webm",
    "Jumpscare": "jumpscare-1-springtrap.webm",
-   "Pubblicità": "pubblicita-1-assorbenti.mp4"
+   "Pubblicità": "pubblicita-1-assorbenti.webm"
   },
   "riscattabiliPiatt": {},
   "riscattabiliVol": {
@@ -265,49 +265,12 @@
    "ruota": 1
   },
   "ttsRiscNome": false,
-  "effetti": {
-   "pugni.mp4": {
-    "modo": "verde",
-    "colore": "#00ff00",
-    "tol": 0.4,
-    "morb": 0.08
-   },
-   "oh.mp4": {
-    "modo": "verde",
-    "colore": "#00ff00",
-    "tol": 0.4,
-    "morb": 0.08
-   },
-   "sayan.mp4": {
-    "modo": "verde",
-    "colore": "#00ff00",
-    "tol": 0.4,
-    "morb": 0.08
-   },
-   "pubblicita-1-assorbenti.mp4": {
-    "modo": "verde",
-    "colore": "#00ff00",
-    "tol": 0.4,
-    "morb": 0.08
-   },
-   "pubblicita-2-trollotina.mp4": {
-    "modo": "verde",
-    "colore": "#00ff00",
-    "tol": 0.4,
-    "morb": 0.08
-   },
-   "182879-869766891-medium.mp4": {
-    "modo": "verde",
-    "colore": "#00ff00",
-    "tol": 0.4,
-    "morb": 0.08
-   }
-  },
+  "effetti": {},
   "comandi": [
    {
     "c": "!bonobo",
     "s": "",
-    "a": "182879-869766891-medium.mp4",
+    "a": "bonobo.webm",
     "cd": 30,
     "intero": true
    },
@@ -385,7 +348,7 @@
    {
     "c": "!oh",
     "s": "",
-    "a": "oh.mp4",
+    "a": "oh.webm",
     "cd": 100
    },
    {
@@ -397,7 +360,7 @@
    {
     "c": "!pugni",
     "s": "",
-    "a": "pugni.mp4",
+    "a": "pugni.webm",
     "cd": 100
    },
    {
@@ -410,7 +373,7 @@
    {
     "c": "!sayan",
     "s": "",
-    "a": "sayan.mp4",
+    "a": "sayan.webm",
     "cd": 100
    },
    {
