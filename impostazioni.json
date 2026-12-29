@@ -1,6 +1,6 @@
 {
  "versione": 1,
- "salvato": "2026-12-29T20:57:49.000Z",
+ "salvato": "2026-12-29T21:03:59.013Z",
  "impostazioni": {
   "sb": {
    "host": "192.168.0.2",
@@ -269,6 +269,12 @@
   "ttsRiscNome": false,
   "effetti": {},
   "comandi": [
+   {
+    "c": "!28cm",
+    "s": "",
+    "a": "28-centimetri-duri.mp4",
+    "cd": 30
+   },
    {
     "c": "!scopare",
     "s": "",
