@@ -131,7 +131,7 @@
 })();
 </script>
 <script>
-const VERSIONE = '2026-12-29c';
+const VERSIONE = '2026-12-29f';
 // Cartella del sito. Aperta dal file sul PC (TrolloBot-pannello / TrolloBot-OBS) la dice il file stesso.
 const BASE = window.TROLLO_BASE || (location.origin + location.pathname.replace(/[^/]*$/, ''));
 const LOCALE = !!window.TROLLO_BASE;   // aperta dal PC: può parlare con Streamer.bot sulla rete di casa
@@ -837,13 +837,21 @@ const urlFile = f => /^(https?|blob):/.test(f) ? f : BASE + encodeURIComponent(f
       const resto = String(testo).trim().slice(String(testo).trim().split(/\s+/)[0].length).trim();
       const frase = componiRisposta(risposta, nome, resto, piattaforma);
       if (ANTEPRIMA) accoda({ id: 'risp-' + id, tipo: 'info', titolo: '💬 Risposta in chat', nome: frase, dettaglio: parola, piattaforma });
-      else scriviInChat(frase, piattaforma, 'cmd-' + id);
+      else spezza(frase).forEach((p, i) => setTimeout(() => scriviInChat(p, piattaforma, 'cmd-' + id + '-' + i), i * 1300));
     }
     // senza suono né animazione (ma con la risposta) non serve l'alert a schermo
     if (cmd.az && !cmd.s && !cmd.a){ lanciaAzione(cmd.az, { nome, piattaforma, input: String(testo).trim().split(/\s+/).slice(1).join(' ') }); return; }
     if (!cmd.s && !cmd.a) return;
     accoda({ id: 'cmd-' + id, tipo: 'comando', titolo: 'Comando', nome, dettaglio: parola, comando: cmd, piattaforma, input: String(testo).trim().split(/\s+/).slice(1).join(' ') });
   }
+// {comandi} nelle risposte: l'elenco si scrive da solo, sempre aggiornato. {comandi:minchia, altro} aggiunge anche comandi che stanno fuori da TrolloBot
+const inElenco = c => { if (c.lista !== undefined) return !!c.lista;
+  const a = c.acc || {}, gr = a.gr || [];
+  return !!(c.s || c.a || c.file || c.img) && !gr.includes('streamer') && !(gr.length === 1 && gr[0] === 'mod') && !(!gr.length && (a.si || []).length); };
+function elencoComandi(lista, extra){
+  const n = [...(lista || []).filter(c => normCmd(c.c) && inElenco(c)).map(c => normCmd(c.c)), ...String(extra || '').split(/[\s,]+/).filter(Boolean).map(normCmd)].map(x => x.replace(/^!+/, ''));
+  return [...new Set(n)].sort((a, b) => a.localeCompare(b, 'it')).map(x => '❗' + x).join(' ');
+}
   // risposta di un comando (uguale in index.html):
   // {utente} chi lo usa · {bersaglio} chi è scritto dopo il comando (o chi lo usa) · {testo} quello scritto dopo
   // {numero} da 1 a 100 · {numero:5-50} · {scegli:sì|no|forse} · {piattaforma}
@@ -852,14 +860,20 @@ const urlFile = f => /^(https?|blob):/.test(f) ? f : BASE + encodeURIComponent(f
       const u = new Uint32Array(1); (window.crypto || crypto).getRandomValues(u); return a + (u[0] % (b - a + 1)); };
     const bersaglio = (String(resto || '').split(/\s+/)[0] || '').replace(/^@+/, '') || utente;
     return String(modello)
+      .replace(/\{comandi(?::([^}]*))?\}/gi, (_, e) => elencoComandi(C.comandi, e))
       .replace(/\{numero(?::\s*(-?\d+)\s*-\s*(-?\d+))?\}/gi, (_, a, b) => String(a !== undefined ? casuale(Number(a), Number(b)) : casuale(1, 100)))
       .replace(/\{scegli:([^}]*)\}/gi, (_, l) => { const v = l.split('|').map(x => x.trim()).filter(Boolean); return v.length ? v[casuale(0, v.length - 1)] : ''; })
       .replace(/\{utente\}/gi, utente || '')
       .replace(/\{bersaglio\}/gi, bersaglio || '')
       .replace(/\{testo\}/gi, String(resto || ''))
       .replace(/\{piattaforma\}/gi, String(piattaforma || '').toLowerCase() === 'kick' ? 'Kick' : 'Twitch')
-      .slice(0, 480);
+      .slice(0, 1400);
   }
+  // la chat accetta al massimo 500 caratteri: un elenco lungo diventa più messaggi, senza tagliare un comando a metà
+  function spezza(t){ const v = []; let r = [...String(t)];
+    while (r.length > 480 && v.length < 2){ let k = r.lastIndexOf(' ', 480); if (k < 200) k = 480; v.push(r.slice(0, k).join('').trim()); r = r.slice(k); }
+    v.push(r.slice(0, 480).join('').trim()); return v.filter(Boolean); }
+
   // "!premi A, B, C" · "!premi 3 Testo" · "!premi reset" · "!premi" (mostra i premi)
   function cambiaPremi(resto, nome, piattaforma, id){
     const info = (titolo, testo) => accoda({ id: 'premi-' + id, tipo: 'info', titolo, nome: testo, dettaglio: 'da ' + nome, piattaforma });

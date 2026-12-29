@@ -341,6 +341,7 @@
         <code>{utente}</code> chi ha usato il comando · <code>{bersaglio}</code> il nome scritto dopo il comando (es. <code>!batteria @Mario</code> → Mario), se non c'è è chi l'ha usato<br>
         <code>{numero}</code> un numero a caso da 1 a 100 · <code>{numero:1-10}</code> a caso tra due numeri<br>
         <code>{scegli:sì|no|forse}</code> una a caso tra queste · <code>{testo}</code> tutto quello scritto dopo il comando<br>
+        📋 <code>{comandi}</code> l'elenco dei comandi, che si aggiorna da solo · <code>{comandi:minchia}</code> ci aggiunge anche un comando che sta in Streamer.bot<br>
         Esempio: <code>🔋 {bersaglio} ha il {numero}% di batteria!</code><br>
         La risposta la scrive Streamer.bot nella chat da cui è arrivato il comando, Twitch o Kick.
         Se il comando ha solo la risposta, a schermo non compare niente.</p>
@@ -526,7 +527,7 @@
 </div>
 
 <script>
-const VERSIONE = '2026-12-29e';
+const VERSIONE = '2026-12-29f';
 // Cartella del sito. Aperta dal file sul PC (TrolloBot-pannello / TrolloBot-OBS) la dice il file stesso.
 const BASE = window.TROLLO_BASE || (location.origin + location.pathname.replace(/[^/]*$/, ''));
 const LOCALE = !!window.TROLLO_BASE;   // aperta dal PC: può parlare con Streamer.bot sulla rete di casa
@@ -620,7 +621,7 @@ function perOverlay(){
     zoomAnim: S.zoomAnim, alertScritta: S.alertScritta, scrittaZoom: S.scrittaZoom ?? 1, volumi: S.volumi, ttsRiscNome: S.ttsRiscNome !== false,
     effetti: Object.fromEntries(Object.entries(S.effetti).filter(([f, e]) => e && (e.modo === 'verde' || e.modo === 'doppio'))),
     comandi: S.comandi.map(c => ({ c: normCmd(c.c), s: c.file || '', a: c.img || '', cd: Math.max(0, Number(c.cd) || 0),
-      ...(c.intero ? { intero: true } : {}), ...(accPieno(c.acc) ? { acc: c.acc } : {}), ...(c.az ? { az: c.az } : {}), ...(Number(c.sec) > 0 ? { sec: Number(c.sec) } : {}),
+      ...(c.lista !== undefined ? { lista: !!c.lista } : {}), ...(c.intero ? { intero: true } : {}), ...(accPieno(c.acc) ? { acc: c.acc } : {}), ...(c.az ? { az: c.az } : {}), ...(Number(c.sec) > 0 ? { sec: Number(c.sec) } : {}),
       ...(String(c.r || '').trim() ? { r: String(c.r).trim() } : {}),
       ...(c.v !== undefined && Number(c.v) !== 1 ? { v: Number(c.v) } : {}),
       ...(c.z !== undefined && Number(c.z) !== 1 ? { z: Number(c.z) } : {}) })).filter(c => c.c),
@@ -1386,23 +1387,32 @@ function disegnaCmd(){
     mostraEs();
     const volC = bottoneVolume(() => c.v ?? 1, v => { c.v = v; }, () => c.file || (VIDEO_RE.test(c.img || '') ? c.img : ''));
     const zoomC = bottoneZoom(() => c.z ?? 1, v => { c.z = v; });
-    riga.append(testa, avvisoGia(() => normCmd(c.c)), lab1, r1, lab2, anim, campoIntero(c), mutoC, volC, zoomC, campoSec(() => c.sec, v => { c.sec = v; }), lab3, risp, esRisp, campoAzione(() => c.az, v => { c.az = v; }), campoAccesso(c, true), r2);
+    riga.append(testa, avvisoGia(() => normCmd(c.c)), lab1, r1, lab2, anim, campoIntero(c), campoLista(c), mutoC, volC, zoomC, campoSec(() => c.sec, v => { c.sec = v; }), lab3, risp, esRisp, campoAzione(() => c.az, v => { c.az = v; }), campoAccesso(c, true), r2);
     box.appendChild(riga);
   });
 }
 // risposta di un comando (uguale in overlay.html)
+// {comandi} nelle risposte: l'elenco si scrive da solo, sempre aggiornato. {comandi:minchia, altro} aggiunge anche comandi che stanno fuori da TrolloBot
+const inElenco = c => { if (c.lista !== undefined) return !!c.lista;
+  const a = c.acc || {}, gr = a.gr || [];
+  return !!(c.s || c.a || c.file || c.img) && !gr.includes('streamer') && !(gr.length === 1 && gr[0] === 'mod') && !(!gr.length && (a.si || []).length); };
+function elencoComandi(lista, extra){
+  const n = [...(lista || []).filter(c => normCmd(c.c) && inElenco(c)).map(c => normCmd(c.c)), ...String(extra || '').split(/[\s,]+/).filter(Boolean).map(normCmd)].map(x => x.replace(/^!+/, ''));
+  return [...new Set(n)].sort((a, b) => a.localeCompare(b, 'it')).map(x => '❗' + x).join(' ');
+}
 function componiRisposta(modello, utente, resto, piattaforma){
   const casuale = (a, b) => { if (b < a) [a, b] = [b, a];
     const u = new Uint32Array(1); crypto.getRandomValues(u); return a + (u[0] % (b - a + 1)); };
   const bersaglio = (String(resto || '').split(/\s+/)[0] || '').replace(/^@+/, '') || utente;
   return String(modello)
+    .replace(/\{comandi(?::([^}]*))?\}/gi, (_, e) => elencoComandi(S.comandi, e))
     .replace(/\{numero(?::\s*(-?\d+)\s*-\s*(-?\d+))?\}/gi, (_, a, b) => String(a !== undefined ? casuale(Number(a), Number(b)) : casuale(1, 100)))
     .replace(/\{scegli:([^}]*)\}/gi, (_, l) => { const v = l.split('|').map(x => x.trim()).filter(Boolean); return v.length ? v[casuale(0, v.length - 1)] : ''; })
     .replace(/\{utente\}/gi, utente || '')
     .replace(/\{bersaglio\}/gi, bersaglio || '')
     .replace(/\{testo\}/gi, String(resto || ''))
     .replace(/\{piattaforma\}/gi, String(piattaforma || '').toLowerCase() === 'kick' ? 'Kick' : 'Twitch')
-    .slice(0, 480);
+    .slice(0, 1400);
 }
 function aggChatCmd(){}
 // ---------- ACCESSI ----------
@@ -1497,6 +1507,15 @@ function campoIntero(o, k = 'intero'){
   const c = document.createElement('input'); c.type = 'checkbox'; c.checked = !!o[k];
   c.onchange = () => { o[k] = c.checked; salva(); };
   l.append(c, document.createTextNode(' 🖥️ Video a schermo intero')); return l;
+}
+// compare nell'elenco {comandi}? Di base sì se ha un suono o un video ed è aperto agli spettatori
+function campoLista(c){
+  const l = document.createElement('label'); l.className = 'toggle ttsRisc'; l.style.gridColumn = '1 / -1';
+  const i = document.createElement('input'); i.type = 'checkbox'; i.checked = inElenco(c);
+  i.onchange = () => { delete c.lista; if (i.checked !== inElenco(c)) c.lista = i.checked; salva(); };
+  // se cambiano file o accesso senza una scelta a mano, la spunta segue
+  l.onpointerenter = l.onfocusin = () => { i.checked = inElenco(c); };
+  l.append(i, document.createTextNode(' 📋 Mostra nell\'elenco di !comandi')); return l;
 }
 // altri video dello stesso riscattabile: ogni volta ne esce uno a caso
 function altriVideo(r){
@@ -1822,7 +1841,7 @@ function applicaImpostazioni(U, pagina){
     S.riscattabili = Object.entries(U.riscattabili).map(([nome, file]) => ({ nome, file: file || '', img: img[nome] || '', piatt: pt[nome] || 'tutte',
       vol: vo[nome] ?? 1, zoom: zo[nome] ?? 1, tts: !!tt[nome], az: az[nome] || '', sec: se[nome] || 0, altri: [...(al[nome] || [])], intero: !!ri[nome], acc: { ...ACC_VUOTO(), ...(ac[nome] || {}) }, ...(sc[nome] !== undefined ? { scritta: !!sc[nome] } : {}) }));
   }
-  if (Array.isArray(U.comandi)) S.comandi = U.comandi.map(x => ({ c: x.c || '', file: x.s || '', img: x.a || '', acc: { ...ACC_VUOTO(), ...(x.acc || {}) }, cd: x.cd ?? 30, r: x.r || '', v: x.v ?? 1, z: x.z ?? 1, az: x.az || '', sec: x.sec || 0, intero: !!x.intero }));
+  if (Array.isArray(U.comandi)) S.comandi = U.comandi.map(x => ({ c: x.c || '', file: x.s || '', img: x.a || '', acc: { ...ACC_VUOTO(), ...(x.acc || {}) }, cd: x.cd ?? 30, r: x.r || '', v: x.v ?? 1, z: x.z ?? 1, az: x.az || '', sec: x.sec || 0, intero: !!x.intero, ...(x.lista !== undefined ? { lista: !!x.lista } : {}) }));
   if (U.ruota && Array.isArray(U.ruota.spicchi)) S.ruota = { ...PREDEFINITE.ruota, ...U.ruota };
   if (U.effetti && typeof U.effetti === 'object') S.effetti = { ...U.effetti };
 }

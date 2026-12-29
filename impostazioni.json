@@ -1,6 +1,6 @@
 {
  "versione": 1,
- "salvato": "2026-12-29T20:37:24.441Z",
+ "salvato": "2026-12-29T20:57:49.000Z",
  "impostazioni": {
   "sb": {
    "host": "192.168.0.2",
@@ -397,7 +397,7 @@
     "s": "",
     "a": "",
     "cd": 100,
-    "r": "🔊 MEME DISPONIBILI 🔊 ❗berta ❗burp ❗cacaw ❗cosa ❗bonobo❗fatto ❗goat ❗hagrid ❗inchesenso ❗incredibile ❗maledetti ❗martina ❗minchia ❗oh ❗paura ❗pugni ❗salsicciasecca ❗sayan 👉 Scrivili in chat e parte il suono/video! 💡❗cambioluce ❗allarme❗colore❗temp💡"
+    "r": "🔊 MEME DISPONIBILI 🔊 {comandi:minchia} 👉 Scrivili in chat e parte il suono/video! 💡❗cambioluce ❗allarme❗colore❗temp💡"
    },
    {
     "c": "!discord",
