@@ -1,6 +1,6 @@
 {
  "versione": 1,
- "salvato": "2026-12-29T16:45:22.806Z",
+ "salvato": "2026-12-29T16:58:02.187Z",
  "impostazioni": {
   "sb": {
    "host": "192.168.0.2",
@@ -265,7 +265,7 @@
    "premio": 1,
    "ruota": 1
   },
-  "ttsRiscNome": true,
+  "ttsRiscNome": false,
   "effetti": {
    "fatto.mov": {
     "modo": "verde",
