@@ -189,6 +189,7 @@
     <p class="aiuto">…o usa un file che c'è già sul sito:</p>
     <div class="riga3"><div id="rapSuono"></div><div id="rapAnim"></div></div>
     <label class="toggle" id="rapVerdeBox" style="margin-top:10px"><input type="checkbox" id="rapVerde"> 🟩 Il video ha lo sfondo verde: toglilo</label>
+    <label class="toggle" id="rapInteroBox" style="margin-top:8px"><input type="checkbox" id="rapIntero"> 🖥️ A schermo intero</label>
     <div id="rapBoxCmd">
       <label for="rapRisp">💬 Risposta in chat (facoltativa)</label>
       <input id="rapRisp" type="text" maxlength="400" placeholder="es. 🔋 {bersaglio} ha il {numero}% di batteria!" autocomplete="off">
@@ -289,8 +290,7 @@
   <div class="card" data-tab="file">
     <h2>🪄 Trasparenza, posizione e volume dei video</h2>
     <p class="aiuto">Per ogni video scegli come renderlo trasparente quando compare in live:<br>
-      🟩 <b>Togli il verde</b>: per i video con green screen. Apri l'anteprima e <b>tocca lo sfondo verde</b> nel riquadro di sinistra
-      per prendere il colore esatto, poi regola la tolleranza finché il verde sparisce senza mangiare i bordi.<br>
+      🟩 <b>Togli il verde</b>: per i video con green screen. il verde giusto lo trova da solo. Se non basta, apri l'anteprima, tocca lo sfondo a sinistra e regola la tolleranza.<br>
       🌓 <b>Video doppio</b>: video largo il doppio, con il colore a sinistra e la maschera in bianco e nero a destra. Trasparenza perfetta.</p>
     <div id="listaEffetti"></div>
   </div>
@@ -513,7 +513,7 @@
 </div>
 
 <script>
-const VERSIONE = '2026-12-29b';
+const VERSIONE = '2026-12-29c';
 // Cartella del sito. Aperta dal file sul PC (TrolloBot-pannello / TrolloBot-OBS) la dice il file stesso.
 const BASE = window.TROLLO_BASE || (location.origin + location.pathname.replace(/[^/]*$/, ''));
 const LOCALE = !!window.TROLLO_BASE;   // aperta dal PC: può parlare con Streamer.bot sulla rete di casa
@@ -532,7 +532,7 @@ const PREDEFINITE = {
   attivi: { follow:false, sub:false, resub:false, gift:false, bits:false, kicks:false, raid:false, premio:true },
   immagini: { follow:'', sub:'', resub:'', gift:'', bits:'', kicks:'', raid:'', premio:'' },
   riscattabili: [], // [{nome, file, img, piatt, vol, tts}]
-  zoomAnim: {}, alertScritta: {}, scrittaZoom: 1,   // grandezza animazioni per tipo di alert, scritta sì/no per tipo, grandezza della scritta
+  zoomAnim: {}, alertIntero: {}, alertScritta: {}, scrittaZoom: 1,   // grandezza animazioni per tipo di alert, scritta sì/no per tipo, grandezza della scritta
   volumi: { follow:1, sub:1, resub:1, gift:1, bits:1, kicks:1, raid:1, premio:1, ruota:1 }, // 0–1 per tipo di alert
   ttsRiscNome: true,
     effetti: {},       // { 'video.mp4': { modo: 'verde'|'doppio', colore, tol, morb } }
@@ -553,7 +553,7 @@ const mem = {
 const dispositivoNuovo = !mem.get('impostazioni');
 let S;
 try { S = JSON.parse(mem.get('impostazioni')) || {}; } catch { S = {}; }
-S = { ...PREDEFINITE, ...S, sb:{...PREDEFINITE.sb, ...(S.sb||{})}, volFile:{...(S.volFile||{})}, pos:{...(S.pos||{})}, zoomAnim:{...(S.zoomAnim||{})}, alertScritta:{...(S.alertScritta||{})}, emote:{...PREDEFINITE.emote, ...(S.emote||{})}, volumi:{...PREDEFINITE.volumi, ...(S.volumi||{})}, suoni:{...PREDEFINITE.suoni, ...(S.suoni||{})}, attivi:{...PREDEFINITE.attivi, ...(S.attivi||{})},
+S = { ...PREDEFINITE, ...S, sb:{...PREDEFINITE.sb, ...(S.sb||{})}, volFile:{...(S.volFile||{})}, pos:{...(S.pos||{})}, zoomAnim:{...(S.zoomAnim||{})}, alertIntero:{...(S.alertIntero||{})}, alertScritta:{...(S.alertScritta||{})}, emote:{...PREDEFINITE.emote, ...(S.emote||{})}, volumi:{...PREDEFINITE.volumi, ...(S.volumi||{})}, suoni:{...PREDEFINITE.suoni, ...(S.suoni||{})}, attivi:{...PREDEFINITE.attivi, ...(S.attivi||{})},
       immagini:{...PREDEFINITE.immagini, ...(S.immagini||{})} };
 if (!Array.isArray(S.riscattabili)) S.riscattabili = [];
 if (!Array.isArray(S.comandi)) S.comandi = [];
@@ -584,11 +584,12 @@ function perOverlay(){
   const risc = {};
   const riscImg = {};
   const riscPiatt = {};
-  const riscVol = {}, riscTTS = {}, riscScritta = {}, riscZoom = {}, riscAz = {}, riscSec = {}, riscAltri = {}, riscAcc = {};
+  const riscVol = {}, riscTTS = {}, riscScritta = {}, riscZoom = {}, riscAz = {}, riscSec = {}, riscAltri = {}, riscAcc = {}, riscIntero = {};
   S.riscattabili.forEach(r => { if (r.nome.trim()){ risc[r.nome.trim()] = r.file; if (r.img) riscImg[r.nome.trim()] = r.img;
     if (r.piatt && r.piatt !== 'tutte') riscPiatt[r.nome.trim()] = r.piatt;
     if (r.vol !== undefined && Number(r.vol) !== 1) riscVol[r.nome.trim()] = Number(r.vol);
     if (accPieno(r.acc)) riscAcc[r.nome.trim()] = r.acc;
+    if (r.intero) riscIntero[r.nome.trim()] = true;
     if (r.az) riscAz[r.nome.trim()] = r.az;
     if (Number(r.sec) > 0) riscSec[r.nome.trim()] = Number(r.sec);
     if (r.img && (r.altri || []).filter(Boolean).length) riscAltri[r.nome.trim()] = r.altri.filter(Boolean);
@@ -597,7 +598,7 @@ function perOverlay(){
     if (r.zoom !== undefined && Number(r.zoom) !== 1) riscZoom[r.nome.trim()] = Number(r.zoom); } });
   return {
     sb: { host: S.sb.host, porta: Number(S.sb.porta) || 9080 }, volFile: S.volFile, pos: S.pos, diagnostica: !!S.diagnostica,
-    riscattabiliAzione: riscAz, riscattabiliSec: riscSec, riscattabiliAltri: riscAltri, riscattabiliAcc: riscAcc,
+    riscattabiliAzione: riscAz, riscattabiliSec: riscSec, riscattabiliAltri: riscAltri, riscattabiliAcc: riscAcc, riscattabiliIntero: riscIntero, alertIntero: S.alertIntero,
     esclusi: S.esclusi, esclusiPremi: S.esclusiPremi !== false,
     durataAlertSecondi: S.durataAlertSecondi, volume: S.volume, posizione: S.posizione,
     riscattabiliConRiquadro: S.riscattabiliConRiquadro, suoni: S.suoni, attivi: S.attivi, riscattabili: risc,
@@ -606,7 +607,7 @@ function perOverlay(){
     zoomAnim: S.zoomAnim, alertScritta: S.alertScritta, scrittaZoom: S.scrittaZoom ?? 1, volumi: S.volumi, ttsRiscNome: S.ttsRiscNome !== false,
     effetti: Object.fromEntries(Object.entries(S.effetti).filter(([f, e]) => e && (e.modo === 'verde' || e.modo === 'doppio'))),
     comandi: S.comandi.map(c => ({ c: normCmd(c.c), s: c.file || '', a: c.img || '', cd: Math.max(0, Number(c.cd) || 0),
-      ...(accPieno(c.acc) ? { acc: c.acc } : {}), ...(c.az ? { az: c.az } : {}), ...(Number(c.sec) > 0 ? { sec: Number(c.sec) } : {}),
+      ...(c.intero ? { intero: true } : {}), ...(accPieno(c.acc) ? { acc: c.acc } : {}), ...(c.az ? { az: c.az } : {}), ...(Number(c.sec) > 0 ? { sec: Number(c.sec) } : {}),
       ...(String(c.r || '').trim() ? { r: String(c.r).trim() } : {}),
       ...(c.v !== undefined && Number(c.v) !== 1 ? { v: Number(c.v) } : {}),
       ...(c.z !== undefined && Number(c.z) !== 1 ? { z: Number(c.z) } : {}) })).filter(c => c.c),
@@ -644,7 +645,7 @@ const sb = { ok: false, versione: '', ws: null, idx: 0, timer: null };
 let azioniSb = []; try { azioniSb = JSON.parse(mem.get('azioniSb') || '[]'); } catch {}
 const premiVisti = new Map();
 // comandi e premi che in Streamer.bot hanno ancora un'azione accesa (letti il 29/12/2026): per avvisare dei doppioni
-const GIA_SB = {"!discord": "!discord", "premio:bevi": "Bevi", "!maledetti": "Maledetti", "!fatto": "Fatto", "!burp": "burp", "!comandi": "ComandiAlerts", "!pugni": "Pugni", "premio:unminutodivocemodificata": "Banana", "premio:jumpscare": "Jumpscare", "!hagrid": "hagrid", "!martina": "Martina", "!leafculo": "leafculo", "!salame": "salame", "!tts": "TTS", "premio:tts": "TTS", "!wikisara": "TTS", "!instantghei": "instantghei", "!game+": "[pwn][PDC S] Game Add", "!ko": "[pwn][PDC S] Counter Increase", "!ko-": "[pwn][PDC S] Counter Decrease", "!morti": "[pwn][PDC S] Get Game Counter", "!set": "[pwn][PDC S] Counter Set", "!catamarano": "!catamarano", "!kick": "kick", "!duel": "TSO::Roulette[ChooseType]", "!no": "TSO::Roulette[ChooseType]", "!join": "TSO::Roulette[Join]", "!knockout": "TSO::Roulette[Knockout]", "!normal": "TSO::Roulette[Normal]", "!reset": "TSO::Roulette[Reset]", "!yes": "TSO::Roulette[Singleplayer]", "!roulette": "TSO::Roulette[Start]", "premio:timeoutroulette": "TSO::Roulette[Start]", "premio:92minutidiapplausi": "92 minuti", "premio:bruh": "BRUH!", "premio:quack": "quack", "premio:presidente": "presidente", "premio:poldo": "poldo", "!died": "youdied", "!berta": "berta", "!vso": "Video Shout out v2", "!sayan": "Sayan", "!paura": "Paura", "premio:pubblicita": "Pubblicit", "!social": "Social", "!incredibile": "incredibile", "!inchesenso": "inchesenso", "!cosa": "cosa", "!goat": "goat", "!cat": "CATEGORIA", "!minchia": "minchia", "!clip": "Clip - Crea clip", "!watchtime": "Watchtime - Comando", "!followage": "Followage - Comando", "premio:redelcontrollodanigeek14": "Asta del Re - Riscossione", "!resetre": "Asta del Re - Reset", "!genio": "Genio del giorno", "premio:primodanigeek144volta": "Primo arrivato (Copy)", "!cacaw": "cacaw", "!titoli": "ilControllo Credits • Mostra titoli", "!oh": "oh", "!salsicciasecca": "salsicciasecca", "!giveaway": "!giveaway", "premio:cuzziblessing": "Cuzzi Blessing", "!allarme": "Allarme (Govee + suono)", "!luce1": "Govee-Scene Change (Preloaded)", "!colore": "Govee-Color Change", "premio:cambiacolore": "Govee-Color Change", "!intensità": "Govee-Brightness Adjust", "!temp": "Govee-Color Temp Change", "!luce3": "Govee-Scene Change (Preloaded) 3", "!luce2": "Govee-Scene Change (Preloaded) 2", "!cambioluce": "Govee-Cambio luce (!cambioluce)", "!golive": "IRL START", "!stoplive": "IRL END"};
+const GIA_SB = {"premio:unminutodivocemodificata": "Banana", "!leafculo": "leafculo", "!salame": "salame", "!tts": "TTS", "premio:tts": "TTS", "!wikisara": "TTS", "!game+": "[pwn][PDC S] Game Add", "!ko": "[pwn][PDC S] Counter Increase", "!ko-": "[pwn][PDC S] Counter Decrease", "!morti": "[pwn][PDC S] Get Game Counter", "!set": "[pwn][PDC S] Counter Set", "!catamarano": "!catamarano", "!duel": "TSO::Roulette[ChooseType]", "!no": "TSO::Roulette[ChooseType]", "!join": "TSO::Roulette[Join]", "!knockout": "TSO::Roulette[Knockout]", "!normal": "TSO::Roulette[Normal]", "!reset": "TSO::Roulette[Reset]", "!yes": "TSO::Roulette[Singleplayer]", "!roulette": "TSO::Roulette[Start]", "premio:timeoutroulette": "TSO::Roulette[Start]", "!died": "youdied", "!vso": "Video Shout out v2", "!cat": "CATEGORIA", "!minchia": "minchia", "!clip": "Clip - Crea clip", "!watchtime": "Watchtime - Comando", "!followage": "Followage - Comando", "premio:redelcontrollodanigeek14": "Asta del Re - Riscossione", "!resetre": "Asta del Re - Reset", "!genio": "Genio del giorno", "premio:primodanigeek144volta": "Primo arrivato (Copy)", "!titoli": "ilControllo Credits • Mostra titoli", "!allarme": "Allarme (Govee + suono)", "!luce1": "Govee-Scene Change (Preloaded)", "!colore": "Govee-Color Change", "premio:cambiacolore": "Govee-Color Change", "!intensità": "Govee-Brightness Adjust", "!temp": "Govee-Color Temp Change", "!luce3": "Govee-Scene Change (Preloaded) 3", "!luce2": "Govee-Scene Change (Preloaded) 2", "!cambioluce": "Govee-Cambio luce (!cambioluce)", "!golive": "IRL START", "!stoplive": "IRL END"};
 const PREMI_NOTI = ["Tanto di cappello", "QUA-CK", "Un minuto di voce modificata!", "Bevi", "Timeout Roulette!", "Poldo", "92 minuti di applausi!", "Siediti bene!", "Jumpscare", "Richiedi Canzone", "LURK", "TTS", "Presidente?", "💡Cambia Colore💡", "SKIP", "BRUH", "Cuzzi Blessing", "Pubblicità"];
 const normNome = x => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
 function riempiAzioni(){ $('azioniSb').innerHTML = azioniSb.map(a => `<option value="${esc(a)}">`).join(''); }
@@ -1300,7 +1301,7 @@ function disegnaRisc(){
     ckS.onchange = () => { r.scritta = ckS.checked; salva(); };
     scr.append(ckS, document.createTextNode(' 📝 Scritta “… ha riscattato …” sotto l\'animazione'));
     const zoomR = bottoneZoom(() => r.zoom ?? 1, v => { r.zoom = v; });
-    riga.append(anim, altriVideo(r), muto, vol, zoomR, campoSec(() => r.sec, v => { r.sec = v; }), campoAzione(() => r.az, v => { r.az = v; }), campoAccesso(r, false), scr, tts, prova);
+    riga.append(anim, altriVideo(r), muto, vol, zoomR, campoSec(() => r.sec, v => { r.sec = v; }), campoAzione(() => r.az, v => { r.az = v; }), campoAccesso(r, false), campoIntero(r), scr, tts, prova);
     box.appendChild(riga);
   });
 }
@@ -1372,7 +1373,7 @@ function disegnaCmd(){
     mostraEs();
     const volC = bottoneVolume(() => c.v ?? 1, v => { c.v = v; }, () => c.file || (VIDEO_RE.test(c.img || '') ? c.img : ''));
     const zoomC = bottoneZoom(() => c.z ?? 1, v => { c.z = v; });
-    riga.append(testa, avvisoGia(() => normCmd(c.c)), lab1, r1, lab2, anim, mutoC, volC, zoomC, campoSec(() => c.sec, v => { c.sec = v; }), lab3, risp, esRisp, campoAzione(() => c.az, v => { c.az = v; }), campoAccesso(c, true), r2);
+    riga.append(testa, avvisoGia(() => normCmd(c.c)), lab1, r1, lab2, anim, campoIntero(c), mutoC, volC, zoomC, campoSec(() => c.sec, v => { c.sec = v; }), lab3, risp, esRisp, campoAzione(() => c.az, v => { c.az = v; }), campoAccesso(c, true), r2);
     box.appendChild(riga);
   });
 }
@@ -1477,6 +1478,12 @@ function dovePosto(f){
   s.value = !p ? 'centro' : p.m || 'obs';
   s.onchange = () => { const q = { ...(S.pos[f] || {}) }; delete q.m; if (s.value !== 'obs') q.m = s.value; S.pos[f] = q; if (s.value === 'centro' && !daObs) delete S.pos[f]; salva(); };
   box.append(s, bottoneVolume(() => S.volFile[f] ?? 1, v => { S.volFile[f] = v; }, () => f)); return box;
+}
+function campoIntero(o, k = 'intero'){
+  const l = document.createElement('label'); l.className = 'toggle ttsRisc'; l.style.gridColumn = '1 / -1';
+  const c = document.createElement('input'); c.type = 'checkbox'; c.checked = !!o[k];
+  c.onchange = () => { o[k] = c.checked; salva(); };
+  l.append(c, document.createTextNode(' 🖥️ Video a schermo intero')); return l;
 }
 // altri video dello stesso riscattabile: ogni volta ne esce uno a caso
 function altriVideo(r){
@@ -1650,7 +1657,7 @@ function disegnaFissi(){
     const ck = document.createElement('input'); ck.type = 'checkbox'; ck.checked = S.alertScritta[k] !== false;
     ck.onchange = () => { S.alertScritta[k] = ck.checked; salva(); };
     scr.append(ck, document.createTextNode(k === 'premio' ? ' 📝 Scritta per i riscattabili senza impostazioni proprie' : ' 📝 Scritta a schermo (nome e messaggio)'));
-    blocco.append(lab, riga, riga2, vol, zoom, ...(k === 'premio' ? [] : [scr]));
+    blocco.append(lab, riga, riga2, campoIntero(S.alertIntero, k), vol, zoom, ...(k === 'premio' ? [] : [scr]));
     box.appendChild(blocco);
   });
 }
@@ -1791,17 +1798,18 @@ function applicaImpostazioni(U, pagina){
   if (U.sb) S.sb = { ...PREDEFINITE.sb, ...U.sb };
   if (U.volFile) S.volFile = { ...U.volFile };
   if (U.pos) S.pos = { ...U.pos };
+  if (U.alertIntero) S.alertIntero = { ...U.alertIntero };
   if (U.zoomAnim) S.zoomAnim = { ...U.zoomAnim };
   if (U.alertScritta) S.alertScritta = { ...U.alertScritta };
   if (U.scrittaZoom !== undefined) S.scrittaZoom = Number(U.scrittaZoom) || 1;
   if (U.riscattabili && typeof U.riscattabili === 'object'){
     const img = U.riscattabiliImg || {};
     const pt = U.riscattabiliPiatt || {};
-    const vo = U.riscattabiliVol || {}, tt = U.riscattabiliTTS || {}, sc = U.riscattabiliScritta || {}, zo = U.riscattabiliZoom || {}, az = U.riscattabiliAzione || {}, se = U.riscattabiliSec || {}, al = U.riscattabiliAltri || {}, ac = U.riscattabiliAcc || {};
+    const vo = U.riscattabiliVol || {}, tt = U.riscattabiliTTS || {}, sc = U.riscattabiliScritta || {}, zo = U.riscattabiliZoom || {}, az = U.riscattabiliAzione || {}, se = U.riscattabiliSec || {}, al = U.riscattabiliAltri || {}, ac = U.riscattabiliAcc || {}, ri = U.riscattabiliIntero || {};
     S.riscattabili = Object.entries(U.riscattabili).map(([nome, file]) => ({ nome, file: file || '', img: img[nome] || '', piatt: pt[nome] || 'tutte',
-      vol: vo[nome] ?? 1, zoom: zo[nome] ?? 1, tts: !!tt[nome], az: az[nome] || '', sec: se[nome] || 0, altri: [...(al[nome] || [])], acc: { ...ACC_VUOTO(), ...(ac[nome] || {}) }, ...(sc[nome] !== undefined ? { scritta: !!sc[nome] } : {}) }));
+      vol: vo[nome] ?? 1, zoom: zo[nome] ?? 1, tts: !!tt[nome], az: az[nome] || '', sec: se[nome] || 0, altri: [...(al[nome] || [])], intero: !!ri[nome], acc: { ...ACC_VUOTO(), ...(ac[nome] || {}) }, ...(sc[nome] !== undefined ? { scritta: !!sc[nome] } : {}) }));
   }
-  if (Array.isArray(U.comandi)) S.comandi = U.comandi.map(x => ({ c: x.c || '', file: x.s || '', img: x.a || '', acc: { ...ACC_VUOTO(), ...(x.acc || {}) }, cd: x.cd ?? 30, r: x.r || '', v: x.v ?? 1, z: x.z ?? 1, az: x.az || '', sec: x.sec || 0 }));
+  if (Array.isArray(U.comandi)) S.comandi = U.comandi.map(x => ({ c: x.c || '', file: x.s || '', img: x.a || '', acc: { ...ACC_VUOTO(), ...(x.acc || {}) }, cd: x.cd ?? 30, r: x.r || '', v: x.v ?? 1, z: x.z ?? 1, az: x.az || '', sec: x.sec || 0, intero: !!x.intero }));
   if (U.ruota && Array.isArray(U.ruota.spicchi)) S.ruota = { ...PREDEFINITE.ruota, ...U.ruota };
   if (U.effetti && typeof U.effetti === 'object') S.effetti = { ...U.effetti };
 }
@@ -1874,21 +1882,47 @@ async function controllaAggiornamenti(){
 // ---------- TRASPARENZA DEI VIDEO (stesso motore WebGL dell'overlay) ----------
 const TRASP_VS = 'attribute vec2 p; varying vec2 v; void main(){ v = vec2((p.x + 1.0) * 0.5, 1.0 - (p.y + 1.0) * 0.5); gl_Position = vec4(p, 0.0, 1.0); }';
 const TRASP_FS = [
-  'precision mediump float; varying vec2 v; uniform sampler2D t; uniform int modo; uniform vec3 chiave; uniform float tol; uniform float morb;',
-  'vec2 cbcr(vec3 c){ float y = dot(c, vec3(0.299, 0.587, 0.114)); return vec2((c.b - y) * 0.565, (c.r - y) * 0.713); }',
+  '#ifdef GL_FRAGMENT_PRECISION_HIGH', 'precision highp float;', '#else', 'precision mediump float;', '#endif',
+  'varying vec2 v; uniform sampler2D t; uniform int modo; uniform vec3 chiave; uniform float tol; uniform float morb; uniform vec2 px;',
+  // quanto un punto è "verde come lo sfondo" (0 niente, 1 sfondo): non dipende dalla luminosità, quindi regge ombre e verdi diversi
+  'float verde(vec3 c){ return (c.g - max(c.r, c.b)) / max(c.g, 0.1); }',
+  'float alfa(vec2 u){',
+  '  vec3 c = texture2D(t, u).rgb; float base = max(0.15, verde(chiave) * 0.96);',
+  '  float r = verde(c) / base * clamp(c.g / 0.18, 0.0, 1.0);',
+  '  float alto = 1.0 - tol * 0.5; float basso = max(0.02, min(alto - 0.05, 0.18 + (0.4 - tol) * 0.5 - (morb - 0.08)));',
+  '  return 1.0 - smoothstep(basso, alto, r);',
+  '}',
   'void main(){',
   '  if (modo == 2){',
   '    vec3 c = texture2D(t, vec2(v.x * 0.5, v.y)).rgb;',
   '    float a = texture2D(t, vec2(0.5 + v.x * 0.5, v.y)).r;',
   '    gl_FragColor = vec4(c * a, a);',
   '  } else {',
-  '    vec3 c = texture2D(t, v).rgb;',
-  '    float a = smoothstep(tol, tol + morb, distance(cbcr(c), cbcr(chiave)));',
-  '    float m = max(c.r, c.b);',
-  '    if (chiave.g > max(chiave.r, chiave.b) && c.g > m) c.g = mix(m, c.g, a);',
+  '    vec3 c = texture2D(t, v).rgb; float a0 = alfa(v);',
+  '    float vic = min(min(alfa(v + vec2(px.x, 0.0)), alfa(v - vec2(px.x, 0.0))), min(alfa(v + vec2(0.0, px.y)), alfa(v - vec2(0.0, px.y))));',
+  '    float lon = min(min(alfa(v + px * 4.0), alfa(v - px * 4.0)), min(alfa(v + vec2(px.x, -px.y) * 4.0), alfa(v + vec2(-px.x, px.y) * 4.0)));',
+  '    float a = mix(min(a0, vic), a0, 0.45); if (a < 0.04) a = 0.0;',
+  '    if (a < 0.999) c = clamp((c - (1.0 - a) * chiave) / max(a, 0.15), 0.0, 1.0);',     // toglie il verde mescolato nei bordi
+  '    c.g = mix(c.g, min(c.g, max(c.r, c.b)), 1.0 - min(lon, vic));',
   '    gl_FragColor = vec4(c * a, a);',
   '  }',
   '}'].join('\n');
+// trova da solo il verde dello sfondo: il verde più presente nel fotogramma. Se il colore è stato scelto a mano, usa quello
+function trovaVerde(video, scelto){
+  if (scelto && String(scelto).toLowerCase() !== '#00ff00') return { col: hexRgb(scelto), ok: true };
+  try {
+    const c = document.createElement('canvas'); c.width = 96; c.height = 54;
+    const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(video, 0, 0, 96, 54);
+    const d = x.getImageData(0, 0, 96, 54).data, n = {}; let best = null, tot = 0;
+    for (let i = 0; i < d.length; i += 4){
+      const r = d[i], g = d[i + 1], b = d[i + 2]; if (g < 70 || (g - Math.max(r, b)) / g < .3) continue;
+      const k = (r >> 4) + ',' + (g >> 4) + ',' + (b >> 4), q = n[k] || (n[k] = [0, 0, 0, 0]);
+      q[0]++; q[1] += r; q[2] += g; q[3] += b; tot++; if (!best || q[0] > best[0]) best = q;
+    }
+    if (best && tot > 150) return { col: [best[1] / best[0] / 255, best[2] / best[0] / 255, best[3] / best[0] / 255], ok: true };
+  } catch {}
+  return { col: [0, 1, 0], ok: false };   // ancora niente verde (primo fotogramma nero?): riprovo al prossimo
+}
 function hexRgb(h){ const n = parseInt(String(h || '#00ff00').replace('#', ''), 16) || 0x00ff00; return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; }
 function creaTrasparenza(video, eff){
   const cv = document.createElement('canvas');
@@ -1906,27 +1940,31 @@ function creaTrasparenza(video, eff){
   const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
   [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]
     .forEach(([k, val]) => gl.texParameteri(gl.TEXTURE_2D, k, val));
+  let chiaveFatta = false;
   const U = n => gl.getUniformLocation(pr, n);
   cv.imposta = e => {
     gl.uniform1i(U('modo'), e.modo === 'doppio' ? 2 : 1);
-    gl.uniform3fv(U('chiave'), hexRgb(e.colore));
-    gl.uniform1f(U('tol'), Math.max(0, Number(e.tol ?? 0.12)));
+    eff = e; chiaveFatta = false;
+    gl.uniform1f(U('tol'), Number(e.tol ?? .4));
     gl.uniform1f(U('morb'), Math.max(0.005, Number(e.morb ?? 0.08)));
   };
   cv.imposta(eff);
-  let attivo = true;
-  const disegna = () => {
-    if (!attivo) return;
-    if (video.readyState >= 2 && video.videoWidth){
-      const w = eff.modo === 'doppio' ? Math.round(video.videoWidth / 2) : video.videoWidth, h = video.videoHeight;
-      if (cv.width !== w || cv.height !== h){ cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); }
-      try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, video); } catch {}
-      gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    }
-    requestAnimationFrame(disegna);
-  };
-  requestAnimationFrame(disegna);
+    // disegno solo quando il video ha davvero un fotogramma nuovo
+    let attivo = true, fatta = false;
+    const disegna = () => {
+      if (!attivo) return;
+      if (video.readyState >= 2 && video.videoWidth){
+        const w = eff.modo === 'doppio' ? Math.round(video.videoWidth / 2) : video.videoWidth, h = video.videoHeight;
+        if (cv.width !== w || cv.height !== h){ cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); gl.uniform2f(U('px'), 1 / w, 1 / h); }
+        if (!fatta || (typeof chiaveFatta !== 'undefined' && !chiaveFatta)){
+          const c = eff.modo === 'verde' ? trovaVerde(video, eff.colore) : { col: [0, 1, 0], ok: true };
+          gl.uniform3fv(U('chiave'), c.col); fatta = c.ok; if (typeof chiaveFatta !== 'undefined') chiaveFatta = c.ok;
+        }
+        try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, video); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); } catch {}
+      }
+      if (video.requestVideoFrameCallback && !video.paused) video.requestVideoFrameCallback(disegna); else setTimeout(disegna, 40);
+    };
+    disegna();
   cv.ferma = () => { attivo = false; };
   return cv;
 }
@@ -1962,7 +2000,7 @@ function disegnaEffetti(){
           </div>
           <label style="margin-top:4px">Morbidezza dei bordi: <span class="vMorb"></span></label><input type="range" class="effMorb" min="0.005" max="0.3" step="0.005">`;
         const tol = opz.querySelector('.effTol'), morb = opz.querySelector('.effMorb'), col = opz.querySelector('.effCol');
-        tol.value = x.tol ?? 0.12; morb.value = x.morb ?? 0.08;
+        tol.value = x.tol ?? .4; morb.value = x.morb ?? 0.08;
         const testi = () => { opz.querySelector('.vTol').textContent = Math.round(tol.value / .52 * 100) + '%'; opz.querySelector('.vMorb').textContent = Math.round(morb.value * 333) + '%'; };
         testi();
         const cambia = () => { S.effetti[f] = { ...corrente(), colore: col.value, tol: Number(tol.value), morb: Number(morb.value) }; testi(); salva(); if (riga._cv) riga._cv.imposta(S.effetti[f]); };
@@ -2104,7 +2142,7 @@ function rapScelti(){
   $('rapFileNomi').textContent = rap.file.map(f => f.name).join(' + ');
   $('rapSuono').replaceChildren(selectAudio(rap.suono, x => { rap.suono = x; }, 'suono'));
   $('rapAnim').replaceChildren(selectAudio(rap.anim, x => { rap.anim = x; rapScelti(); }, 'video', 'anim'));
-  $('rapVerdeBox').style.display = rap.file.some(f => /\.(mp4|mov|webm|m4v)$/i.test(f.name)) || VIDEO_RE.test(rap.anim) ? '' : 'none';
+  $('rapInteroBox').style.display = $('rapVerdeBox').style.display = rap.file.some(f => /\.(mp4|mov|webm|m4v)$/i.test(f.name)) || VIDEO_RE.test(rap.anim) ? '' : 'none';
 }
 function rapFile(lista){ rap.file = [...lista]; rapScelti(); }
 document.querySelectorAll('#rapModi button').forEach(b => { b.onclick = () => rapModo(b.dataset.modo); });
@@ -2138,12 +2176,12 @@ $('rapVai').onclick = async () => {
   if (!suono && !anim && !az && !(m === 'comando' && risp)){ dico('Scegli un file' + (m === 'comando' ? ', scrivi una risposta' : '') + (m === 'alert' ? '.' : ' o un\'azione.')); return; }
   const copia = JSON.stringify(S), vecchio = rapEsiste();
   if (m === 'comando'){
-    const c = { ...(vecchio || {}), c: nome, file: suono, img: anim, r: risp, acc: accPieno(rap.acc) || !vecchio ? rap.acc : vecchio.acc, cd: Math.max(0, Number($('rapCd').value) || 0), az };
+    const c = { ...(vecchio || {}), c: nome, file: suono, img: anim, r: risp, intero: $('rapIntero').checked, acc: accPieno(rap.acc) || !vecchio ? rap.acc : vecchio.acc, cd: Math.max(0, Number($('rapCd').value) || 0), az };
     vecchio ? Object.assign(vecchio, c) : S.comandi.unshift(c);
   } else if (m === 'premio'){
-    const r = { vol: 1, ...(vecchio || {}), nome: vecchio ? vecchio.nome : nome, file: suono, img: anim, piatt: $('rapPiatt').value, tts: $('rapTts').checked, az, acc: accPieno(rap.acc) || !vecchio ? { ...rap.acc, gr: [] } : vecchio.acc, scritta: vecchio ? vecchio.scritta : false };
+    const r = { vol: 1, ...(vecchio || {}), nome: vecchio ? vecchio.nome : nome, file: suono, img: anim, piatt: $('rapPiatt').value, tts: $('rapTts').checked, intero: $('rapIntero').checked, az, acc: accPieno(rap.acc) || !vecchio ? { ...rap.acc, gr: [] } : vecchio.acc, scritta: vecchio ? vecchio.scritta : false };
     vecchio ? Object.assign(vecchio, r) : S.riscattabili.unshift(r);
-  } else { const t = $('rapTipo').value; if (suono) S.suoni[t] = suono; if (anim) S.immagini[t] = anim; S.attivi[t] = true; }
+  } else { const t = $('rapTipo').value; if (suono) S.suoni[t] = suono; if (anim){ S.immagini[t] = anim; S.alertIntero[t] = $('rapIntero').checked; } S.attivi[t] = true; }
   if (anim && VIDEO_RE.test(anim)){ if ($('rapVerde').checked) S.effetti[anim] = { modo: 'verde', colore: '#00ff00', tol: .4, morb: .08 }; }
   // file e impostazioni in un colpo solo: quando il comando arriva in OBS, il file c'è già
   salvataggioInCorso = true; $('rapVai').disabled = true;
@@ -2157,7 +2195,7 @@ $('rapVai').onclick = async () => {
     const cosa = m === 'alert' ? 'Alert ' + NOMI[$('rapTipo').value] : nome;
     dico('✅ ' + cosa + ' aggiunto! Sarà attivo in OBS tra circa un minuto…', 'ok');
     if (carica[0]) aspettaPubblicazione(carica[0].n, ok => { if (ok) dico('✅ ' + cosa + ': pubblicato, OBS lo prende entro 20 secondi.', 'ok'); });
-    rap.file = []; rap.suono = rap.anim = ''; rap.acc = ACC_VUOTO(); rapModo(m); ['rapNome', 'rapRisp', 'rapAz'].forEach(i => { $(i).value = ''; }); $('rapVerde').checked = $('rapTts').checked = false;
+    rap.file = []; rap.suono = rap.anim = ''; rap.acc = ACC_VUOTO(); rapModo(m); ['rapNome', 'rapRisp', 'rapAz'].forEach(i => { $(i).value = ''; }); $('rapVerde').checked = $('rapIntero').checked = $('rapTts').checked = false;
     att.querySelectorAll('input').forEach((c, i) => { c.checked = S.attivi[Object.keys(NOMI)[i]] !== false; });
     salva(); rapScelti(); rapAvviso(); await caricaElencoAudio();
   } catch (e){

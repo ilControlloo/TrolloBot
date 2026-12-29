@@ -1,6 +1,6 @@
 {
  "versione": 1,
- "salvato": "2026-12-29T16:58:27.995Z",
+ "salvato": "2026-12-29T17:01:11.000Z",
  "impostazioni": {
   "sb": {
    "host": "192.168.0.2",
@@ -8,12 +8,12 @@
   },
   "volFile": {
    "cuzzi-blessing.webm": 0.12,
-   "fatto.mov": 0.23,
-   "jumpscare-1-springtrap.mp4": 0.45,
-   "jumpscare-2-freddy.mp4": 0.36,
-   "jumpscare-3-negative.mp4": 0.39,
-   "martina.mp4": 0.28,
-   "maledetti.mp4": 0.53,
+   "fatto.webm": 0.23,
+   "jumpscare-1-springtrap.webm": 0.45,
+   "jumpscare-2-freddy.webm": 0.36,
+   "jumpscare-3-negative.webm": 0.39,
+   "martina.webm": 0.28,
+   "maledetti.webm": 0.53,
    "sayan.mp4": 0.31,
    "paura.mp4": 0.47
   },
@@ -42,55 +42,55 @@
      0
     ]
    },
-   "fatto.mov": {
+   "fatto.webm": {
     "x": 0,
     "y": 0,
     "w": 33.33,
     "h": 33.33
    },
-   "jumpscare-1-springtrap.mp4": {
+   "jumpscare-1-springtrap.webm": {
     "x": 0,
     "y": 0,
     "w": 100,
     "h": 100
    },
-   "jumpscare-2-freddy.mp4": {
+   "jumpscare-2-freddy.webm": {
     "x": 0,
     "y": 0,
     "w": 100,
     "h": 100
    },
-   "jumpscare-3-negative.mp4": {
+   "jumpscare-3-negative.webm": {
     "x": 0,
     "y": 0,
     "w": 100,
     "h": 100
    },
-   "jumpscare-4-poppy.mp4": {
+   "jumpscare-4-poppy.webm": {
     "x": 0,
     "y": 0,
     "w": 100,
     "h": 100
    },
-   "jumpscare-5-true.mp4": {
+   "jumpscare-5-true.webm": {
     "x": 0,
     "y": 0,
     "w": 100,
     "h": 100
    },
-   "jumpscare-6-headless.mp4": {
+   "jumpscare-6-headless.webm": {
     "x": 0,
     "y": 0,
     "w": 100,
     "h": 100
    },
-   "martina.mp4": {
+   "martina.webm": {
     "x": 45.05,
     "y": 2.22,
     "w": 32.14,
     "h": 101.57
    },
-   "maledetti.mp4": {
+   "maledetti.webm": {
     "x": 58.96,
     "y": 4.26,
     "w": 41.04,
@@ -162,18 +162,14 @@
   },
   "diagnostica": false,
   "riscattabiliAzione": {},
-  "riscattabiliSec": {
-   "Cuzzi Blessing": 6.2,
-   "Jumpscare": 7,
-   "Pubblicità": 11
-  },
+  "riscattabiliSec": {},
   "riscattabiliAltri": {
    "Jumpscare": [
-    "jumpscare-2-freddy.mp4",
-    "jumpscare-3-negative.mp4",
-    "jumpscare-4-poppy.mp4",
-    "jumpscare-5-true.mp4",
-    "jumpscare-6-headless.mp4"
+    "jumpscare-2-freddy.webm",
+    "jumpscare-3-negative.webm",
+    "jumpscare-4-poppy.webm",
+    "jumpscare-5-true.webm",
+    "jumpscare-6-headless.webm"
    ],
    "Pubblicità": [
     "pubblicita-2-trollotina.mp4",
@@ -233,7 +229,7 @@
   },
   "riscattabiliImg": {
    "Cuzzi Blessing": "cuzzi-blessing.webm",
-   "Jumpscare": "jumpscare-1-springtrap.mp4",
+   "Jumpscare": "jumpscare-1-springtrap.webm",
    "Pubblicità": "pubblicita-1-assorbenti.mp4"
   },
   "riscattabiliPiatt": {},
@@ -270,60 +266,6 @@
   },
   "ttsRiscNome": false,
   "effetti": {
-   "fatto.mov": {
-    "modo": "verde",
-    "colore": "#00ff00",
-    "tol": 0.4,
-    "morb": 0.08
-   },
-   "jumpscare-1-springtrap.mp4": {
-    "modo": "verde",
-    "colore": "#00ff00",
-    "tol": 0.4,
-    "morb": 0.08
-   },
-   "jumpscare-2-freddy.mp4": {
-    "modo": "verde",
-    "colore": "#00ff00",
-    "tol": 0.4,
-    "morb": 0.08
-   },
-   "jumpscare-3-negative.mp4": {
-    "modo": "verde",
-    "colore": "#00ff00",
-    "tol": 0.4,
-    "morb": 0.08
-   },
-   "jumpscare-4-poppy.mp4": {
-    "modo": "verde",
-    "colore": "#00ff00",
-    "tol": 0.4,
-    "morb": 0.08
-   },
-   "jumpscare-5-true.mp4": {
-    "modo": "verde",
-    "colore": "#00ff00",
-    "tol": 0.4,
-    "morb": 0.08
-   },
-   "jumpscare-6-headless.mp4": {
-    "modo": "verde",
-    "colore": "#00ff00",
-    "tol": 0.4,
-    "morb": 0.08
-   },
-   "martina.mp4": {
-    "modo": "verde",
-    "colore": "#00ff00",
-    "tol": 0.4,
-    "morb": 0.08
-   },
-   "maledetti.mp4": {
-    "modo": "verde",
-    "colore": "#00ff00",
-    "tol": 0.4,
-    "morb": 0.08
-   },
    "pugni.mp4": {
     "modo": "verde",
     "colore": "#00ff00",
@@ -366,7 +308,8 @@
     "c": "!bonobo",
     "s": "",
     "a": "182879-869766891-medium.mp4",
-    "cd": 30
+    "cd": 30,
+    "intero": true
    },
    {
     "c": "!berta",
@@ -398,7 +341,7 @@
    {
     "c": "!fatto",
     "s": "",
-    "a": "fatto.mov",
+    "a": "fatto.webm",
     "cd": 100
    },
    {
@@ -430,13 +373,13 @@
    {
     "c": "!maledetti",
     "s": "",
-    "a": "maledetti.mp4",
+    "a": "maledetti.webm",
     "cd": 100
    },
    {
     "c": "!martina",
     "s": "",
-    "a": "martina.mp4",
+    "a": "martina.webm",
     "cd": 100
    },
    {
@@ -455,8 +398,7 @@
     "c": "!pugni",
     "s": "",
     "a": "pugni.mp4",
-    "cd": 100,
-    "sec": 9
+    "cd": 100
    },
    {
     "c": "!salsicciasecca",
@@ -469,8 +411,7 @@
     "c": "!sayan",
     "s": "",
     "a": "sayan.mp4",
-    "cd": 100,
-    "sec": 3
+    "cd": 100
    },
    {
     "c": "!comandi",
@@ -571,7 +512,9 @@
   "ttsNome": false,
   "ttsVel": 1,
   "ttsMax": 150,
-  "ttsVietate": ""
+  "ttsVietate": "",
+  "riscattabiliIntero": {},
+  "alertIntero": {}
  },
  "pagina": {}
 }

@@ -131,7 +131,7 @@
 })();
 </script>
 <script>
-const VERSIONE = '2026-12-29b';
+const VERSIONE = '2026-12-29c';
 // Cartella del sito. Aperta dal file sul PC (TrolloBot-pannello / TrolloBot-OBS) la dice il file stesso.
 const BASE = window.TROLLO_BASE || (location.origin + location.pathname.replace(/[^/]*$/, ''));
 const LOCALE = !!window.TROLLO_BASE;   // aperta dal PC: può parlare con Streamer.bot sulla rete di casa
@@ -258,21 +258,47 @@ const urlFile = f => /^(https?|blob):/.test(f) ? f : BASE + encodeURIComponent(f
   // modo "verde": toglie il green screen (chroma key) · modo "doppio": video largo il doppio, colore a sinistra e maschera a destra
   const TRASP_VS = 'attribute vec2 p; varying vec2 v; void main(){ v = vec2((p.x + 1.0) * 0.5, 1.0 - (p.y + 1.0) * 0.5); gl_Position = vec4(p, 0.0, 1.0); }';
   const TRASP_FS = [
-    'precision mediump float; varying vec2 v; uniform sampler2D t; uniform int modo; uniform vec3 chiave; uniform float tol; uniform float morb;',
-    'vec2 cbcr(vec3 c){ float y = dot(c, vec3(0.299, 0.587, 0.114)); return vec2((c.b - y) * 0.565, (c.r - y) * 0.713); }',
+    '#ifdef GL_FRAGMENT_PRECISION_HIGH', 'precision highp float;', '#else', 'precision mediump float;', '#endif',
+    'varying vec2 v; uniform sampler2D t; uniform int modo; uniform vec3 chiave; uniform float tol; uniform float morb; uniform vec2 px;',
+    // quanto un punto è "verde come lo sfondo" (0 niente, 1 sfondo): non dipende dalla luminosità, quindi regge ombre e verdi diversi
+    'float verde(vec3 c){ return (c.g - max(c.r, c.b)) / max(c.g, 0.1); }',
+    'float alfa(vec2 u){',
+    '  vec3 c = texture2D(t, u).rgb; float base = max(0.15, verde(chiave) * 0.96);',
+    '  float r = verde(c) / base * clamp(c.g / 0.18, 0.0, 1.0);',
+    '  float alto = 1.0 - tol * 0.5; float basso = max(0.02, min(alto - 0.05, 0.18 + (0.4 - tol) * 0.5 - (morb - 0.08)));',
+    '  return 1.0 - smoothstep(basso, alto, r);',
+    '}',
     'void main(){',
     '  if (modo == 2){',
     '    vec3 c = texture2D(t, vec2(v.x * 0.5, v.y)).rgb;',
     '    float a = texture2D(t, vec2(0.5 + v.x * 0.5, v.y)).r;',
     '    gl_FragColor = vec4(c * a, a);',
     '  } else {',
-    '    vec3 c = texture2D(t, v).rgb;',
-    '    float a = smoothstep(tol, tol + morb, distance(cbcr(c), cbcr(chiave)));',
-    '    float m = max(c.r, c.b);',
-    '    if (chiave.g > max(chiave.r, chiave.b) && c.g > m) c.g = mix(m, c.g, a);',   // toglie il riflesso verde dai bordi
+    '    vec3 c = texture2D(t, v).rgb; float a0 = alfa(v);',
+    '    float vic = min(min(alfa(v + vec2(px.x, 0.0)), alfa(v - vec2(px.x, 0.0))), min(alfa(v + vec2(0.0, px.y)), alfa(v - vec2(0.0, px.y))));',
+    '    float lon = min(min(alfa(v + px * 4.0), alfa(v - px * 4.0)), min(alfa(v + vec2(px.x, -px.y) * 4.0), alfa(v + vec2(-px.x, px.y) * 4.0)));',
+    '    float a = mix(min(a0, vic), a0, 0.45); if (a < 0.04) a = 0.0;',
+    '    if (a < 0.999) c = clamp((c - (1.0 - a) * chiave) / max(a, 0.15), 0.0, 1.0);',     // toglie il verde mescolato nei bordi
+    '    c.g = mix(c.g, min(c.g, max(c.r, c.b)), 1.0 - min(lon, vic));',
     '    gl_FragColor = vec4(c * a, a);',
     '  }',
     '}'].join('\n');
+  // trova da solo il verde dello sfondo: il verde più presente nel fotogramma. Se il colore è stato scelto a mano, usa quello
+  function trovaVerde(video, scelto){
+    if (scelto && String(scelto).toLowerCase() !== '#00ff00') return { col: hexRgb(scelto), ok: true };
+    try {
+      const c = document.createElement('canvas'); c.width = 96; c.height = 54;
+      const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(video, 0, 0, 96, 54);
+      const d = x.getImageData(0, 0, 96, 54).data, n = {}; let best = null, tot = 0;
+      for (let i = 0; i < d.length; i += 4){
+        const r = d[i], g = d[i + 1], b = d[i + 2]; if (g < 70 || (g - Math.max(r, b)) / g < .3) continue;
+        const k = (r >> 4) + ',' + (g >> 4) + ',' + (b >> 4), q = n[k] || (n[k] = [0, 0, 0, 0]);
+        q[0]++; q[1] += r; q[2] += g; q[3] += b; tot++; if (!best || q[0] > best[0]) best = q;
+      }
+      if (best && tot > 150) return { col: [best[1] / best[0] / 255, best[2] / best[0] / 255, best[3] / best[0] / 255], ok: true };
+    } catch {}
+    return { col: [0, 1, 0], ok: false };   // ancora niente verde (primo fotogramma nero?): riprovo al prossimo
+  }
   function hexRgb(h){ const n = parseInt(String(h || '#00ff00').replace('#', ''), 16) || 0x00ff00; return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; }
   function creaTrasparenza(video, eff){
     const cv = document.createElement('canvas');
@@ -290,23 +316,26 @@ const urlFile = f => /^(https?|blob):/.test(f) ? f : BASE + encodeURIComponent(f
     const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
     [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]
       .forEach(([k, val]) => gl.texParameteri(gl.TEXTURE_2D, k, val));
+    const U = n => gl.getUniformLocation(pr, n);
     gl.uniform1i(gl.getUniformLocation(pr, 'modo'), eff.modo === 'doppio' ? 2 : 1);
     gl.uniform3fv(gl.getUniformLocation(pr, 'chiave'), hexRgb(eff.colore));
-    gl.uniform1f(gl.getUniformLocation(pr, 'tol'), Math.max(0, Number(eff.tol ?? 0.12)));
-    gl.uniform1f(gl.getUniformLocation(pr, 'morb'), Math.max(0.005, Number(eff.morb ?? 0.08)));
-    let attivo = true;
+    gl.uniform1f(U('tol'), Number(eff.tol ?? .4)); gl.uniform1f(U('morb'), Number(eff.morb ?? .08));
+    // disegno solo quando il video ha davvero un fotogramma nuovo
+    let attivo = true, fatta = false;
     const disegna = () => {
       if (!attivo) return;
       if (video.readyState >= 2 && video.videoWidth){
         const w = eff.modo === 'doppio' ? Math.round(video.videoWidth / 2) : video.videoWidth, h = video.videoHeight;
-        if (cv.width !== w || cv.height !== h){ cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); }
-        try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, video); } catch {}
-        gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        if (cv.width !== w || cv.height !== h){ cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); gl.uniform2f(U('px'), 1 / w, 1 / h); }
+        if (!fatta || (typeof chiaveFatta !== 'undefined' && !chiaveFatta)){
+          const c = eff.modo === 'verde' ? trovaVerde(video, eff.colore) : { col: [0, 1, 0], ok: true };
+          gl.uniform3fv(U('chiave'), c.col); fatta = c.ok; if (typeof chiaveFatta !== 'undefined') chiaveFatta = c.ok;
+        }
+        try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, video); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); } catch {}
       }
-      requestAnimationFrame(disegna);
+      if (video.requestVideoFrameCallback && !video.paused) video.requestVideoFrameCallback(disegna); else setTimeout(disegna, 40);
     };
-    requestAnimationFrame(disegna);
+    disegna();
     cv.ferma = () => { attivo = false; };
     return cv;
   }
@@ -347,7 +376,7 @@ const urlFile = f => /^(https?|blob):/.test(f) ? f : BASE + encodeURIComponent(f
     else if (el._video){ const riprova = () => { if (!misura()) requestAnimationFrame(riprova); }; el._video.addEventListener('loadeddata', () => requestAnimationFrame(riprova), { once: true }); }
   }
   function creaAnim(file, loop = true){
-    const url = urlFile(file);
+    const url = urlPronto(file);
     if (VIDEO_RE.test(file)){
       const v = document.createElement('video');
       v.className = 'media'; v.muted = true; v.loop = loop; v.autoplay = true;
@@ -391,7 +420,7 @@ const urlFile = f => /^(https?|blob):/.test(f) ? f : BASE + encodeURIComponent(f
     const durata = new Promise(r => risDurata = r);
     const fine = new Promise(r => risFine = r);
     if (!file){ risDurata(0); risFine(); return { durata, fine, video: null }; }
-    const url = urlFile(file);
+    const url = urlPronto(file);
     let au, video = null;
     if (comeVideo && VIDEO_RE.test(file)){
       au = video = document.createElement('video');
@@ -415,6 +444,51 @@ const urlFile = f => /^(https?|blob):/.test(f) ? f : BASE + encodeURIComponent(f
     }).catch(e => { log('Riproduzione bloccata:', e.message); finito(); });
     setTimeout(finito, 90000); // sicurezza: un suono non blocca mai la coda
     return { durata, fine, video, el: au };
+  }
+
+  // ---------------- FILE GIÀ PRONTI IN MEMORIA ----------------
+  // all'avvio e dopo ogni salvataggio scarico tutti i file usati: quando arriva un comando non si aspetta internet
+  const pronti = new Map();   // file → { url, segno }
+  const urlPronto = f => pronti.has(f) ? pronti.get(f).url : urlFile(f);
+  let giroPre = 0;
+  async function precarica(){
+    if (ANTEPRIMA) return;
+    const mio = ++giroPre, ru = ruotaAttiva() ? C.ruota : {};
+    const lista = [...new Set([...Object.values(C.riscattabili || {}), ...Object.values(C.riscattabiliImg || {}), ...Object.values(C.riscattabiliAltri || {}).flat(),
+      ...(C.comandi || []).flatMap(c => [c.s, c.a]), ...Object.values(C.suoni || {}), ...Object.values(C.immagini || {}),
+      ru.img, ru.suonoGiro, ru.suonoFine, ...(ru.suoniSpicchi || []), ...(ru.animSpicchi || [])].filter(f => f && !/^https?:/.test(f)))];
+    let ok = 0;
+    for (const f of lista){
+      if (mio !== giroPre) return;
+      while (occupato) await attendi(500);      // non scarico mentre c'è qualcosa a schermo
+      try {
+        const r = await fetch(urlFile(f), { cache: 'no-cache' }); if (!r.ok){ log('Precarico: ' + f + ' non trovato'); continue; }
+        const segno = r.headers.get('etag') || r.headers.get('last-modified') || '', v = pronti.get(f);
+        if (v && segno && v.segno === segno){ r.body && r.body.cancel(); ok++; continue; }
+        const url = URL.createObjectURL(await r.blob());
+        if (v) setTimeout(() => URL.revokeObjectURL(v.url), 120000);
+        pronti.set(f, { url, segno }); ok++;
+      } catch (e){ log('Precarico: ' + f + ' ' + e.message); }
+    }
+    for (const [f, v] of pronti) if (!lista.includes(f)){ URL.revokeObjectURL(v.url); pronti.delete(f); }
+    log('Precarico: ' + ok + ' file su ' + lista.length + ' pronti in memoria ✔');
+  }
+  // il video suona con il suo audio: un solo file da leggere, immagine e voce sempre a tempo
+  function suonaVideo(v, file, vol){
+    let risD, risF; const durata = new Promise(r => risD = r), fine = new Promise(r => risF = r);
+    const finito = () => { risD(isFinite(v.duration) ? v.duration || 0 : 0); risF(); };
+    v.volume = volumeFinale(vol, file); v.loop = false;
+    v.addEventListener('loadedmetadata', () => risD(isFinite(v.duration) ? v.duration : 0));
+    v.addEventListener('ended', finito); v.addEventListener('error', finito);
+    v.muted = false;
+    v.play().catch(() => { v.muted = true; v.play().catch(e => { log('Video bloccato:', e.message); finito(); }); });
+    setTimeout(() => risD(0), 1500); setTimeout(finito, 90000);
+    return { durata, fine, el: v };
+  }
+  function interoPer(a){
+    if (a.tipo === 'comando') return !!a.comando?.intero;
+    if (a.tipo === 'premio') return !!perPremio(perPiattaforma(C.riscattabiliIntero, a.piattaforma), a.premio);
+    return !!(C.alertIntero || {})[a.tipo];
   }
 
   // ---------------- VOCE BITS (TTS) ----------------
@@ -496,10 +570,9 @@ const urlFile = f => /^(https?|blob):/.test(f) ? f : BASE + encodeURIComponent(f
     if (a.tipo === 'premio' && !fileSuono && !fileAnim && !azione) fileSuono = (C.suoni || {}).premio || '';
     // video scelto come animazione e nessun suono → si sente l'audio del video
     const videoConAudio = !fileSuono && fileAnim && VIDEO_RE.test(fileAnim);
-    // il video si vede sempre MUTO e il suo audio parte a parte come un suono normale:
-    // un video che parte da solo CON audio può essere bloccato, muto no
     const vol = volumePer(a);
-    const audio = avviaSuono(videoConAudio ? fileAnim : fileSuono, false, vol);
+    const anim = fileAnim ? creaAnim(fileAnim, !videoConAudio) : null;
+    const audio = videoConAudio ? suonaVideo(anim._video || anim, fileAnim, vol) : avviaSuono(fileSuono, false, vol);
     if (a.tipo === 'premio'){
       const trovato = perPremio(perPiattaforma(C.riscattabili, a.piattaforma), a.premio) !== undefined || !!perPremio(perPiattaforma(C.riscattabiliImg, a.piattaforma), a.premio);
       const altrove = !trovato && perPremio(C.riscattabili, a.premio) !== undefined;
@@ -512,8 +585,7 @@ const urlFile = f => /^(https?|blob):/.test(f) ? f : BASE + encodeURIComponent(f
     }
     const blocco = document.createElement('div');
     blocco.className = 'blocco';
-    const anim = fileAnim ? creaAnim(fileAnim, !videoConAudio) : null;
-    const posto = anim && postoDi(fileAnim);
+    const posto = anim && (interoPer(a) ? { x: 0, y: 0, w: 100, h: 100, contieni: true } : postoDi(fileAnim));
     if (posto){
       anim.classList.add('posto');
       const z = zoomPer(a);   // la grandezza scelta allarga dal centro
@@ -521,9 +593,6 @@ const urlFile = f => /^(https?|blob):/.test(f) ? f : BASE + encodeURIComponent(f
       anim.style.width = posto.w * z + 'vw'; anim.style.height = posto.h * z + 'vh'; if (posto.contieni) anim.style.objectFit = 'contain';
       if (posto.t) anim.style.clipPath = 'inset(' + posto.t.map(n => n + '%').join(' ') + ')';
     } else if (anim) applicaZoom(anim, zoomPer(a));
-    // se l'audio del video non parte come suono, provo a riattivare l'audio del video stesso
-    if (videoConAudio && anim && anim.tagName === 'VIDEO' && audio.el)
-      audio.el.addEventListener('error', () => { anim.volume = volumeFinale(vol, fileAnim); anim.muted = false; anim.currentTime = 0; anim.play().catch(() => { anim.muted = true; anim.play().catch(() => {}); }); });
     if (anim) blocco.appendChild(anim);
     stage.appendChild(blocco);
     const durataAudio = await audio.durata;
@@ -664,7 +733,7 @@ const urlFile = f => /^(https?|blob):/.test(f) ? f : BASE + encodeURIComponent(f
       const el = document.createElement(VIDEO_RE.test(ru.img) ? 'video' : 'img');
       if (el.tagName === 'VIDEO'){ el.muted = true; el.loop = true; el.autoplay = true; el.playsInline = true; el.setAttribute('playsinline', ''); }
       el.onerror = () => { log('Ruota: immagine non trovata, uso quella disegnata'); disco.innerHTML = svgRuota(spicchi, ru.colori); };
-      el.src = urlFile(ru.img); disco.appendChild(el);
+      el.src = urlPronto(ru.img); disco.appendChild(el);
     } else disco.innerHTML = svgRuota(spicchi, ru.colori);
     const freccia = document.createElement('div'); freccia.className = 'freccia';
     wrap.append(disco, freccia); box.append(wrap); stage.appendChild(box);
@@ -672,7 +741,7 @@ const urlFile = f => /^(https?|blob):/.test(f) ? f : BASE + encodeURIComponent(f
     // suono mentre gira (in loop finché la ruota si ferma)
     let giro = null;
     if (ru.suonoGiro){
-      giro = new Audio(urlFile(ru.suonoGiro)); giro.loop = true;
+      giro = new Audio(urlPronto(ru.suonoGiro)); giro.loop = true;
       giro.volume = volumeFinale((C.volumi || {}).ruota ?? 1); giro.play().catch(() => {});
     }
     await attendi(500);
@@ -1013,11 +1082,11 @@ const urlFile = f => /^(https?|blob):/.test(f) ? f : BASE + encodeURIComponent(f
     const firma = JSON.stringify(j.impostazioni);
     if (firma === firmaSito) return;
     firmaSito = firma;
-    if (avvio){ applica(j.impostazioni); log('Impostazioni lette dal sito (salvate il ' + new Date(j.salvato).toLocaleString() + ')'); return; }
+    if (avvio){ applica(j.impostazioni); precarica(); log('Impostazioni lette dal sito (salvate il ' + new Date(j.salvato).toLocaleString() + ')'); return; }
     log('Impostazioni cambiate sul sito: le applico appena finiscono gli alert');
     const vai = () => {
       if (occupato || coda.length) return setTimeout(vai, 2000);
-      const riavvio = applica(j.impostazioni);
+      const riavvio = applica(j.impostazioni); precarica();
       log('Impostazioni aggiornate ✔' + (riavvio ? ' (indirizzo di Streamer.bot cambiato: mi ricollego)' : ''));
       if (riavvio) sbRicollega();
     };
