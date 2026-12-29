@@ -1,6 +1,6 @@
 {
  "versione": 1,
- "salvato": "2026-12-29T17:48:19.256Z",
+ "salvato": "2026-12-29T17:48:43.486Z",
  "impostazioni": {
   "sb": {
    "host": "192.168.0.2",
@@ -425,7 +425,7 @@
     "s": "",
     "a": "",
     "cd": 30,
-    "r": "{utente}  ha la benedizione di Santa Cuzzi al {numero}%"
+    "r": "👼{utente}  ha la benedizione di Santa Cuzzi al {numero}%👼"
    },
    {
     "c": "!trolliente",
