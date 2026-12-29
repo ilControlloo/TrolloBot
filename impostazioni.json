@@ -1,6 +1,6 @@
 {
  "versione": 1,
- "salvato": "2026-12-29T16:58:02.187Z",
+ "salvato": "2026-12-29T16:58:15.550Z",
  "impostazioni": {
   "sb": {
    "host": "192.168.0.2",
@@ -562,10 +562,10 @@
    "chat": true,
    "msgChat": "🎡 La ruota ha deciso! {utente} ha vinto: {premio}"
   },
-  "ttsBits": false,
+  "ttsBits": true,
   "ttsMin": 1,
   "ttsMotore": "google",
-  "ttsNome": true,
+  "ttsNome": false,
   "ttsVel": 1,
   "ttsMax": 150,
   "ttsVietate": ""
