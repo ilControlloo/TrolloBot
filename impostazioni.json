@@ -1,23 +1,190 @@
 {
  "versione": 1,
- "salvato": "2026-12-29T16:00:00.000Z",
+ "salvato": "2026-12-29T16:34:40.630Z",
  "impostazioni": {
+  "sb": {
+   "host": "192.168.0.2",
+   "porta": 9080
+  },
+  "volFile": {
+   "cuzzi-blessing.webm": 0.12,
+   "fatto.mov": 0.23,
+   "jumpscare-1-springtrap.mp4": 0.45,
+   "jumpscare-2-freddy.mp4": 0.36,
+   "jumpscare-3-negative.mp4": 0.39,
+   "martina.mp4": 0.28,
+   "maledetti.mp4": 0.53,
+   "sayan.mp4": 0.31,
+   "paura.mp4": 0.47
+  },
+  "pos": {
+   "salsicciasecca.png": {
+    "x": 23.65,
+    "y": 23.24,
+    "w": 11.72,
+    "h": 20.83
+   },
+   "cuzzi-blessing.webm": {
+    "x": -3.8,
+    "y": -6.39,
+    "w": 42.08,
+    "h": 93.52
+   },
+   "hagrid.mp4": {
+    "x": 68.59,
+    "y": -4.14,
+    "w": 31.41,
+    "h": 31.45,
+    "t": [
+     13.15,
+     0,
+     11.48,
+     0
+    ]
+   },
+   "fatto.mov": {
+    "x": 0,
+    "y": 0,
+    "w": 33.33,
+    "h": 33.33
+   },
+   "jumpscare-1-springtrap.mp4": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 100
+   },
+   "jumpscare-2-freddy.mp4": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 100
+   },
+   "jumpscare-3-negative.mp4": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 100
+   },
+   "jumpscare-4-poppy.mp4": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 100
+   },
+   "jumpscare-5-true.mp4": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 100
+   },
+   "jumpscare-6-headless.mp4": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 100
+   },
+   "martina.mp4": {
+    "x": 45.05,
+    "y": 2.22,
+    "w": 32.14,
+    "h": 101.57
+   },
+   "maledetti.mp4": {
+    "x": 58.96,
+    "y": 4.26,
+    "w": 41.04,
+    "h": 41.02
+   },
+   "pugni.mp4": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 100
+   },
+   "oh.mp4": {
+    "x": 0,
+    "y": 0.04,
+    "w": 100,
+    "h": 99.92
+   },
+   "sayan.mp4": {
+    "x": 40.69,
+    "y": 25.09,
+    "w": 40.96,
+    "h": 40.93
+   },
+   "paura.mp4": {
+    "x": 55.52,
+    "y": -5.19,
+    "w": 44.48,
+    "h": 44.44,
+    "t": [
+     11.67,
+     0,
+     11.88,
+     0
+    ]
+   },
+   "pubblicita-1-assorbenti.mp4": {
+    "x": 15.55,
+    "y": 0,
+    "w": 84.38,
+    "h": 100
+   },
+   "pubblicita-2-trollotina.mp4": {
+    "x": 50.73,
+    "y": 31.85,
+    "w": 40.7,
+    "h": 48.24
+   },
+   "pubblicita-3-streaming.mov": {
+    "x": 22.29,
+    "y": 40.09,
+    "w": 53.91,
+    "h": 59.91
+   },
+   "inchesenso.mp4": {
+    "x": 0,
+    "y": -0.01,
+    "w": 28.54,
+    "h": 38.06,
+    "t": [
+     12.92,
+     0,
+     12.08,
+     0
+    ]
+   }
+  },
+  "diagnostica": false,
+  "riscattabiliAzione": {},
+  "riscattabiliSec": {
+   "Cuzzi Blessing": 6.2,
+   "Jumpscare": 7,
+   "Pubblicità": 11
+  },
+  "riscattabiliAltri": {
+   "Jumpscare": [
+    "jumpscare-2-freddy.mp4",
+    "jumpscare-3-negative.mp4",
+    "jumpscare-4-poppy.mp4",
+    "jumpscare-5-true.mp4",
+    "jumpscare-6-headless.mp4"
+   ],
+   "Pubblicità": [
+    "pubblicita-2-trollotina.mp4",
+    "pubblicita-3-streaming.mov"
+   ]
+  },
+  "riscattabiliAcc": {},
+  "esclusi": [],
+  "esclusiPremi": true,
   "durataAlertSecondi": 6,
   "volume": 1,
   "posizione": "alto",
   "riscattabiliConRiquadro": true,
-  "pausaCoda": 0.3,
   "suoni": {
-   "follow": "",
-   "sub": "",
-   "resub": "",
-   "gift": "",
-   "bits": "",
-   "kicks": "",
-   "raid": "",
-   "premio": ""
-  },
-  "immagini": {
    "follow": "",
    "sub": "",
    "resub": "",
@@ -48,15 +215,28 @@
    "Jumpscare": "",
    "Pubblicità": ""
   },
+  "pausaCoda": 0.3,
+  "immagini": {
+   "follow": "",
+   "sub": "",
+   "resub": "",
+   "gift": "",
+   "bits": "",
+   "kicks": "",
+   "raid": "",
+   "premio": ""
+  },
   "riscattabiliImg": {
    "Cuzzi Blessing": "cuzzi-blessing.webm",
    "Jumpscare": "jumpscare-1-springtrap.mp4",
    "Pubblicità": "pubblicita-1-assorbenti.mp4"
   },
+  "riscattabiliPiatt": {},
   "riscattabiliVol": {
    "QUA-CK": 0.91,
    "Poldo": 0.51
   },
+  "riscattabiliTTS": {},
   "riscattabiliScritta": {
    "Bevi": false,
    "92 minuti di applausi!": false,
@@ -68,24 +248,22 @@
    "Jumpscare": false,
    "Pubblicità": false
   },
-  "riscattabiliSec": {
-   "Cuzzi Blessing": 6.2,
-   "Jumpscare": 7,
-   "Pubblicità": 11
+  "riscattabiliZoom": {},
+  "zoomAnim": {},
+  "alertScritta": {},
+  "scrittaZoom": 1,
+  "volumi": {
+   "follow": 1,
+   "sub": 1,
+   "resub": 1,
+   "gift": 1,
+   "bits": 1,
+   "kicks": 1,
+   "raid": 1,
+   "premio": 1,
+   "ruota": 1
   },
-  "riscattabiliAltri": {
-   "Jumpscare": [
-    "jumpscare-2-freddy.mp4",
-    "jumpscare-3-negative.mp4",
-    "jumpscare-4-poppy.mp4",
-    "jumpscare-5-true.mp4",
-    "jumpscare-6-headless.mp4"
-   ],
-   "Pubblicità": [
-    "pubblicita-2-trollotina.mp4",
-    "pubblicita-3-streaming.mov"
-   ]
-  },
+  "ttsRiscNome": true,
   "effetti": {
    "fatto.mov": {
     "modo": "verde",
@@ -170,157 +348,6 @@
     "colore": "#00ff00",
     "tol": 0.4,
     "morb": 0.08
-   }
-  },
-  "volFile": {
-   "cuzzi-blessing.webm": 0.12,
-   "fatto.mov": 0.23,
-   "jumpscare-1-springtrap.mp4": 0.45,
-   "jumpscare-2-freddy.mp4": 0.36,
-   "jumpscare-3-negative.mp4": 0.39,
-   "martina.mp4": 0.28,
-   "maledetti.mp4": 0.53,
-   "sayan.mp4": 0.31,
-   "paura.mp4": 0.47
-  },
-  "pos": {
-   "salsicciasecca.png": {
-    "x": 23.65,
-    "y": 23.24,
-    "w": 11.72,
-    "h": 20.83
-   },
-   "cuzzi-blessing.webm": {
-    "x": -3.8,
-    "y": -6.39,
-    "w": 42.08,
-    "h": 93.52
-   },
-   "hagrid.mp4": {
-    "x": 68.59,
-    "y": -4.14,
-    "w": 31.41,
-    "h": 31.45,
-    "t": [
-     13.15,
-     0.0,
-     11.48,
-     0.0
-    ]
-   },
-   "fatto.mov": {
-    "x": 0.0,
-    "y": 0.0,
-    "w": 33.33,
-    "h": 33.33
-   },
-   "jumpscare-1-springtrap.mp4": {
-    "x": 0.0,
-    "y": 0.0,
-    "w": 100.0,
-    "h": 100.0
-   },
-   "jumpscare-2-freddy.mp4": {
-    "x": 0.0,
-    "y": 0.0,
-    "w": 100.0,
-    "h": 100.0
-   },
-   "jumpscare-3-negative.mp4": {
-    "x": 0.0,
-    "y": 0.0,
-    "w": 100.0,
-    "h": 100.0
-   },
-   "jumpscare-4-poppy.mp4": {
-    "x": 0.0,
-    "y": 0.0,
-    "w": 100.0,
-    "h": 100.0
-   },
-   "jumpscare-5-true.mp4": {
-    "x": 0.0,
-    "y": 0.0,
-    "w": 100.0,
-    "h": 100.0
-   },
-   "jumpscare-6-headless.mp4": {
-    "x": 0.0,
-    "y": 0.0,
-    "w": 100.0,
-    "h": 100.0
-   },
-   "martina.mp4": {
-    "x": 45.05,
-    "y": 2.22,
-    "w": 32.14,
-    "h": 101.57
-   },
-   "maledetti.mp4": {
-    "x": 58.96,
-    "y": 4.26,
-    "w": 41.04,
-    "h": 41.02
-   },
-   "pugni.mp4": {
-    "x": 0.0,
-    "y": 0.0,
-    "w": 100.0,
-    "h": 100.0
-   },
-   "oh.mp4": {
-    "x": 0.0,
-    "y": 0.04,
-    "w": 100.0,
-    "h": 99.92
-   },
-   "sayan.mp4": {
-    "x": 40.69,
-    "y": 25.09,
-    "w": 40.96,
-    "h": 40.93
-   },
-   "paura.mp4": {
-    "x": 55.52,
-    "y": -5.19,
-    "w": 44.48,
-    "h": 44.44,
-    "t": [
-     11.67,
-     0.0,
-     11.88,
-     0.0
-    ]
-   },
-   "pubblicita-1-assorbenti.mp4": {
-    "x": 15.55,
-    "y": 0.0,
-    "w": 84.38,
-    "h": 100.0
-   },
-   "pubblicita-2-trollotina.mp4": {
-    "x": 50.73,
-    "y": 31.85,
-    "w": 40.7,
-    "h": 48.24
-   },
-   "pubblicita-3-streaming.mov": {
-    "x": 22.29,
-    "y": 40.09,
-    "w": 53.91,
-    "h": 59.91
-   },
-   "inchesenso.mp4": {
-    "x": 0.0,
-    "y": -0.01,
-    "w": 28.54,
-    "h": 38.06,
-    "t": [
-     12.92,
-     0.0,
-     12.08,
-     0.0
-    ]
    }
   },
   "comandi": [
@@ -472,13 +499,62 @@
    }
   ],
   "comandiRiquadro": false,
+  "ruota": {
+   "attiva": false,
+   "spicchi": [
+    "Premio 1",
+    "Premio 2",
+    "Premio 3",
+    "Premio 4",
+    "Premio 5",
+    "Premio 6"
+   ],
+   "img": "",
+   "colori": [
+    "#e5132b",
+    "#efe9dc",
+    "#a30d1f",
+    "#efe9dc",
+    "#5c0a14",
+    "#ffffff"
+   ],
+   "suoniSpicchi": [
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "animSpicchi": [
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "comando": "!ruota",
+   "chi": "mod",
+   "cd": 10,
+   "cmdPremi": "!premi",
+   "chiPremi": "mod",
+   "premio": "",
+   "suonoGiro": "",
+   "suonoFine": "",
+   "durata": 7,
+   "resta": 6,
+   "voce": false,
+   "chat": true,
+   "msgChat": "🎡 La ruota ha deciso! {utente} ha vinto: {premio}"
+  },
   "ttsBits": false,
-  "esclusi": [],
-  "esclusiPremi": true,
-  "sb": {
-   "host": "192.168.0.2",
-   "porta": 9080
-  }
+  "ttsMin": 1,
+  "ttsMotore": "google",
+  "ttsNome": true,
+  "ttsVel": 1,
+  "ttsMax": 150,
+  "ttsVietate": ""
  },
  "pagina": {}
 }
