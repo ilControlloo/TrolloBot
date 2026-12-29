@@ -1,6 +1,6 @@
 {
  "versione": 1,
- "salvato": "2026-12-29T16:39:40.267Z",
+ "salvato": "2026-12-29T16:45:15.118Z",
  "impostazioni": {
   "sb": {
    "host": "192.168.0.2",
@@ -178,8 +178,10 @@
    ]
   },
   "riscattabiliAcc": {},
-  "esclusi": [],
-  "esclusiPremi": false,
+  "esclusi": [
+   "bloodcrown_"
+  ],
+  "esclusiPremi": true,
   "durataAlertSecondi": 6,
   "volume": 1,
   "posizione": "alto",
@@ -348,9 +350,21 @@
     "colore": "#00ff00",
     "tol": 0.4,
     "morb": 0.08
+   },
+   "182879-869766891-medium.mp4": {
+    "modo": "verde",
+    "colore": "#00ff00",
+    "tol": 0.4,
+    "morb": 0.08
    }
   },
   "comandi": [
+   {
+    "c": "!bonobo",
+    "s": "",
+    "a": "182879-869766891-medium.mp4",
+    "cd": 30
+   },
    {
     "c": "!berta",
     "s": "berta.mp3",
