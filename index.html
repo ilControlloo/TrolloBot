@@ -25,6 +25,10 @@
   .zonaFile{border:2px dashed var(--bordo);border-radius:14px;padding:22px 14px;text-align:center;cursor:pointer;margin:12px 0 6px;background:#0a0a0a}
   .zonaFile.sopra,.zonaFile:hover{border-color:var(--ametista)}.zonaFile b{display:block;font-size:1.05rem}
   .zonaFile .f{color:#9ff0c0;margin-top:.4em;overflow-wrap:anywhere}
+  /* telefono: niente deve uscire dai bordi */
+  .riga2>*,.riga3>*,.cmdRiga>*,.riga>*,.riga label>*,.zonaFile,.toggle>*{min-width:0}
+  .riga,.card,.riga3>div,.riga2>div{max-width:100%}.aiuto,.msg,.vuoto,.ok,.ko{overflow-wrap:anywhere}
+  @media (max-width:560px){#rapSuono,#rapAnim{width:100%}#cardRapidoFile,.riga3:has(#rapSuono){grid-template-columns:1fr}.toggle{flex-wrap:wrap}}
   #cardVisti:not([data-pieno]){display:none !important}
   .grande{width:100%;justify-content:center;font-size:1.1rem;padding:.9em;margin-top:14px}button:disabled{opacity:.5;cursor:default}
   .visti button{margin:4px 6px 0 0}
@@ -513,7 +517,7 @@
 </div>
 
 <script>
-const VERSIONE = '2026-12-29c';
+const VERSIONE = '2026-12-29d';
 // Cartella del sito. Aperta dal file sul PC (TrolloBot-pannello / TrolloBot-OBS) la dice il file stesso.
 const BASE = window.TROLLO_BASE || (location.origin + location.pathname.replace(/[^/]*$/, ''));
 const LOCALE = !!window.TROLLO_BASE;   // aperta dal PC: può parlare con Streamer.bot sulla rete di casa
