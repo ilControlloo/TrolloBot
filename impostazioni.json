@@ -1,6 +1,6 @@
 {
  "versione": 1,
- "salvato": "2026-12-29T20:37:17.191Z",
+ "salvato": "2026-12-29T20:37:24.441Z",
  "impostazioni": {
   "sb": {
    "host": "192.168.0.2",
@@ -280,7 +280,8 @@
     "c": "!wtf",
     "s": "",
     "a": "dramatic-look.mp4",
-    "cd": 30
+    "cd": 30,
+    "v": 0.75
    },
    {
     "c": "!bonobo",
