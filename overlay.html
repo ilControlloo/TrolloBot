@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TrolloBot overlay</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ametista:#e5132b;
+    --lilla:#efe9dc;
+    --lilla-chiaro:#efe9dc;
+    --fondo:rgba(14,14,14,.94);
+  }
+  html,body{margin:0;height:100%;background:transparent;overflow:hidden;
+    font-family:"Chakra Petch",system-ui,-apple-system,sans-serif;}
+  #stage{position:fixed;inset:0;display:flex;justify-content:center;pointer-events:none;padding:5vh 4vw;box-sizing:border-box}
+  #stage.alto{align-items:flex-start}
+  #stage.centro{align-items:center}
+  #stage.basso{align-items:flex-end}
+
+  .alert{
+    position:relative;display:flex;align-items:center;gap:1.1em;
+    min-width:min(20em,86vw);max-width:86vw;box-sizing:border-box;
+    padding:1em 1.6em 1em 1.1em;font-size:calc(clamp(14px,2.4vw,30px) * var(--zs,1));
+    color:#fff;background:var(--fondo);
+    border:2px solid var(--lilla);border-radius:1.1em;
+    box-shadow:0 0 .9em rgba(229,19,43,.55), inset 0 0 1.2em rgba(239,233,220,.12);
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+    animation:entra .55s cubic-bezier(.2,1.3,.4,1) both;
+  }
+  .alert.esce{animation:esce .45s ease-in both}
+  #stage.basso .alert{animation-name:entraBasso}
+  #stage.basso .alert.esce{animation-name:esceBasso}
+  #stage.centro .alert{animation-name:entraCentro}
+  #stage.centro .alert.esce{animation-name:esceCentro}
+
+  .gemma{flex:0 0 auto;width:2.6em;height:2.6em;filter:drop-shadow(0 0 .35em rgba(239,233,220,.9));
+    animation:brilla 2.2s ease-in-out infinite}
+  .testo{display:flex;flex-direction:column;gap:.15em;min-width:0}
+  .titolo{font-size:.62em;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--lilla)}
+  .nome{font-size:1.15em;font-weight:700;line-height:1.15;color:#fff;
+    text-shadow:0 0 .4em rgba(229,19,43,.8);overflow-wrap:anywhere}
+  .dettaglio{font-size:.72em;color:var(--lilla-chiaro);overflow-wrap:anywhere}
+  .piattaforma{position:absolute;top:-.75em;right:1.2em;font-size:.5em;font-weight:700;
+    letter-spacing:.1em;padding:.25em .8em;border-radius:1em;background:var(--ametista);color:#fff}
+  .barra{position:absolute;left:1.1em;right:1.1em;bottom:.45em;height:3px;border-radius:3px;
+    background:linear-gradient(90deg,var(--ametista),var(--lilla-chiaro));transform-origin:left;
+    animation:barra linear both}
+  .scintilla{position:absolute;width:.35em;height:.35em;background:var(--lilla-chiaro);border-radius:50%;
+    box-shadow:0 0 .5em #fff;opacity:0;animation:scintilla 1.6s ease-out infinite}
+
+  @keyframes entra{from{opacity:0;transform:translateY(-120%) scale(.9)}to{opacity:1;transform:none}}
+  @keyframes esce{to{opacity:0;transform:translateY(-60%) scale(.95)}}
+  @keyframes entraBasso{from{opacity:0;transform:translateY(120%) scale(.9)}to{opacity:1;transform:none}}
+  @keyframes esceBasso{to{opacity:0;transform:translateY(60%) scale(.95)}}
+  @keyframes entraCentro{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+  @keyframes esceCentro{to{opacity:0;transform:scale(.8)}}
+  @keyframes brilla{0%,100%{transform:rotate(-6deg) scale(1)}50%{transform:rotate(6deg) scale(1.08)}}
+  @keyframes barra{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+  @keyframes scintilla{0%{opacity:0;transform:scale(.3)}30%{opacity:1}100%{opacity:0;transform:translateY(-1.4em) scale(1.2)}}
+
+  /* stile ilControllo: targa nera con gli angoli tagliati, avorio e rosso */
+  .alert{background:none;border:0;border-radius:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;isolation:isolate;padding:1.1em 2em 1.2em 1.4em}
+  .alert::before{content:"";position:absolute;inset:0;z-index:-1;background:#0e0e0e;border-bottom:.22em solid #e5132b;box-sizing:border-box;
+    clip-path:polygon(.8em 0,calc(100% - .8em) 0,100% .8em,100% calc(100% - .8em),calc(100% - .8em) 100%,.8em 100%,0 calc(100% - .8em),0 .8em)}
+  .titolo{color:#ff4a5e}.nome{text-shadow:.06em .05em 0 #e5132b;text-transform:uppercase}
+  .piattaforma{border-radius:0}.barra{display:none}.scintilla{display:none}
+  .gemma{animation:none;filter:none;width:3.2em;height:3.2em}.gemma .ingr{animation:gira 6s linear infinite}
+  @keyframes gira{to{transform:rotate(360deg)}}
+  /* media messo nello stesso punto in cui stava in OBS */
+  .media.posto{position:fixed;max-width:none;max-height:none;object-fit:fill;animation:none}
+  .blocco.esce .media.posto{animation:none;opacity:0}
+  /* animazione (GIF / webm / mov) sopra il riquadro */
+  .blocco{display:flex;flex-direction:column;align-items:center;gap:.6em;max-width:100%}
+  .media{display:block;max-width:min(60vw,28em);max-height:45vh;width:auto;height:auto;
+    animation:entraCentro .45s cubic-bezier(.2,1.3,.4,1) both}
+  .blocco.esce .media{animation:esceCentro .45s ease-in both}
+
+  /* ruota della fortuna */
+  .ruotaBox{display:flex;flex-direction:column;align-items:center;gap:.8em;animation:entraCentro .5s cubic-bezier(.2,1.3,.4,1) both}
+  .ruotaBox.esce{animation:esceCentro .45s ease-in both}
+  .ruotaWrap{position:relative;width:min(96vmin,calc(min(62vmin,30em) * var(--zr,1)));aspect-ratio:1}
+  .ruotaWrap .disco{position:absolute;inset:0;border-radius:50%;box-shadow:0 0 1.2em rgba(229,19,43,.75),0 0 0 .25em #fff;will-change:transform}
+  .ruotaWrap .disco svg,.ruotaWrap .disco img,.ruotaWrap .disco video{width:100%;height:100%;display:block;border-radius:50%;object-fit:cover}
+  .ruotaWrap .freccia{position:absolute;left:50%;top:-.35em;transform:translateX(-50%);z-index:2;width:0;height:0;
+    border-left:1.1em solid transparent;border-right:1.1em solid transparent;border-top:2em solid #fff;filter:drop-shadow(0 .15em .25em rgba(0,0,0,.6))}
+  .ruotaWrap.fine .disco{animation:pulsa .6s ease-in-out 3}
+  @keyframes pulsa{50%{box-shadow:0 0 2.4em rgba(239,233,220,1),0 0 0 .35em #fff}}
+  .ruotaBox .alert{min-width:min(18em,80vw)}
+  .ruotaWrap .animSpicchio{position:absolute;inset:8%;z-index:3;display:flex;align-items:center;justify-content:center;pointer-events:none}
+  .ruotaWrap .animSpicchio .media{max-width:100%;max-height:100%}
+
+  #debug{position:fixed;left:8px;bottom:8px;max-width:60vw;max-height:40vh;overflow:auto;
+    font:12px/1.35 ui-monospace,monospace;color:#efe9dc;background:rgba(0,0,0,.7);
+    padding:8px 10px;border-radius:8px;border:1px solid #e5132b;display:none;white-space:pre-wrap}
+  #debug.on{display:block}
+  /* nasconde tutto ciò che non è dell'overlay (es. il badge "Powered by Netlify") */
+  body > :not(#stage):not(#debug):not(script):not(style){display:none !important}
+  html > :not(head):not(body){display:none !important}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="debug"></div>
+
+<script>
+// Nasconde qualsiasi elemento aggiunto alla pagina da altri (es. badge dell'hosting),
+// anche se arriva dopo il caricamento o ha stili propri.
+(() => {
+  const MIEI = new Set(['stage', 'debug']);
+  const nascondi = el => {
+    if (el.nodeType !== 1 || MIEI.has(el.id) || el.tagName === 'SCRIPT' || el.tagName === 'STYLE' || el.tagName === 'LINK') return;
+    if (el === document.head || el === document.body) return;
+    el.style.setProperty('display', 'none', 'important');
+    el.style.setProperty('visibility', 'hidden', 'important');
+    el.style.setProperty('opacity', '0', 'important');
+    el.setAttribute('aria-hidden', 'true');
+  };
+  const pulisci = () => {
+    if (document.body) [...document.body.children].forEach(nascondi);
+    [...document.documentElement.children].forEach(nascondi);
+  };
+  const oss = new MutationObserver(pulisci);
+  oss.observe(document.documentElement, { childList: true });
+  const suBody = () => { if (document.body){ oss.observe(document.body, { childList: true }); pulisci(); } };
+  if (document.body) suBody(); else document.addEventListener('DOMContentLoaded', suBody);
+  // controllo extra: se qualcuno ri-mostra l'elemento modificandone lo stile
+  setInterval(pulisci, 1000);
+})();
+</script>
+<script>
+const VERSIONE = '2026-12-29b';
+// Cartella del sito. Aperta dal file sul PC (TrolloBot-pannello / TrolloBot-OBS) la dice il file stesso.
+const BASE = window.TROLLO_BASE || (location.origin + location.pathname.replace(/[^/]*$/, ''));
+const LOCALE = !!window.TROLLO_BASE;   // aperta dal PC: può parlare con Streamer.bot sulla rete di casa
+const urlFile = f => /^(https?|blob):/.test(f) ? f : BASE + encodeURIComponent(f);
+
+(() => {
+  const hash = new URLSearchParams(location.hash.slice(1));
+  const query = new URLSearchParams(location.search);
+  const PREDEFINITI = {
+    durataAlertSecondi: 6, volume: 0.8,
+    suoni: {},
+    riscattabili: {}, riscattabiliConRiquadro: true,
+    immagini: {}, riscattabiliImg: {}, riscattabiliPiatt: {}, effetti: {},
+    twLogin: '', comandi: [], comandiRiquadro: false,
+    ruota: null,
+    attivi: { follow:false, sub:false, resub:false, gift:false, bits:false, kicks:false, raid:false, premio:true },
+    posizione: 'alto',
+    pausaCoda: 0.4,
+    ttsBits: true, ttsMin: 1, ttsMotore: 'google', ttsNome: true, ttsVel: 1, ttsMax: 150, ttsVietate: ''
+  };
+  function leggiImpostazioni(){
+    try {
+      const c = hash.get('c'); if (!c) return {};
+      const b64 = c.replace(/-/g,'+').replace(/_/g,'/');
+      const json = decodeURIComponent(escape(atob(b64)));
+      return JSON.parse(json);
+    } catch (e) { console.log('Impostazioni non leggibili', e); return {}; }
+  }
+  // impostazioni: quelle del link servono solo da riserva; in live comandano quelle salvate sul sito (impostazioni.json)
+  const costruisci = U => ({ ...PREDEFINITI, ...U,
+    suoni: { ...PREDEFINITI.suoni, ...(U.suoni || {}) },
+    attivi: { ...PREDEFINITI.attivi, ...(U.attivi || {}) } });
+  const C = costruisci(leggiImpostazioni());
+  const ANTEPRIMA = hash.get('anteprima') === '1';
+  let DEBUG = hash.get('debug') === '1' || query.get('debug') === '1';
+  const stage = document.getElementById('stage');
+  const dbg = document.getElementById('debug');
+  stage.className = ['alto','centro','basso'].includes(C.posizione) ? C.posizione : 'alto';
+  // grandezze scelte nella pagina: scritta degli alert e ruota
+  const zoomNum = x => (x === undefined || x === null || x === '' || !isFinite(Number(x))) ? undefined : Math.max(.2, Math.min(4, Number(x)));
+  function grandezze(){
+    stage.style.setProperty('--zs', zoomNum(C.scrittaZoom) ?? 1);
+    stage.style.setProperty('--zr', zoomNum((C.ruota || {}).zoom) ?? 1);
+  }
+  grandezze();
+  const mostraDebug = () => { DEBUG = !ANTEPRIMA && (!!C.diagnostica || hash.get('debug') === '1' || query.get('debug') === '1'); dbg.classList.toggle('on', DEBUG); };
+  mostraDebug();
+
+  function log(...a){
+    const line = new Date().toLocaleTimeString() + '  ' + a.map(x => typeof x === 'string' ? x : JSON.stringify(x)).join(' ');
+    console.log(line);
+    if (DEBUG){ dbg.textContent = (line + '\n' + dbg.textContent).slice(0, 6000); }
+  }
+
+  // ---------------- CODA ALERT ----------------
+  const GEMMA = `<svg class="gemma" viewBox="-100 -100 200 200" aria-hidden="true"><g class="ingr"><path fill="#efe9dc" d="M-16.17 -63.99L-12.00 -92.00L12.00 -92.00L16.17 -63.99A66 66 0 0 1 33.81 -56.68L56.57 -73.54L73.54 -56.57L56.68 -33.81A66 66 0 0 1 63.99 -16.17L92.00 -12.00L92.00 12.00L63.99 16.17A66 66 0 0 1 56.68 33.81L73.54 56.57L56.57 73.54L33.81 56.68A66 66 0 0 1 16.17 63.99L12.00 92.00L-12.00 92.00L-16.17 63.99A66 66 0 0 1 -33.81 56.68L-56.57 73.54L-73.54 56.57L-56.68 33.81A66 66 0 0 1 -63.99 16.17L-92.00 12.00L-92.00 -12.00L-63.99 -16.17A66 66 0 0 1 -56.68 -33.81L-73.54 -56.57L-56.57 -73.54L-33.81 -56.68A66 66 0 0 1 -16.17 -63.99Z"/></g><path fill="#0e0e0e" d="M-50 0Q0 -56 50 0Q0 56 -50 0Z"/><circle r="21" fill="#e5132b"/><circle r="9" fill="#0e0e0e"/></svg>`;
+
+  const coda = [];
+  let occupato = false;
+  const visti = new Set(); // evita doppioni
+
+  function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+  function accoda(a){
+    if (a.id){ if (visti.has(a.id)) return; visti.add(a.id); if (visti.size > 500) visti.clear(); }
+    // riscattabile collegato alla ruota → gira la ruota invece del solito alert
+    if (a.tipo === 'premio' && ruotaAttiva() && C.ruota.premio && perPremio({ [C.ruota.premio]: 1 }, a.premio))
+      a = { ...a, tipo: 'ruota', titolo: 'Ruota della fortuna' };
+    if (C.attivi && C.attivi[a.tipo] === false) return;
+    log('ALERT', a.tipo, a.nome || '', a.dettaglio || '');
+    coda.push(a);
+    if (!occupato) prossimo();
+  }
+
+  // cerca il premio nella mappa (uguale, oppure ignorando maiuscole/accenti/simboli)
+  function perPremio(mappa, premio){
+    mappa = mappa || {};
+    const norm = x => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    const p = String(premio || '').trim().toLowerCase();
+    const key = Object.keys(mappa).find(k => k.trim().toLowerCase() === p)
+             || (norm(p) && Object.keys(mappa).find(k => norm(k) === norm(p)));
+    return key ? mappa[key] : undefined;
+  }
+  // solo i riscattabili validi per la piattaforma dell'evento (Twitch / Kick / tutte)
+  function perPiattaforma(mappa, piattaforma){
+    const p = String(piattaforma || '').toLowerCase(), P = C.riscattabiliPiatt || {}, out = {};
+    Object.keys(mappa || {}).forEach(k => { const x = P[k] || 'tutte'; if (x === 'tutte' || !p || x === p) out[k] = mappa[k]; });
+    return out;
+  }
+  // volume: quello generale × quello dell'alert / riscattabile / comando (0–100%, regolato nella pagina)
+  function volumeFinale(vol = 1, file = ''){
+    if (file && C.volFile && isFinite(Number(C.volFile[file] ?? 1))) vol = Number(vol) * Number(C.volFile[file] ?? 1);
+    const v = Number(vol); return Math.max(0, Math.min(1, (C.volume ?? .8) * (isFinite(v) ? Math.max(0, Math.min(1, v)) : 1)));
+  }
+  function volumePer(a){
+    const num = x => (x === undefined || x === null || x === '' || !isFinite(Number(x))) ? undefined : Number(x);
+    if (a.tipo === 'comando') return num(a.comando?.v) ?? 1;
+    const V = C.volumi || {};
+    if (a.tipo === 'premio'){
+      const trovato = perPremio(perPiattaforma(C.riscattabili, a.piattaforma), a.premio) !== undefined
+        || !!perPremio(perPiattaforma(C.riscattabiliImg, a.piattaforma), a.premio);
+      if (trovato) return num(perPremio(perPiattaforma(C.riscattabiliVol, a.piattaforma), a.premio)) ?? 1;
+      return num(V.premio) ?? 1;   // riscattabile non impostato: usa il volume del suono base
+    }
+    return num(V[a.tipo]) ?? 1;
+  }
+  function suonoPer(a){
+    if (a.tipo === 'comando') return a.comando?.s || '';
+    if (a.tipo === 'premio'){ const f = perPremio(perPiattaforma(C.riscattabili, a.piattaforma), a.premio); if (f !== undefined) return f; }
+    return (C.suoni || {})[a.tipo];
+  }
+  function immaginePer(a){
+    if (a.tipo === 'comando') return a.comando?.a || '';
+    if (a.tipo === 'premio'){
+      const f = perPremio(perPiattaforma(C.riscattabiliImg, a.piattaforma), a.premio);
+      if (f){ // più video: ne esce uno a caso
+        const l = [f, ...(perPremio(perPiattaforma(C.riscattabiliAltri, a.piattaforma), a.premio) || [])];
+        return l[casuale(l.length)];
+      }
+    }
+    return (C.immagini || {})[a.tipo] || '';
+  }
+  // ---------------- TRASPARENZA DEI VIDEO (WebGL) ----------------
+  // modo "verde": toglie il green screen (chroma key) · modo "doppio": video largo il doppio, colore a sinistra e maschera a destra
+  const TRASP_VS = 'attribute vec2 p; varying vec2 v; void main(){ v = vec2((p.x + 1.0) * 0.5, 1.0 - (p.y + 1.0) * 0.5); gl_Position = vec4(p, 0.0, 1.0); }';
+  const TRASP_FS = [
+    'precision mediump float; varying vec2 v; uniform sampler2D t; uniform int modo; uniform vec3 chiave; uniform float tol; uniform float morb;',
+    'vec2 cbcr(vec3 c){ float y = dot(c, vec3(0.299, 0.587, 0.114)); return vec2((c.b - y) * 0.565, (c.r - y) * 0.713); }',
+    'void main(){',
+    '  if (modo == 2){',
+    '    vec3 c = texture2D(t, vec2(v.x * 0.5, v.y)).rgb;',
+    '    float a = texture2D(t, vec2(0.5 + v.x * 0.5, v.y)).r;',
+    '    gl_FragColor = vec4(c * a, a);',
+    '  } else {',
+    '    vec3 c = texture2D(t, v).rgb;',
+    '    float a = smoothstep(tol, tol + morb, distance(cbcr(c), cbcr(chiave)));',
+    '    float m = max(c.r, c.b);',
+    '    if (chiave.g > max(chiave.r, chiave.b) && c.g > m) c.g = mix(m, c.g, a);',   // toglie il riflesso verde dai bordi
+    '    gl_FragColor = vec4(c * a, a);',
+    '  }',
+    '}'].join('\n');
+  function hexRgb(h){ const n = parseInt(String(h || '#00ff00').replace('#', ''), 16) || 0x00ff00; return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; }
+  function creaTrasparenza(video, eff){
+    const cv = document.createElement('canvas');
+    const gl = cv.getContext('webgl', { premultipliedAlpha: true, alpha: true }) || cv.getContext('experimental-webgl');
+    if (!gl) return null;
+    const sh = (tipo, src) => { const o = gl.createShader(tipo); gl.shaderSource(o, src); gl.compileShader(o); return o; };
+    const pr = gl.createProgram();
+    gl.attachShader(pr, sh(gl.VERTEX_SHADER, TRASP_VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, TRASP_FS));
+    gl.linkProgram(pr);
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return null;
+    gl.useProgram(pr);
+    const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
+    [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]
+      .forEach(([k, val]) => gl.texParameteri(gl.TEXTURE_2D, k, val));
+    gl.uniform1i(gl.getUniformLocation(pr, 'modo'), eff.modo === 'doppio' ? 2 : 1);
+    gl.uniform3fv(gl.getUniformLocation(pr, 'chiave'), hexRgb(eff.colore));
+    gl.uniform1f(gl.getUniformLocation(pr, 'tol'), Math.max(0, Number(eff.tol ?? 0.12)));
+    gl.uniform1f(gl.getUniformLocation(pr, 'morb'), Math.max(0.005, Number(eff.morb ?? 0.08)));
+    let attivo = true;
+    const disegna = () => {
+      if (!attivo) return;
+      if (video.readyState >= 2 && video.videoWidth){
+        const w = eff.modo === 'doppio' ? Math.round(video.videoWidth / 2) : video.videoWidth, h = video.videoHeight;
+        if (cv.width !== w || cv.height !== h){ cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); }
+        try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, video); } catch {}
+        gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      }
+      requestAnimationFrame(disegna);
+    };
+    requestAnimationFrame(disegna);
+    cv.ferma = () => { attivo = false; };
+    return cv;
+  }
+
+  // crea l'animazione (muta, in loop) — le GIF ripartono sempre dall'inizio
+  // grandezza dell'animazione: 1 = come prima (100%), 2 = doppia, 0.5 = metà
+  function zoomPer(a){
+    if (a.tipo === 'comando') return zoomNum(a.comando?.z) ?? 1;
+    if (a.tipo === 'premio'){
+      const z = zoomNum(perPremio(perPiattaforma(C.riscattabiliZoom, a.piattaforma), a.premio));
+      if (z !== undefined) return z;
+      const trovato = perPremio(perPiattaforma(C.riscattabili, a.piattaforma), a.premio) !== undefined
+        || !!perPremio(perPiattaforma(C.riscattabiliImg, a.piattaforma), a.premio);
+      return trovato ? 1 : (zoomNum((C.zoomAnim || {}).premio) ?? 1);
+    }
+    return zoomNum((C.zoomAnim || {})[a.tipo]) ?? 1;
+  }
+  // parte dalla grandezza normale (quella di sempre) e la moltiplica, senza uscire dallo schermo
+  function applicaZoom(el, z){
+    if (!el || !(z > 0) || z === 1) return;
+    const misura = () => {
+      let w = 0, h = 0;
+      if (el.tagName === 'IMG'){ w = el.naturalWidth; h = el.naturalHeight; }
+      else if (el.tagName === 'VIDEO'){ w = el.videoWidth; h = el.videoHeight; }
+      else { w = el.width; h = el.height; }
+      if (!w || !h || (el.tagName === 'CANVAS' && w <= 1)) return false;
+      const em = parseFloat(getComputedStyle(el).fontSize) || 16;
+      const f = Math.min(1, Math.min(innerWidth * .6, 28 * em) / w, (innerHeight * .45) / h);
+      let W = w * f * z, H = h * f * z;
+      const lim = Math.min(1, innerWidth * .96 / W, innerHeight * .92 / H); W *= lim; H *= lim;
+      el.style.maxWidth = 'none'; el.style.maxHeight = 'none';
+      el.style.width = Math.round(W) + 'px'; el.style.height = Math.round(H) + 'px';
+      return true;
+    };
+    if (misura()) return;
+    if (el.tagName === 'IMG') el.addEventListener('load', misura, { once: true });
+    else if (el.tagName === 'VIDEO') el.addEventListener('loadedmetadata', misura, { once: true });
+    else if (el._video){ const riprova = () => { if (!misura()) requestAnimationFrame(riprova); }; el._video.addEventListener('loadeddata', () => requestAnimationFrame(riprova), { once: true }); }
+  }
+  function creaAnim(file, loop = true){
+    const url = urlFile(file);
+    if (VIDEO_RE.test(file)){
+      const v = document.createElement('video');
+      v.className = 'media'; v.muted = true; v.loop = loop; v.autoplay = true;
+      if ((C.effetti || {})[file]) v.crossOrigin = 'anonymous';   // serve per togliere il verde quando la pagina è aperta dal PC
+      v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', ''); v.setAttribute('muted', '');
+      v.style.display = 'none';
+      v.addEventListener('loadedmetadata', () => { if (v.videoWidth > 0) v.style.display = ''; });
+      v.addEventListener('error', () => log('Animazione non trovata:', file));
+      // trasparenza (togli il verde / video doppio): il video si disegna su un canvas trasparente
+      const eff = (C.effetti || {})[file];
+      if (eff && (eff.modo === 'verde' || eff.modo === 'doppio')){
+        const cv = creaTrasparenza(v, eff);
+        if (cv){
+          cv.className = 'media'; cv.style.display = 'none';
+          v.addEventListener('loadeddata', () => { cv.style.display = ''; });
+          v.src = url; v.play().catch(() => {});
+          cv.pause = () => { v.pause(); cv.ferma(); };
+          cv._video = v;
+          return cv;
+        }
+        log('Trasparenza non disponibile (WebGL assente): mostro il video così com\'è');
+      }
+      v.src = url; v.play().catch(() => {});
+      return v;
+    }
+    const img = document.createElement('img');
+    img.className = 'media'; img.alt = '';
+    img.onerror = () => { log('Animazione non trovata:', file); img.remove(); };
+    img.src = url + (url.includes('?') ? '&' : '?') + 'a=' + Date.now();
+    return img;
+  }
+
+  // Avvia un suono. Restituisce due promesse:
+  //  durata → si risolve appena si conosce la durata (o 0 se non si sa entro 1,5 s)
+  //  fine   → si risolve quando il suono è DAVVERO finito (max 30 s): la coda aspetta questa
+  // file video (webm, mp4, mov): si vedono sopra il riquadro, con il loro audio
+  const VIDEO_RE = /\.(webm|mp4|mov)$/i;
+  // comeVideo=true solo quando il video deve anche vedersi; altrimenti anche un mp4 si suona come audio
+  function avviaSuono(file, comeVideo = false, vol = 1){
+    let risDurata, risFine;
+    const durata = new Promise(r => risDurata = r);
+    const fine = new Promise(r => risFine = r);
+    if (!file){ risDurata(0); risFine(); return { durata, fine, video: null }; }
+    const url = urlFile(file);
+    let au, video = null;
+    if (comeVideo && VIDEO_RE.test(file)){
+      au = video = document.createElement('video');
+      video.className = 'media';
+      video.playsInline = true; video.setAttribute('playsinline', ''); video.setAttribute('webkit-playsinline', '');
+      video.preload = 'auto';
+      video.style.display = 'none';                 // compare solo se ha davvero un'immagine
+      video.addEventListener('loadedmetadata', () => { if (video.videoWidth > 0) video.style.display = ''; });
+      video.src = url;
+    } else {
+      au = new Audio(url);
+    }
+    au.volume = volumeFinale(vol, file);
+    const durataNota = () => (au.duration && isFinite(au.duration)) ? au.duration : 0;
+    const finito = () => { risDurata(durataNota()); risFine(); };
+    au.addEventListener('ended', finito);
+    au.addEventListener('error', () => { log('Audio non trovato:', file); finito(); });
+    au.play().then(() => {
+      const t = setInterval(() => { if (durataNota()){ clearInterval(t); risDurata(durataNota()); } }, 50);
+      setTimeout(() => { clearInterval(t); risDurata(durataNota()); }, 1500);
+    }).catch(e => { log('Riproduzione bloccata:', e.message); finito(); });
+    setTimeout(finito, 90000); // sicurezza: un suono non blocca mai la coda
+    return { durata, fine, video, el: au };
+  }
+
+  // ---------------- VOCE BITS (TTS) ----------------
+  // toglie emote dei bits (Cheer100…), link, parole vietate, lettere ripetute; taglia alla lunghezza massima
+  function pulisciTTS(testo, cfg){
+    let t = ' ' + (testo || '') + ' ';
+    t = t.replace(/https?:\/\/\S+|www\.\S+/gi, ' ');
+    t = t.replace(/(^|\s)[a-z]+\d+(?=\s)/gi, ' ');
+    String(cfg.ttsVietate || '').split(',').map(p => p.trim()).filter(Boolean).forEach(p => {
+      t = t.replace(new RegExp(p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), ' ');
+    });
+    t = t.replace(/(.)\1{3,}/g, '$1$1$1');
+    t = t.replace(/\s+/g, ' ').trim();
+    const max = Number(cfg.ttsMax) || 150;
+    if (t.length > max) t = t.slice(0, max).replace(/\s\S*$/, '') + '…';
+    return t;
+  }
+  function fraseBits(nome, bits, messaggio, cfg){
+    if (!cfg.ttsBits || Number(bits) < (Number(cfg.ttsMin) || 1)) return null;
+    const msg = pulisciTTS(messaggio, cfg);
+    const intro = cfg.ttsNome ? `${nome || 'Anonimo'} ha mandato ${bits} bits` : '';
+    const f = [intro, msg].filter(Boolean).join(': ');
+    return f.slice(0, 200) || null;
+  }
+  // riscattabile con "leggi il messaggio" acceso: legge quello che ha scritto lo spettatore
+  function frasePremio(a, cfg){
+    if (!a.input) return null;
+    if (!perPremio(perPiattaforma(cfg.riscattabiliTTS, a.piattaforma), a.premio)) return null;
+    const msg = pulisciTTS(a.input, cfg);
+    if (!msg) return null;
+    const intro = cfg.ttsRiscNome !== false ? `${a.nome || 'Qualcuno'} dice` : '';
+    return [intro, msg].filter(Boolean).join(': ').slice(0, 220);
+  }
+  // parla e si risolve quando ha finito (max 30 s)
+  function parla(frase, cfg){
+    return new Promise(fatto => {
+      if (!frase) return fatto();
+      let finito = false;
+      const fine = () => { if (!finito){ finito = true; fatto(); } };
+      setTimeout(fine, 30000);
+      let usataPhone = false;
+      const vocePhone = () => {
+        if (usataPhone || finito) return; usataPhone = true;
+        if (!('speechSynthesis' in window)){ log('Voce: non disponibile'); return fine(); }
+        log('Voce: uso la voce del PC');
+        // se la voce del PC si blocca senza parlare, la coda riparte comunque
+        setTimeout(fine, Math.max(5, frase.length / 8 / (Number(cfg.ttsVel) || 1)) * 1000);
+        const u = new SpeechSynthesisUtterance(frase);
+        u.lang = 'it-IT'; u.rate = Number(cfg.ttsVel) || 1; u.volume = Math.max(0, Math.min(1, cfg.volume ?? .8));
+        const v = speechSynthesis.getVoices().find(v => /^it/i.test(v.lang)); if (v) u.voice = v;
+        u.onend = fine; u.onerror = fine;
+        speechSynthesis.cancel(); speechSynthesis.speak(u);
+      };
+      log('Voce:', frase);
+      if (cfg.ttsMotore === 'telefono') return vocePhone();
+      const a = new Audio('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=it&q=' + encodeURIComponent(frase));
+      a.volume = Math.max(0, Math.min(1, cfg.volume ?? .8));
+      a.playbackRate = Number(cfg.ttsVel) || 1;
+      a.onended = fine;
+      a.onerror = vocePhone;            // Google non risponde → voce del PC
+      a.play().catch(vocePhone);
+    });
+  }
+
+  // dove sta un video: come in OBS, a tutto schermo, oppure al centro (null)
+  function postoDi(f){ const p = (C.pos || {})[f]; return !p || p.m === 'centro' ? null : p.m === 'schermo' ? { x: 0, y: 0, w: 100, h: 100, contieni: true } : p; }
+  // ---------------- MOSTRA UN ALERT ----------------
+  async function mostraAlert(a){
+    log('MOSTRO', a.tipo, a.nome || '');
+    if (a.tipo === 'ruota') return giraRuota(a);
+    let fileSuono = suonoPer(a), fileAnim = immaginePer(a);
+    const azione = azionePer(a);
+    if (azione) lanciaAzione(azione, a);
+    // "taglia dopo X secondi" (come l'attesa che c'era in Streamer.bot)
+    const sec = Math.max(0, Number(a.tipo === 'comando' ? a.comando?.sec : a.tipo === 'premio' ? perPremio(perPiattaforma(C.riscattabiliSec, a.piattaforma), a.premio) : 0) || 0);
+    // un video scelto come "suono" senza animazione: si vede anche, con il suo audio
+    if (fileSuono && VIDEO_RE.test(fileSuono) && !fileAnim){ fileAnim = fileSuono; fileSuono = ''; }
+    // riscattabile senza suono né animazione: suono base dei riscattabili
+    if (a.tipo === 'premio' && !fileSuono && !fileAnim && !azione) fileSuono = (C.suoni || {}).premio || '';
+    // video scelto come animazione e nessun suono → si sente l'audio del video
+    const videoConAudio = !fileSuono && fileAnim && VIDEO_RE.test(fileAnim);
+    // il video si vede sempre MUTO e il suo audio parte a parte come un suono normale:
+    // un video che parte da solo CON audio può essere bloccato, muto no
+    const vol = volumePer(a);
+    const audio = avviaSuono(videoConAudio ? fileAnim : fileSuono, false, vol);
+    if (a.tipo === 'premio'){
+      const trovato = perPremio(perPiattaforma(C.riscattabili, a.piattaforma), a.premio) !== undefined || !!perPremio(perPiattaforma(C.riscattabiliImg, a.piattaforma), a.premio);
+      const altrove = !trovato && perPremio(C.riscattabili, a.premio) !== undefined;
+      log('Riscattabile ' + (a.piattaforma || '') + ' “' + (a.premio || '') + '”:',
+        trovato ? 'trovato' : altrove ? 'c\'è, ma è impostato solo per l\'altra piattaforma → uso suono e animazione base'
+                : 'NON trovato tra quelli impostati (controlla il nome) → uso suono e animazione base · impostati per ' + (a.piattaforma || '') + ': ' +
+                  (Object.keys(perPiattaforma(C.riscattabili, a.piattaforma)).join(' · ') || 'nessuno'),
+        '· suono:', (videoConAudio ? 'audio del video ' + fileAnim : fileSuono) || 'nessuno', '· animazione:', fileAnim || 'nessuna',
+        '· volume:', Math.round(vol * 100) + '%');
+    }
+    const blocco = document.createElement('div');
+    blocco.className = 'blocco';
+    const anim = fileAnim ? creaAnim(fileAnim, !videoConAudio) : null;
+    const posto = anim && postoDi(fileAnim);
+    if (posto){
+      anim.classList.add('posto');
+      const z = zoomPer(a);   // la grandezza scelta allarga dal centro
+      anim.style.left = posto.x - posto.w * (z - 1) / 2 + 'vw'; anim.style.top = posto.y - posto.h * (z - 1) / 2 + 'vh';
+      anim.style.width = posto.w * z + 'vw'; anim.style.height = posto.h * z + 'vh'; if (posto.contieni) anim.style.objectFit = 'contain';
+      if (posto.t) anim.style.clipPath = 'inset(' + posto.t.map(n => n + '%').join(' ') + ')';
+    } else if (anim) applicaZoom(anim, zoomPer(a));
+    // se l'audio del video non parte come suono, provo a riattivare l'audio del video stesso
+    if (videoConAudio && anim && anim.tagName === 'VIDEO' && audio.el)
+      audio.el.addEventListener('error', () => { anim.volume = volumeFinale(vol, fileAnim); anim.muted = false; anim.currentTime = 0; anim.play().catch(() => { anim.muted = true; anim.play().catch(() => {}); }); });
+    if (anim) blocco.appendChild(anim);
+    stage.appendChild(blocco);
+    const durataAudio = await audio.durata;
+    const base = (C.durataAlertSecondi || 6);
+    const frase = a.tipo === 'bits' ? fraseBits(a.nome, a.bits, a.messaggio, C) : a.tipo === 'premio' ? frasePremio(a, C) : null;
+    // stima per la barra: suono + voce (circa 14 caratteri al secondo)
+    const stimaVoce = frase ? frase.length / 14 / (Number(C.ttsVel) || 1) + .5 : 0;
+    const durata = Math.max(base, Math.min(durataAudio + .5 + stimaVoce, 45));
+
+    // la voce parte quando il suono è finito
+    const taglia = sec ? attendi(sec * 1000) : null;
+    const suonoEVoce = (async () => {
+      await (taglia && fileAnim ? Promise.race([audio.fine, taglia]) : audio.fine);
+      if (audio.el && !audio.el.ended) audio.el.pause();
+      if (frase) await parla(frase, C);
+    })();
+
+    // la scritta "… ha riscattato …": scelta per singolo riscattabile, altrimenti quella generale
+    const scrittaPremio = a.tipo === 'premio' ? perPremio(perPiattaforma(C.riscattabiliScritta, a.piattaforma), a.premio) : undefined;
+    const scrittaAlert = !['premio', 'comando', 'info'].includes(a.tipo) ? (C.alertScritta || {})[a.tipo] : undefined;
+    const mostra = !(a.tipo === 'premio' && (scrittaPremio !== undefined ? scrittaPremio === false : C.riscattabiliConRiquadro === false))
+      && !(a.tipo === 'comando' && !C.comandiRiquadro) && scrittaAlert !== false;
+    if (mostra){
+      const el = document.createElement('div');
+      el.className = 'alert';
+      el.innerHTML = `
+        ${a.piattaforma ? `<span class="piattaforma">${esc(a.piattaforma)}</span>` : ''}
+        ${GEMMA}
+        <div class="testo">
+          <span class="titolo">${esc(a.titolo)}</span>
+          <span class="nome">${esc(a.nome)}</span>
+          ${a.dettaglio ? `<span class="dettaglio">${esc(a.dettaglio)}</span>` : ''}
+        </div>
+        <div class="barra" style="animation-duration:${durata}s"></div>`;
+      for (let i = 0; i < 6; i++){
+        const s = document.createElement('span');
+        s.className = 'scintilla';
+        s.style.left = (8 + Math.random() * 84) + '%';
+        s.style.top = (10 + Math.random() * 70) + '%';
+        s.style.animationDelay = (Math.random() * 1.6) + 's';
+        el.appendChild(s);
+      }
+      blocco.appendChild(el);
+      // il riquadro resta finché non sono passati i secondi scelti E sono finiti suono e voce
+      await Promise.all([attendi(durata * 1000), suonoEVoce]);
+      el.classList.add('esce'); blocco.classList.add('esce');
+      await attendi(450);
+    } else {
+      // senza riquadro: se c'è un'animazione resta a schermo per la durata scelta
+      // un video con il suo audio se ne va appena finisce; immagini e GIF restano per la durata scelta
+      await Promise.all([attendi(!anim ? 100 : sec ? (videoConAudio ? 0 : sec * 1000) : videoConAudio ? 0 : durata * 1000), suonoEVoce]);
+      if (anim){ blocco.classList.add('esce'); await attendi(450); }
+    }
+    if (anim && anim.pause) anim.pause();
+    blocco.remove();
+  }
+
+  async function prossimo(){
+    const a = coda.shift();
+    if (!a){ occupato = false; return; }
+    occupato = true;
+    try { await mostraAlert(a); } catch (e){ log('Errore alert:', e.message); }
+    const pausa = Number(C.pausaCoda);
+    await attendi((isFinite(pausa) && pausa >= 0 ? pausa : .4) * 1000);
+    prossimo();
+  }
+  const attendi = ms => new Promise(r => setTimeout(r, ms));
+
+  // ---------------- RUOTA DELLA FORTUNA ----------------
+  // (svgRuota è identica a quella della pagina delle impostazioni)
+  const COLORI_RUOTA = ['#e5132b', '#efe9dc', '#a30d1f', '#efe9dc', '#5c0a14', '#ffffff'];
+  function coloreSpicchio(i, n){
+    let k = i % COLORI_RUOTA.length;
+    if (i === n - 1 && n > 1 && k === 0) k = 2;
+    return COLORI_RUOTA[k];
+  }
+  function chiaro(hex){ const n = parseInt(hex.slice(1), 16); return ((n >> 16) * .299 + ((n >> 8) & 255) * .587 + (n & 255) * .114) > 160; }
+  function svgRuota(spicchi, colori){
+    const n = spicchi.length, c = 100, r = 96;
+    const escS = t => String(t).replace(/[&<>"]/g, x => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[x]));
+    let out = `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><circle cx="${c}" cy="${c}" r="${r + 3}" fill="#0e0e0e"/>`;
+    for (let i = 0; i < n; i++){
+      const a0 = (i / n) * 2 * Math.PI - Math.PI / 2, a1 = ((i + 1) / n) * 2 * Math.PI - Math.PI / 2;
+      const col = (colori && /^#[0-9a-f]{6}$/i.test(colori[i] || '')) ? colori[i] : coloreSpicchio(i, n);
+      if (n === 1) out += `<circle cx="${c}" cy="${c}" r="${r}" fill="${col}"/>`;
+      else {
+        const x0 = c + r * Math.cos(a0), y0 = c + r * Math.sin(a0), x1 = c + r * Math.cos(a1), y1 = c + r * Math.sin(a1);
+        out += `<path d="M${c},${c} L${x0.toFixed(2)},${y0.toFixed(2)} A${r},${r} 0 ${(a1 - a0) > Math.PI ? 1 : 0} 1 ${x1.toFixed(2)},${y1.toFixed(2)} Z" fill="${col}" stroke="#0e0e0e" stroke-width=".8"/>`;
+      }
+      let t = String(spicchi[i] || ''); if (t.length > 22) t = t.slice(0, 21) + '…';
+      const fs = Math.max(4.5, Math.min(13, 150 / n, 105 / Math.max(4, t.length)));
+      const mid = ((i + .5) / n) * 360 - 90;
+      const giu = mid > 90 && mid < 270;                       // metà sinistra: giro il testo per leggerlo dritto
+      out += `<text x="${(giu ? c - r * .58 : c + r * .58).toFixed(2)}" y="${c}" transform="rotate(${(giu ? mid - 180 : mid).toFixed(2)} ${c} ${c})" text-anchor="middle" dominant-baseline="central"
+        font-family="Chakra Petch,system-ui,sans-serif" font-weight="700" font-size="${fs.toFixed(1)}" fill="${chiaro(col) ? '#0e0e0e' : '#ffffff'}">${escS(t)}</text>`;
+    }
+    out += `<circle cx="${c}" cy="${c}" r="13" fill="#fff" stroke="#e5132b" stroke-width="3"/><circle cx="${c}" cy="${c}" r="5" fill="#e5132b"/></svg>`;
+    return out;
+  }
+  function casuale(n){ const u = new Uint32Array(1); crypto.getRandomValues(u); return u[0] % n; }
+  // premi della ruota: quelli della pagina, oppure quelli cambiati dalla chat (salvati su questo dispositivo)
+  const firmaRuota = () => JSON.stringify((C.ruota && C.ruota.spicchi) || []);
+  let memoriaPremi = null; // copia in memoria, se localStorage non è disponibile
+  function premiChat(){
+    try {
+      const x = JSON.parse(localStorage.getItem('trolloRuotaPremi') || 'null');
+      if (x && x.base === firmaRuota() && Array.isArray(x.spicchi) && x.spicchi.length >= 2) return x.spicchi;
+    } catch {}
+    return memoriaPremi;
+  }
+  function spicchiRuota(){ return premiChat() || (C.ruota && C.ruota.spicchi) || []; }
+  function salvaPremiChat(sp){
+    memoriaPremi = sp;
+    try {
+      if (sp) localStorage.setItem('trolloRuotaPremi', JSON.stringify({ base: firmaRuota(), spicchi: sp }));
+      else localStorage.removeItem('trolloRuotaPremi');
+    } catch {}
+  }
+  function ruotaAttiva(){ return !!(C.ruota && C.ruota.attiva !== false && spicchiRuota().length >= 2); }
+  let ultimoRisultatoRuota = null;  // per i test
+
+  async function giraRuota(a){
+    if (!ruotaAttiva()){ log('Ruota: disattivata o senza spicchi'); return; }
+    const ru = C.ruota, spicchi = spicchiRuota(), n = spicchi.length, passo = 360 / n;
+    const durata = Math.max(2, Math.min(20, Number(ru.durata) || 7));
+    const scelto = casuale(n);
+    const salto = passo * .8 * (Math.random() - .5);               // dove si ferma dentro lo spicchio
+    const giri = Math.round(durata * .8) + 3;
+    const angolo = giri * 360 + (360 - (scelto + .5) * passo) + salto;
+    const fermoSu = Math.floor((((360 - angolo % 360) % 360) + 360) % 360 / passo) % n; // controllo
+    ultimoRisultatoRuota = { scelto, fermoSu, testo: spicchi[scelto], angolo };
+    log('Ruota:', a.nome || '', '→', spicchi[scelto]);
+
+    const box = document.createElement('div'); box.className = 'ruotaBox';
+    const wrap = document.createElement('div'); wrap.className = 'ruotaWrap';
+    const disco = document.createElement('div'); disco.className = 'disco';
+    if (ru.img){
+      const el = document.createElement(VIDEO_RE.test(ru.img) ? 'video' : 'img');
+      if (el.tagName === 'VIDEO'){ el.muted = true; el.loop = true; el.autoplay = true; el.playsInline = true; el.setAttribute('playsinline', ''); }
+      el.onerror = () => { log('Ruota: immagine non trovata, uso quella disegnata'); disco.innerHTML = svgRuota(spicchi, ru.colori); };
+      el.src = urlFile(ru.img); disco.appendChild(el);
+    } else disco.innerHTML = svgRuota(spicchi, ru.colori);
+    const freccia = document.createElement('div'); freccia.className = 'freccia';
+    wrap.append(disco, freccia); box.append(wrap); stage.appendChild(box);
+
+    // suono mentre gira (in loop finché la ruota si ferma)
+    let giro = null;
+    if (ru.suonoGiro){
+      giro = new Audio(urlFile(ru.suonoGiro)); giro.loop = true;
+      giro.volume = volumeFinale((C.volumi || {}).ruota ?? 1); giro.play().catch(() => {});
+    }
+    await attendi(500);
+    disco.style.transition = `transform ${durata}s cubic-bezier(.12,.65,.1,1)`;
+    disco.style.transform = `rotate(${angolo}deg)`;
+    await attendi(durata * 1000 + 150);
+    if (giro){ giro.pause(); giro = null; }
+
+    // risultato: suono/animazione dello spicchio uscito (cercato per testo), altrimenti il suono generico
+    wrap.classList.add('fine');
+    const norm = x => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+    const j = (ru.spicchi || []).findIndex(x => norm(x) === norm(spicchi[scelto]));
+    let sSp = j >= 0 ? ((ru.suoniSpicchi || [])[j] || '') : '';
+    let aSp = j >= 0 ? ((ru.animSpicchi || [])[j] || '') : '';
+    if (sSp && VIDEO_RE.test(sSp) && !aSp){ aSp = sSp; sSp = ''; }
+    const videoConAudio = !sSp && aSp && VIDEO_RE.test(aSp);       // video senza suono scelto → si sente il video
+    const volRuota = (C.volumi || {}).ruota ?? 1;
+    const fine = avviaSuono(videoConAudio ? aSp : (sSp || ru.suonoFine), false, volRuota);
+    let animEl = null;
+    if (aSp){
+      animEl = document.createElement('div'); animEl.className = 'animSpicchio';
+      const m = creaAnim(aSp, !videoConAudio);
+      if (m){ animEl.appendChild(m); wrap.appendChild(animEl); }
+      if (videoConAudio && m && m.tagName === 'VIDEO' && fine.el)
+        fine.el.addEventListener('error', () => { m.volume = volumeFinale(volRuota); m.muted = false; m.currentTime = 0; m.play().catch(() => { m.muted = true; m.play().catch(() => {}); }); });
+    }
+    if (sSp || aSp) log('Ruota: spicchio con', [sSp, aSp].filter(Boolean).join(' + '));
+    const el = document.createElement('div'); el.className = 'alert';
+    el.innerHTML = `${a.piattaforma ? `<span class="piattaforma">${esc(a.piattaforma)}</span>` : ''}${GEMMA}
+      <div class="testo"><span class="titolo">Ruota della fortuna</span><span class="nome">${esc(spicchi[scelto])}</span>
+      ${a.nome ? `<span class="dettaglio">per ${esc(a.nome)}</span>` : ''}</div>`;
+    box.append(el);
+    const voce = (async () => { await fine.fine; if (ru.voce) await parla('È uscito: ' + spicchi[scelto], C); })();
+    if (ru.chat !== false) scriviInChat(String(ru.msgChat || '🎡 La ruota ha deciso! {utente} ha vinto: {premio}')
+      .replace(/\{utente\}/g, a.nome || 'Qualcuno').replace(/\{premio\}/g, spicchi[scelto]).replace(/\{piattaforma\}/g, a.piattaforma || ''),
+      a.piattaforma, a.id);
+    await Promise.all([attendi(Math.max(2, Number(ru.resta) || 6) * 1000), voce]);
+    box.classList.add('esce'); await attendi(450);
+    if (animEl){ const m = animEl.firstChild; if (m && m.pause) m.pause(); }   // vale anche per i canvas trasparenti
+    box.remove();
+  }
+
+  // ---------------- COMANDI IN CHAT ----------------
+  const RICHIESTO = { tutti: 1, sub: 2, mod: 3, streamer: 4 };
+  const ultimoUso = {};
+  const normCmd = c => { c = String(c || '').trim().split(/\s+/)[0].toLowerCase(); return !c ? '' : (c.startsWith('!') ? c : '!' + c); };
+  function livello(b){ return b.broadcaster ? 4 : b.mod ? 3 : (b.vip || b.sub) ? 2 : 1; }
+  function puoi(chiave, cd, lv){
+    const ora = Date.now();
+    if (lv < 4 && ultimoUso[chiave] && ora - ultimoUso[chiave] < (Number(cd) || 0) * 1000){
+      log('Comando', chiave, 'in attesa (' + Math.ceil(((Number(cd) || 0) * 1000 - (ora - ultimoUso[chiave])) / 1000) + 's)'); return false;
+    }
+    ultimoUso[chiave] = ora; return true;
+  }
+  // ---------------- ACCESSI ----------------
+  // nomi senza @ e senza maiuscole; "kick:nome" o "twitch:nome" vale solo per quella piattaforma
+  const pulisciNome = x => String(x || '').trim().replace(/^@+/, '').toLowerCase();
+  function escluso(lista, chi){
+    const p = String(chi.piattaforma || '').toLowerCase(), miei = [chi.nome, chi.login].map(pulisciNome).filter(Boolean);
+    return (lista || []).some(v => { const m = String(v).trim().toLowerCase().match(/^(?:(twitch|kick):)?@*(.+)$/); return !!m && (!m[1] || m[1] === p) && miei.includes(m[2].trim()); });
+  }
+  // ordine: streamer sempre sì → esclusi no → utenti ammessi sì → gruppi scelti (nessun gruppo e nessun utente = tutti)
+  function haAccesso(acc, chi, b){
+    if (b.broadcaster) return true;
+    if (!acc) return true;
+    if (escluso(acc.no, chi)) return false;
+    if (escluso(acc.si, chi)) return true;
+    const gr = acc.gr || [];
+    if (!gr.length) return !(acc.si || []).length;
+    return gr.some(g => (g === 'sub' && b.sub) || (g === 'vip' && b.vip) || (g === 'mod' && b.mod));
+  }
+  // ogni messaggio di chat (Twitch o Kick) passa da qui
+  function messaggioChat(piattaforma, nome, testo, badge, id){
+    const parola = normCmd(String(testo || '').trim().startsWith('!') ? testo : '');
+    if (!parola) return;
+    const lv = livello(badge || {}), chi = { nome, login: (badge || {}).login, piattaforma };
+    if (lv < 4 && escluso(C.esclusi, chi)){ log('Comando ' + parola + ': ' + nome + ' è tra gli esclusi, lo ignoro'); return; }
+    if (ruotaAttiva() && C.ruota.cmdPremi && parola === normCmd(C.ruota.cmdPremi)){
+      if (lv < (RICHIESTO[C.ruota.chiPremi] || 3)){ log('Premi ruota: ' + nome + ' non può cambiarli'); return; }
+      return cambiaPremi(String(testo).trim().slice(String(testo).trim().split(/\s+/)[0].length).trim(), nome, piattaforma, id);
+    }
+    if (ruotaAttiva() && C.ruota.comando && parola === normCmd(C.ruota.comando)){
+      if (lv < (RICHIESTO[C.ruota.chi] || 3)){ log('Ruota: ' + nome + ' non può usare ' + parola); return; }
+      if (!puoi('ruota', C.ruota.cd, lv)) return;
+      return accoda({ id: 'ruota-' + id, tipo: 'ruota', titolo: 'Ruota della fortuna', nome, piattaforma });
+    }
+    const cmd = (C.comandi || []).find(c => normCmd(c.c) === parola);
+    if (!cmd) return;
+    if (!haAccesso(cmd.acc, chi, badge || {})){ log('Comando ' + parola + ': ' + nome + ' non ha accesso'); return; }
+    if (!puoi(parola, cmd.cd, lv)) return;
+    const risposta = String(cmd.r || '').trim();
+    if (risposta){
+      const resto = String(testo).trim().slice(String(testo).trim().split(/\s+/)[0].length).trim();
+      const frase = componiRisposta(risposta, nome, resto, piattaforma);
+      if (ANTEPRIMA) accoda({ id: 'risp-' + id, tipo: 'info', titolo: '💬 Risposta in chat', nome: frase, dettaglio: parola, piattaforma });
+      else scriviInChat(frase, piattaforma, 'cmd-' + id);
+    }
+    // senza suono né animazione (ma con la risposta) non serve l'alert a schermo
+    if (cmd.az && !cmd.s && !cmd.a){ lanciaAzione(cmd.az, { nome, piattaforma, input: String(testo).trim().split(/\s+/).slice(1).join(' ') }); return; }
+    if (!cmd.s && !cmd.a) return;
+    accoda({ id: 'cmd-' + id, tipo: 'comando', titolo: 'Comando', nome, dettaglio: parola, comando: cmd, piattaforma, input: String(testo).trim().split(/\s+/).slice(1).join(' ') });
+  }
+  // risposta di un comando (uguale in index.html):
+  // {utente} chi lo usa · {bersaglio} chi è scritto dopo il comando (o chi lo usa) · {testo} quello scritto dopo
+  // {numero} da 1 a 100 · {numero:5-50} · {scegli:sì|no|forse} · {piattaforma}
+  function componiRisposta(modello, utente, resto, piattaforma){
+    const casuale = (a, b) => { if (b < a) [a, b] = [b, a];
+      const u = new Uint32Array(1); (window.crypto || crypto).getRandomValues(u); return a + (u[0] % (b - a + 1)); };
+    const bersaglio = (String(resto || '').split(/\s+/)[0] || '').replace(/^@+/, '') || utente;
+    return String(modello)
+      .replace(/\{numero(?::\s*(-?\d+)\s*-\s*(-?\d+))?\}/gi, (_, a, b) => String(a !== undefined ? casuale(Number(a), Number(b)) : casuale(1, 100)))
+      .replace(/\{scegli:([^}]*)\}/gi, (_, l) => { const v = l.split('|').map(x => x.trim()).filter(Boolean); return v.length ? v[casuale(0, v.length - 1)] : ''; })
+      .replace(/\{utente\}/gi, utente || '')
+      .replace(/\{bersaglio\}/gi, bersaglio || '')
+      .replace(/\{testo\}/gi, String(resto || ''))
+      .replace(/\{piattaforma\}/gi, String(piattaforma || '').toLowerCase() === 'kick' ? 'Kick' : 'Twitch')
+      .slice(0, 480);
+  }
+  // "!premi A, B, C" · "!premi 3 Testo" · "!premi reset" · "!premi" (mostra i premi)
+  function cambiaPremi(resto, nome, piattaforma, id){
+    const info = (titolo, testo) => accoda({ id: 'premi-' + id, tipo: 'info', titolo, nome: testo, dettaglio: 'da ' + nome, piattaforma });
+    let sp = [...spicchiRuota()];
+    if (!resto){ return info('Premi della ruota', sp.map((x, i) => (i + 1) + '. ' + x).join(' · ')); }
+    if (/^reset$/i.test(resto)){ salvaPremiChat(null); log('Premi ruota: tornati quelli della pagina'); return info('Ruota aggiornata', 'Premi originali ripristinati'); }
+    const uno = resto.match(/^(\d{1,2})\s*[.):-]?\s+(.+)$/);
+    if (uno && !resto.includes(',')){
+      const i = Number(uno[1]) - 1;
+      if (i < 0 || i >= sp.length){ log('Premi ruota: lo spicchio ' + uno[1] + ' non esiste (sono ' + sp.length + ')'); return; }
+      sp[i] = uno[2].trim().slice(0, 40);
+      salvaPremiChat(sp); log('Premi ruota: spicchio', i + 1, '→', sp[i]);
+      return info('Ruota aggiornata', 'Spicchio ' + (i + 1) + ': ' + sp[i]);
+    }
+    const nuovi = resto.split(/[,|;]/).map(x => x.trim().slice(0, 40)).filter(Boolean);
+    if (nuovi.length < 2 || nuovi.length > 24){ log('Premi ruota: servono da 2 a 24 premi separati da virgola'); return; }
+    salvaPremiChat(nuovi); log('Premi ruota: nuovi premi', nuovi);
+    info('Ruota aggiornata', nuovi.length + ' premi: ' + nuovi.join(' · '));
+  }
+  // Funzione pubblica per i test (pagina di configurazione)
+  window.addEventListener('message', e => {
+    if (!e.data) return;
+    if (e.data.tipoTest === 'ruota') return accoda({ id: 'test-ruota-' + Date.now(), tipo: 'ruota', titolo: 'Ruota della fortuna', nome: 'ViewerDiProva', piattaforma: 'TWITCH' });
+    if (e.data.tipoTest) accoda(esempio(e.data.tipoTest));
+    // prova di un riscattabile preciso (dalla sua riga nella pagina)
+    if (e.data.premioTest){
+      const t = e.data.premioTest;
+      accoda({ id: 'test-premio-' + Date.now(), tipo: 'premio', titolo: 'Riscattabile', nome: 'ViewerDiProva', premio: t.premio,
+        input: t.input || '', dettaglio: t.premio + (t.input ? ` · ${t.input}` : ''), piattaforma: t.piattaforma || 'TWITCH' });
+    }
+    // simula un messaggio di chat: { testo, nome, livello: 'tutti'|'sub'|'mod'|'streamer', piattaforma }
+    if (e.data.chatTest){
+      const t = e.data.chatTest, lv = t.livello || 'tutti';
+      messaggioChat(t.piattaforma || 'TWITCH', t.nome || 'ViewerDiProva', t.testo,
+        { broadcaster: lv === 'streamer', mod: lv === 'mod', sub: lv === 'sub' }, 'test-' + Date.now() + Math.random());
+    }
+  });
+  window.ultimoRisultatoRuota = () => ultimoRisultatoRuota;
+  function esempio(tipo){
+    const m = {
+      follow: {titolo:'Nuovo follower', nome:'ViewerDiProva', piattaforma:'TWITCH'},
+      sub:    {titolo:'Nuovo abbonamento', nome:'ViewerDiProva', dettaglio:'Tier 1', piattaforma:'TWITCH'},
+      resub:  {titolo:'Rinnovo abbonamento', nome:'ViewerDiProva', dettaglio:'7 mesi · "ciao Controllo!"', piattaforma:'TWITCH'},
+      gift:   {titolo:'Sub regalati', nome:'ViewerGeneroso', dettaglio:'ha regalato 5 sub', piattaforma:'KICK'},
+      bits:   {titolo:'Bits', nome:'ViewerDiProva', bits:100, messaggio:'Cheer100 Ciao Controllo, che bella live!',
+               dettaglio:'100 bits · Ciao Controllo, che bella live!', piattaforma:'TWITCH'},
+      kicks:  {titolo:'Kicks', nome:'ViewerDiProva', dettaglio:'100 Kicks', piattaforma:'KICK'},
+      raid:   {titolo:'Raid in arrivo', nome:'StreamerAmica', dettaglio:'con 25 spettatori', piattaforma:'TWITCH'},
+      premio: {titolo:'Riscattabile', nome:'ViewerDiProva', premio:Object.keys(C.riscattabili||{})[0]||'Premio', input:'Ciao, questo è un messaggio di prova!', piattaforma:'TWITCH'}
+    }[tipo] || {titolo:tipo, nome:'Test'};
+    if (tipo === 'premio') m.dettaglio = m.premio;
+    return {tipo, ...m};
+  }
+  if (query.get('test') || hash.get('test')) {
+    ['follow','sub','premio','gift','raid'].forEach(t => accoda(esempio(t)));
+  }
+
+  // ---------------- STREAMER.BOT (WebSocket) ----------------
+  // Eventi e chat di Twitch e Kick arrivano da Streamer.bot: nessuna chiave da rinnovare.
+  let sbWs = null, sbIdx = 0, sbTimer = null, sbAzioni = [];
+  const IN_OBS = !!window.obsstudio;   // solo la copia in OBS scrive in chat e lancia azioni: niente doppioni se la apri anche in Chrome
+  const AZIONI_CHAT = ['TrolloBot', 'Ruota della fortuna'];   // azioni di Streamer.bot che sanno scrivere in chat (azione=chat)
+  function sbIndirizzi(){
+    const sb = C.sb || {}, porta = Number(sb.porta) || 9080;
+    return [...new Set([String(sb.host || '').trim(), '192.168.0.2', '127.0.0.1'].filter(Boolean))].map(h => 'ws://' + h + ':' + porta + '/');
+  }
+  function sbManda(o){ if (!sbWs || sbWs.readyState !== 1) return false; sbWs.send(JSON.stringify({ id: 'tb-' + Math.random().toString(36).slice(2), ...o })); return true; }
+  function sbRicollega(){ sbIdx = 0; if (sbWs) try { sbWs.close(); } catch {} else sbAvvia(); }
+  function sbAvvia(){
+    clearTimeout(sbTimer);
+    const lista = sbIndirizzi(), url = lista[sbIdx % lista.length];
+    let ws, aperta = false;
+    const riprova = () => { if (sbWs === ws) sbWs = null; if (!aperta) sbIdx++; clearTimeout(sbTimer); sbTimer = setTimeout(sbAvvia, aperta || sbIdx % lista.length === 0 ? 4000 : 300); };
+    try { ws = new WebSocket(url); }
+    catch (e){ log('Streamer.bot: il browser blocca ' + url + ' da questa pagina: in OBS usa il file TrolloBot-OBS.html'); return riprova(); }
+    sbWs = ws;
+    const limite = setTimeout(() => { if (!aperta) try { ws.close(); } catch {} }, 4000);
+    ws.onopen = () => { aperta = true; log('Streamer.bot: collegato ✔ ' + url);
+      ws.send(JSON.stringify({ request: 'GetEvents', id: 'eventi' })); ws.send(JSON.stringify({ request: 'GetActions', id: 'azioni' })); };
+    ws.onmessage = ev => { let m; try { m = JSON.parse(ev.data); } catch { return; } try { sbMessaggio(m, ws); } catch (e){ log('Streamer.bot: errore', e.message); } };
+    ws.onclose = () => { clearTimeout(limite); if (aperta) log('Streamer.bot: scollegato, riprovo'); riprova(); };
+    ws.onerror = () => {};
+  }
+  const EV_TWITCH = ['ChatMessage', 'Follow', 'Cheer', 'Sub', 'ReSub', 'GiftSub', 'GiftBomb', 'Raid', 'RewardRedemption'];
+  function sbMessaggio(m, ws){
+    if (m.id === 'azioni'){ sbAzioni = m.actions || []; return; }
+    if (m.id === 'eventi'){
+      // mi iscrivo solo agli eventi che questa versione di Streamer.bot conosce davvero
+      const E = m.events || {}, di = n => E[n] || E[n.toLowerCase()] || [];
+      const tw = di('Twitch').filter(x => EV_TWITCH.includes(x));
+      const kk = di('Kick').filter(x => /^(ChatMessage|Follow|Subscription|Resubscription|GiftSubscription|MassGiftSubscription)$/.test(x) || /Reward|Kicks/i.test(x)).filter(x => !/Updated|Created|Deleted/i.test(x));
+      ws.send(JSON.stringify({ request: 'Subscribe', id: 'iscrivi', events: { Twitch: tw.length ? tw : EV_TWITCH, ...(kk.length ? { Kick: kk } : {}) } }));
+      log('Streamer.bot: ascolto Twitch (' + tw.length + ') e Kick (' + kk.join(', ') + ')');
+      return;
+    }
+    if (m.status === 'error'){ log('Streamer.bot: errore', m.error || ''); return; }
+    if (!m.event || !m.event.source) return;
+    const fonte = String(m.event.source).toLowerCase();
+    if (fonte !== 'twitch' && fonte !== 'kick') return;
+    sbEvento(fonte.toUpperCase(), String(m.event.type || ''), m.data || {});
+  }
+  // i dati cambiano forma tra versioni e piattaforme: provo tutti i nomi possibili
+  const prima = (...xs) => xs.find(x => (typeof x === 'string' && x.trim()) || typeof x === 'number');
+  const nomeUtente = d => { const u = d.user || d.redeemer || d.sender || d.gifter || {}, g = d.message && typeof d.message === 'object' ? d.message : {};
+    return String(prima(d.user_name, d.displayName, d.userName, d.from_broadcaster_user_name, g.displayName, g.username, u.displayName, u.display_name, u.name, u.username, u.login,
+      d.username, d.user_login, typeof d.user === 'string' ? d.user : '', d.userLogin) ?? 'Qualcuno'); };
+  function sbEvento(P, tipo, d){
+    const g = d.message && typeof d.message === 'object' ? d.message : {}, u = d.user && typeof d.user === 'object' ? d.user : {};
+    const nome = nomeUtente(d), anon = !!(d.isAnonymous || d.is_anonymous || d.anonymous || g.isAnonymous);
+    const id = P + '-' + tipo + '-' + (prima(d.id, d.messageId, d.msgId, g.msgId, g.id, d.redemptionId) ?? Date.now() + '-' + Math.random());
+    if (DEBUG && tipo !== 'ChatMessage') log(P + ' ' + tipo, d);
+    if (tipo === 'ChatMessage'){
+      const testo = String(prima(d.text, g.message, g.text, g.content, d.content, typeof d.message === 'string' ? d.message : '') ?? '');
+      const ruolo = Number(prima(g.role, u.role, d.role) ?? 1);
+      const badge = [...(g.badges || []), ...(u.badges || []), ...(d.badges || [])].map(b => String(b.name || b.type || b.set_id || b).toLowerCase());
+      const ha = re => badge.some(b => re.test(b));
+      return messaggioChat(P, nome, testo, { broadcaster: ruolo >= 4 || ha(/^broadcaster/), mod: ruolo === 3 || ha(/^moderator/), vip: ruolo === 2 || ha(/^(vip|og)/),
+        login: prima(g.username, u.login, u.username, u.name, d.user_login, d.userLogin), sub: !!(g.subscriber || u.subscribed || u.isSubscribed || d.subscriber) || ha(/^(subscriber|founder)/) }, id);
+    }
+    if (/Reward/i.test(tipo)){
+      const r = d.reward && typeof d.reward === 'object' ? d.reward : {};
+      const premio = String(prima(r.title, r.name, d.rewardTitle, d.reward_title, d.rewardName, d.title) ?? '').trim();
+      const input = String(prima(d.user_input, d.userInput, d.input, d.rawInput) ?? '');
+      if (!premio) return;
+      const ruota = ruotaAttiva() && C.ruota.premio && perPremio({ [C.ruota.premio]: 1 }, premio);
+      if (!ruota && perPremio(perPiattaforma(C.riscattabili, P), premio) === undefined){ log('Riscattabile “' + premio + '” (' + P + '): non è in TrolloBot, lo lascio a Streamer.bot'); return; }
+      const chi = { nome, login: prima(d.user_login, d.userLogin, typeof d.user === 'object' && d.user ? (d.user.login || d.user.username || d.user.name) : ''), piattaforma: P };
+      const mio = nome.toLowerCase() === 'ilcontrolloo' || nome.toLowerCase() === 'ilcontrollo';
+      if (!mio && ((C.esclusiPremi !== false && escluso(C.esclusi, chi)) || !haAccesso(perPremio(perPiattaforma(C.riscattabiliAcc, P), premio), chi, {}))){ log('Riscattabile “' + premio + '”: ' + nome + ' è escluso, non parte'); return; }
+      return accoda({ id, tipo: 'premio', titolo: 'Riscattabile', nome, premio, input, dettaglio: premio + (input ? ' · ' + input : ''), piattaforma: P });
+    }
+    const testo = String(prima(typeof d.message === 'string' ? d.message : '', g.message, g.text, d.text) ?? '');
+    const mesi = Number(prima(d.cumulativeMonths, d.cumulative_months, d.cumulative, d.durationMonths, d.duration, d.months) ?? 1);
+    if (tipo === 'Follow') return accoda({ id, tipo: 'follow', titolo: 'Nuovo follower', nome, piattaforma: P });
+    if (tipo === 'Sub' || tipo === 'Subscription') return accoda({ id, tipo: 'sub', titolo: 'Nuovo abbonamento', nome, piattaforma: P });
+    if (tipo === 'ReSub' || tipo === 'Resubscription') return accoda({ id, tipo: 'resub', titolo: 'Rinnovo abbonamento', nome, dettaglio: mesi + ' mesi' + (testo ? ' · "' + testo + '"' : ''), piattaforma: P });
+    if (tipo === 'GiftSub' || tipo === 'GiftSubscription'){
+      if (d.fromSubBomb || d.fromGiftBomb || d.from_gift_bomb) return;   // fa già parte della pioggia di regali
+      const a = String(prima(d.recipientDisplayName, d.recipientUsername, d.recipientUserName, d.recipient && (d.recipient.name || d.recipient.login)) ?? '');
+      return accoda({ id, tipo: 'gift', titolo: 'Sub regalata', nome: anon ? 'Anonimo' : nome, dettaglio: a ? 'a ' + a : '', piattaforma: P });
+    }
+    if (tipo === 'GiftBomb' || tipo === 'MassGiftSubscription'){
+      const n = prima(d.total, d.gifts, d.count, d.subBombCount, Array.isArray(d.recipients) ? d.recipients.length : '') ?? '';
+      return accoda({ id, tipo: 'gift', titolo: 'Sub regalate', nome: anon ? 'Anonimo' : nome, dettaglio: 'ha regalato ' + n + ' sub', piattaforma: P });
+    }
+    if (tipo === 'Cheer'){
+      const bits = Number(prima(d.bits, g.bits) ?? 0), pulito = pulisciTTS(testo, C);
+      return accoda({ id, tipo: 'bits', titolo: 'Bits', nome: anon ? 'Anonimo' : nome, bits, messaggio: testo, dettaglio: bits + ' bits' + (pulito ? ' · ' + pulito : ''), piattaforma: P });
+    }
+    if (tipo === 'Raid') return accoda({ id, tipo: 'raid', titolo: 'Raid in arrivo', nome, dettaglio: 'con ' + (prima(d.viewers, d.viewerCount) ?? '?') + ' spettatori', piattaforma: P });
+    if (/Kicks/i.test(tipo)){
+      const n = prima(d.amount, d.kicks, d.gift && d.gift.amount) ?? '';
+      return accoda({ id, tipo: 'kicks', titolo: 'Kicks', nome, dettaglio: n ? n + ' Kicks' : '', piattaforma: P });
+    }
+  }
+  // scrive in chat passando da Streamer.bot, sulla piattaforma da cui è arrivato il comando
+  function scriviInChat(testo, piattaforma = 'TWITCH'){
+    if (ANTEPRIMA || !IN_OBS){ log('Chat (prova, non inviato):', testo); return; }
+    const nome = AZIONI_CHAT.find(n => sbAzioni.some(a => a.name === n && a.enabled !== false));
+    if (!nome){ log('Chat: in Streamer.bot non trovo l\'azione “Ruota della fortuna” che scrive i messaggi'); return; }
+    const ok = sbManda({ request: 'DoAction', action: { name: nome }, args: { azione: 'chat', testo: String(testo).slice(0, 480), piattaforma: String(piattaforma).toLowerCase() === 'kick' ? 'kick' : 'twitch', bot: '1' } });
+    log(ok ? 'Chat: inviato ✔ ' + testo : 'Chat: Streamer.bot non è collegato');
+  }
+  function azionePer(a){
+    if (a.tipo === 'comando') return a.comando?.az || '';
+    if (a.tipo === 'premio') return perPremio(perPiattaforma(C.riscattabiliAzione, a.piattaforma), a.premio) || '';
+    return '';
+  }
+  // fa partire un'azione di Streamer.bot con gli stessi dati che avrebbe avuto dal suo trigger
+  function lanciaAzione(nome, a){
+    if (ANTEPRIMA || !IN_OBS){ log('Azione (prova, non lanciata):', nome); return; }
+    const input = String(a.input || ''), arg = { user: a.nome || '', userName: String(a.nome || '').toLowerCase(), rawInput: input, userType: String(a.piattaforma || 'twitch').toLowerCase(), rewardName: a.premio || '', daTrolloBot: 'true' };
+    input.split(/\s+/).filter(Boolean).forEach((x, i) => { arg['input' + i] = x; });
+    log((sbManda({ request: 'DoAction', action: { name: nome }, args: arg }) ? 'Azione lanciata ✔ ' : 'Azione non lanciata (Streamer.bot non collegato): ') + nome);
+  }
+
+  // ---------------- AGGIORNAMENTO AUTOMATICO ----------------
+  // GitHub Pages fa tenere ai browser una copia vecchia per qualche minuto: controllo io se c'è una versione nuova
+  // e, quando non ci sono alert in corso, ricarico l'overlay con un indirizzo diverso (così non usa la copia vecchia).
+  const RE_VER = new RegExp('const VERSIONE' + " = '([^']+)'");
+  async function controllaAggiornamenti(){
+    try {
+      const r = await fetch(BASE + 'overlay.html?controllo=' + Date.now(), { cache: 'no-store' });
+      if (!r.ok) return;
+      const m = (await r.text()).match(RE_VER);
+      if (m && m[1] !== VERSIONE){
+        log('Overlay: trovata la versione nuova ' + m[1] + ', la carico appena finiscono gli alert');
+        const vai = () => { if (occupato || coda.length) return setTimeout(vai, 2000);
+          if (LOCALE) return location.reload();
+          location.replace(location.pathname + '?v=' + encodeURIComponent(m[1]) + location.hash); };
+        vai();
+      }
+    } catch {}
+  }
+  // ---------------- IMPOSTAZIONI DAL SITO ----------------
+  // La pagina delle impostazioni le salva in impostazioni.json: le leggo all'avvio e ogni minuto,
+  // così dopo "Salva" non serve toccare niente in OBS.
+  let firmaSito = '';
+  async function leggiDalSito(){
+    try {
+      const r = await fetch(BASE + 'impostazioni.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!r.ok) return null;
+      const j = await r.json();
+      return j && j.impostazioni && typeof j.impostazioni === 'object' ? j : null;
+    } catch { return null; }
+  }
+  function applica(U){
+    const nuovo = costruisci(U);
+    // canali da riconnettere: se cambiano serve ricaricare l'overlay
+    const riavvio = JSON.stringify(nuovo.sb || {}) !== JSON.stringify(C.sb || {});
+    Object.keys(C).forEach(k => delete C[k]);
+    Object.assign(C, nuovo);
+    stage.className = ['alto','centro','basso'].includes(C.posizione) ? C.posizione : 'alto';
+    grandezze(); mostraDebug();
+    return riavvio;
+  }
+  async function controllaImpostazioni(avvio){
+    const j = await leggiDalSito();
+    if (!j) return;
+    const firma = JSON.stringify(j.impostazioni);
+    if (firma === firmaSito) return;
+    firmaSito = firma;
+    if (avvio){ applica(j.impostazioni); log('Impostazioni lette dal sito (salvate il ' + new Date(j.salvato).toLocaleString() + ')'); return; }
+    log('Impostazioni cambiate sul sito: le applico appena finiscono gli alert');
+    const vai = () => {
+      if (occupato || coda.length) return setTimeout(vai, 2000);
+      const riavvio = applica(j.impostazioni);
+      log('Impostazioni aggiornate ✔' + (riavvio ? ' (indirizzo di Streamer.bot cambiato: mi ricollego)' : ''));
+      if (riavvio) sbRicollega();
+    };
+    vai();
+  }
+
+  log('Overlay versione ' + VERSIONE);
+  if (!ANTEPRIMA){
+    (async () => {
+      await controllaImpostazioni(true);          // prima le impostazioni salvate, poi mi collego
+      sbAvvia();
+      setInterval(() => controllaImpostazioni(false), 20 * 1000);
+      setTimeout(controllaAggiornamenti, 10000);
+      setInterval(controllaAggiornamenti, 2 * 60 * 1000);
+    })();
+  }
+})();
+</script>
+</body>
+</html>

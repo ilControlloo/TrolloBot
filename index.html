@@ -1,0 +1,2182 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TrolloBot</title>
+<link rel="icon" type="image/png" href="icona-app.png">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{--lilla:#efe9dc;--ametista:#e5132b;--bordo:#3a3733;--card:#191817;--fondo:#0e0e0e}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Chakra Petch",system-ui,sans-serif;background:var(--fondo);color:#efe9dc;font-size:16px}
+  main{max-width:720px;margin:0 auto;padding:8px 16px 140px}
+  /* testata fissa con le schede */
+  .testata{position:sticky;top:0;z-index:20;background:rgba(14,14,14,.97);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--bordo);padding-top:env(safe-area-inset-top)}
+  .testataDentro{max-width:720px;margin:0 auto;padding:10px 16px 2px}
+  .testata h1{font-size:1.25rem;margin:0}
+  .logo{display:flex;align-items:center;gap:.35em;font-weight:700;letter-spacing:.02em;line-height:1}
+  .testata h1.logo{font-size:1.75rem}.logoIngr{width:1.6em;height:1.6em}.logoIngr .ingr{animation:gira 9s linear infinite}
+  .logoTesto{color:#efe9dc;text-shadow:.07em .06em 0 #e5132b}.logoTesto b{color:#e5132b;text-shadow:none}
+  @keyframes gira{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.logoIngr .ingr{animation:none}}
+  .modi{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.modi button{margin:0;justify-content:center;background:#2a2826;border:1px solid var(--bordo)}
+  .modi button.attiva{background:var(--ametista);border-color:var(--ametista)}
+  .zonaFile{border:2px dashed var(--bordo);border-radius:14px;padding:22px 14px;text-align:center;cursor:pointer;margin:12px 0 6px;background:#0a0a0a}
+  .zonaFile.sopra,.zonaFile:hover{border-color:var(--ametista)}.zonaFile b{display:block;font-size:1.05rem}
+  .zonaFile .f{color:#9ff0c0;margin-top:.4em;overflow-wrap:anywhere}
+  #cardVisti:not([data-pieno]){display:none !important}
+  .grande{width:100%;justify-content:center;font-size:1.1rem;padding:.9em;margin-top:14px}button:disabled{opacity:.5;cursor:default}
+  .visti button{margin:4px 6px 0 0}
+  /* volume per alert / riscattabile / comando */
+  .volBox{grid-column:1/-1;margin:4px 0 0}
+  .volBtn{margin:0;padding:.35em .7em;font-size:.85rem;background:#2a2826;border:1px solid var(--bordo);color:#efe9dc;border-radius:999px;font-weight:700}
+  .volBtn.aperto{background:var(--ametista);color:#fff}
+  .volPannello{margin:6px 0 2px;padding:10px 12px 8px;border:1px solid var(--bordo);border-radius:12px;background:#0a0a0a}
+  .volPannello input[type=range]{width:100%;margin:0}
+  .volPerc{text-align:center;font-weight:700;font-size:1.15rem;color:var(--lilla);margin:4px 0 0}
+  .volPannello .volRiga{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px}
+  .volPannello .volRiga span{font-size:.8rem;opacity:.75}
+  .ttsRisc{grid-column:1/-1;margin:6px 0 0;font-size:.92rem}
+  /* riquadri */
+  .serverBox{margin:10px 0;padding:10px 12px;border:1px dashed var(--ametista);border-radius:12px;background:#141312}
+  .serverBox h3{margin:0 0 4px;font-size:1rem}
+  .serverBox .consigliato{font-size:.7rem;background:var(--ametista);color:#fff;border-radius:999px;padding:.15em .6em;vertical-align:middle}
+  .serverBox ol{padding-left:1.3em;margin:.4em 0}
+  .schede{max-width:720px;margin:0 auto;display:flex;gap:6px;overflow-x:auto;padding:6px 12px 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .schede::-webkit-scrollbar{display:none}
+  .schede button{flex:0 0 auto;margin:0;padding:.5em .85em;background:#2a2826;border:1px solid var(--bordo);color:#efe9dc;
+    font-weight:700;font-size:.9rem;border-radius:999px;position:relative}
+  .schede button.attiva{background:var(--ametista);border-color:var(--ametista)}
+  .pallino{position:absolute;top:1px;right:1px;width:10px;height:10px;border-radius:50%;background:#ff6b8f;border:2px solid #0e0e0e}
+  .riepilogo .rRiga{display:flex;gap:.5em;align-items:center;padding:.6em .75em;border:1px solid var(--bordo);border-radius:12px;margin:6px 0;background:#0a0a0a;cursor:pointer}
+  .riepilogo .rRiga span{margin-left:auto;font-size:.85rem;text-align:right}
+  .riepilogo .rRiga.ok span{color:#9ff0c0}.riepilogo .rRiga.ko span{color:#ffb3c7}
+  .statoChip{font-size:.7rem;padding:.2em .65em;border-radius:999px;margin-left:auto;font-weight:700}
+  .statoChip.ok{background:#1f4d36;color:#9ff0c0}.statoChip.ko{background:#4d1f2e;color:#ffb3c7}
+  details.come{margin:.7em 0}
+  details.come summary{cursor:pointer;color:var(--lilla);font-weight:700;font-size:.88rem}
+  details.come ol{padding-left:1.3em;margin:.5em 0}details.come li{margin:.35em 0}details.come a{color:var(--lilla)}
+  textarea{width:100%;font:inherit;padding:.7em .8em;border-radius:10px;background:#0a0a0a;color:#efe9dc;border:1px solid var(--bordo);box-sizing:border-box}
+  .piattaforma{font-size:.8rem;padding:.45em .5em}
+  .effRiga{border:1px solid var(--bordo);border-radius:12px;padding:8px;margin:0 0 8px}
+  .effRiga .effTesta{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center}
+  .effRiga .effNome{font-weight:700;font-size:.9rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .effRiga select{width:auto}
+  .effAnte{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+  .effAnte canvas,.effAnte video{width:100%;height:auto;border-radius:8px;display:block}
+  .scacchi{background:repeating-conic-gradient(#2e2c2a 0 25%, #191817 0 50%) 0 0/18px 18px;border-radius:8px}
+  .effAnte .orig{cursor:crosshair}
+  h1{font-size:1.6rem;margin:.2em 0;color:var(--lilla)}
+  h2{font-size:1.1rem;margin:0 0 .3em;color:var(--lilla);display:flex;align-items:center;gap:.5em}
+  .card{background:var(--card);border:1px solid var(--bordo);border-radius:16px;padding:16px;margin:14px 0}
+  .aiuto{font-size:.85rem;color:#aba497;margin:.2em 0 .8em;line-height:1.45}
+  label{display:block;font-weight:700;margin:.8em 0 .3em;font-size:.92rem}
+  input[type=text],input[type=number],select{width:100%;font:inherit;padding:.7em .8em;border-radius:10px;
+    background:#0a0a0a;color:#efe9dc;border:1px solid var(--bordo)}
+  input:focus,select:focus{outline:2px solid var(--ametista);border-color:transparent}
+  button,.btn{font:inherit;font-weight:700;border:0;border-radius:10px;padding:.7em 1.1em;cursor:pointer;
+    background:var(--ametista);color:#fff;text-decoration:none;display:inline-flex;align-items:center;gap:.4em;margin:6px 6px 0 0}
+  .sec{background:#2a2826;border:1px solid var(--ametista)}
+  .piccolo{padding:.55em .7em;margin:0}
+  .ok{color:#9ff0c0}.ko{color:#ffb3c7}
+  .riga{display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center;margin:0 0 10px;padding:8px;border:1px solid var(--bordo);border-radius:12px}
+  .riga input[type=text]{grid-column:1/-1}
+  .riga2{display:grid;grid-template-columns:7.5em 1fr auto;gap:6px;align-items:center;margin:6px 0}
+  .riga2 span{font-weight:700;font-size:.9rem}
+  .interruttori{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.5em,1fr));gap:6px}
+  .interruttori label,.toggle{display:flex;align-items:center;gap:.5em;font-weight:500;margin:0;
+    background:#0a0a0a;border:1px solid var(--bordo);border-radius:10px;padding:.6em .7em}
+  input[type=checkbox]{width:1.2em;height:1.2em;accent-color:var(--ametista)}
+  input[type=range]{width:100%;accent-color:var(--ametista)}
+  .anteprima{position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;
+    background:linear-gradient(135deg,#3a4a5a,#6b5a4a 60%,#2a3a2a);border:1px solid var(--bordo)}
+  .anteprima iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .barraLink{position:fixed;left:0;right:0;bottom:0;background:rgba(14,14,14,.96);border-top:1px solid var(--bordo);
+    padding:10px 16px calc(10px + env(safe-area-inset-bottom));backdrop-filter:blur(8px)}
+  .barraLink .dentro{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .barraLink .msg{flex:1;min-width:0;font-size:.8rem;line-height:1.3}
+  .barraLink .dentro{flex-wrap:nowrap !important}
+  .barraLink button{margin:0;padding:.65em .85em;white-space:nowrap}
+  .avviso{background:#3d1218;border:1px solid var(--ametista);border-radius:10px;padding:.5em .8em}
+  code{background:#0a0a0a;padding:.15em .4em;border-radius:6px;word-break:break-all}
+  .vuoto{color:#aba497;font-size:.9rem;padding:.4em 0}
+  /* pulsante che mostra il suono scelto */
+  .sceltaBtn{width:100%;margin:0;justify-content:space-between;background:#0a0a0a;border:1px solid var(--bordo);
+    font-weight:500;color:#efe9dc;min-width:0;text-align:left}
+  .sceltaBtn span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .sceltaBtn .frec{color:var(--lilla);font-size:1rem;flex-shrink:0}
+  .sceltaBtn.nessuno span:first-child{color:#aba497}
+  /* finestra di scelta dal basso */
+  .foglio{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+  .foglio[hidden]{display:none}
+  .foglioDentro{background:var(--card);border:1px solid var(--bordo);border-radius:18px 18px 0 0;width:100%;max-width:720px;
+    max-height:82vh;display:flex;flex-direction:column;padding:14px 14px calc(14px + env(safe-area-inset-bottom))}
+  .foglioTesta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;color:var(--lilla)}
+  #elencoSuoni{overflow:auto;margin-top:8px;display:flex;flex-direction:column;gap:4px}
+  .voce{display:flex;gap:6px;align-items:center;padding:4px;border-radius:12px;border:1px solid var(--bordo);background:#0a0a0a}
+  .voce.scelta{border-color:var(--ametista);background:#2a2826}
+  .voce .nomeV{flex:1;margin:0;background:none;color:#efe9dc;font-weight:500;justify-content:flex-start;text-align:left;min-width:0}
+  .voce .usato{font-size:.75rem;color:#aba497;padding-right:4px;flex-shrink:0}
+  .suona{background:#9ff0c0 !important;color:#0e0e0e !important}
+  /* anteprime delle animazioni */
+  .mini{width:3.2em;height:2.4em;object-fit:contain;border-radius:6px;background:#0e0e0e;flex-shrink:0}
+  .sceltaBtn .mini{width:1.9em;height:1.5em;margin-right:.4em;vertical-align:middle}
+  .sceltaBtn span:first-child{display:flex;align-items:center}
+  .alertBox{border:1px solid var(--bordo);border-radius:12px;padding:8px;margin:0 0 8px}
+  .alertBox .riga2{grid-template-columns:1fr auto;margin:6px 0 0}
+  .alertBox .titoloAlert{font-weight:700;font-size:.92rem;color:var(--lilla)}
+  .riga .anim{grid-column:1/-1}
+  .riga3{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .cmdRiga{display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center}
+  .riga .cmdRiga input[type=text]{grid-column:auto;min-width:0}
+  .anteprimaRuota{position:relative;width:min(100%,300px);margin:14px auto 6px}
+  .anteprimaRuota .freccia{position:absolute;left:50%;top:-6px;transform:translateX(-50%);width:0;height:0;z-index:2;
+    border-left:12px solid transparent;border-right:12px solid transparent;border-top:22px solid #fff;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
+  #ruAnteprima svg,#ruAnteprima img{width:100%;height:auto;display:block}
+  #ruAnteprima{transition:transform 4s cubic-bezier(.12,.65,.1,1)}
+  .spicchioRiga{display:grid;grid-template-columns:2.2em 1fr;gap:6px;align-items:center;margin:0 0 6px}
+  .spicchioRiga .num{position:relative;width:2.1em;height:2.1em;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-weight:700;font-size:.85rem;margin:0;padding:0;border:2px solid #fff;cursor:pointer;box-sizing:border-box}
+  .spicchioExtra{grid-column:2;display:grid;grid-template-columns:1fr auto;gap:4px;margin:-2px 0 4px}
+  .spicchioExtra .sceltaBtn{font-size:.8rem;padding:.45em .6em}
+  .spicchioExtra .sceltaBtn.anim{grid-column:1 / -1}
+  .spicchioRiga{margin-bottom:10px !important}
+  .spicchioRiga .num input[type=color]{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;border:0;padding:0}
+</style>
+</head>
+<body>
+<header class="testata">
+  <div class="testataDentro">
+    <h1 class="logo" aria-label="TrolloBot"><svg class="logoIngr" viewBox="-100 -100 200 200" aria-hidden="true"><g class="ingr"><path fill="#efe9dc" d="M-16.17 -63.99L-12.00 -92.00L12.00 -92.00L16.17 -63.99A66 66 0 0 1 33.81 -56.68L56.57 -73.54L73.54 -56.57L56.68 -33.81A66 66 0 0 1 63.99 -16.17L92.00 -12.00L92.00 12.00L63.99 16.17A66 66 0 0 1 56.68 33.81L73.54 56.57L56.57 73.54L33.81 56.68A66 66 0 0 1 16.17 63.99L12.00 92.00L-12.00 92.00L-16.17 63.99A66 66 0 0 1 -33.81 56.68L-56.57 73.54L-73.54 56.57L-56.68 33.81A66 66 0 0 1 -63.99 16.17L-92.00 12.00L-92.00 -12.00L-63.99 -16.17A66 66 0 0 1 -56.68 -33.81L-73.54 -56.57L-56.57 -73.54L-33.81 -56.68A66 66 0 0 1 -16.17 -63.99Z"/></g><path fill="#0e0e0e" d="M-50 0Q0 -56 50 0Q0 56 -50 0Z"/><circle r="21" fill="#e5132b"/><circle r="9" fill="#0e0e0e"/></svg><span class="logoTesto">TROLLO<b>BOT</b></span></h1>
+    <p class="aiuto" id="versioneTesto" style="margin:0"></p>
+  </div>
+  <nav class="schede" id="schede">
+    <button type="button" data-tab="rapido">⚡ Rapido</button>
+    <button type="button" data-tab="collegamenti">🔗 Collegamenti<span class="pallino" id="palCollegamenti"></span></button>
+    <button type="button" data-tab="alert">🔔 Alert</button>
+    <button type="button" data-tab="riscattabili">🎁 Riscattabili</button>
+    <button type="button" data-tab="comandi">💬 Comandi</button>
+    <button type="button" data-tab="accessi">👥 Accessi</button>
+    <button type="button" data-tab="ruota">🎡 Ruota</button>
+    <button type="button" data-tab="voce">🗣️ Voce</button>
+    <button type="button" data-tab="file">🎵 File</button>
+    <button type="button" data-tab="prova">👀 Prova</button>
+  </nav>
+</header>
+<main>
+
+  <!-- ================= COLLEGAMENTI ================= -->
+  <!-- ================= RAPIDO ================= -->
+  <div class="card" data-tab="rapido">
+    <h2>⚡ Aggiungi in un colpo solo</h2>
+    <div class="modi" id="rapModi">
+      <button type="button" data-modo="comando">💬 Comando</button>
+      <button type="button" data-modo="premio">🎁 Riscattabile</button>
+      <button type="button" data-modo="alert">🔔 Alert</button>
+    </div>
+    <div id="rapBoxNome"><label for="rapNome" id="rapNomeEt">Nome</label>
+      <input id="rapNome" type="text" list="rapNoti" autocomplete="off" autocapitalize="off" spellcheck="false"><datalist id="rapNoti"></datalist>
+      <div id="rapGia"></div></div>
+    <div id="rapBoxAlert"><label for="rapTipo">Quale alert</label><select id="rapTipo"></select></div>
+    <div id="rapBoxPiatt"><label for="rapPiatt">Dove vale</label><select id="rapPiatt">
+      <option value="tutte">🟣🟢 Twitch e Kick</option><option value="twitch">🟣 Solo Twitch</option><option value="kick">🟢 Solo Kick</option></select></div>
+    <div class="zonaFile" id="rapZona" tabindex="0" role="button">
+      <b>⬆️ Trascina qui il suono o il video</b><span class="aiuto">oppure tocca per sceglierlo · mp3, m4a, wav, mp4, mov, webm, gif, png</span>
+      <div class="f" id="rapFileNomi"></div>
+    </div>
+    <input id="rapFile" type="file" multiple hidden>
+    <p class="aiuto">…o usa un file che c'è già sul sito:</p>
+    <div class="riga3"><div id="rapSuono"></div><div id="rapAnim"></div></div>
+    <label class="toggle" id="rapVerdeBox" style="margin-top:10px"><input type="checkbox" id="rapVerde"> 🟩 Il video ha lo sfondo verde: toglilo</label>
+    <div id="rapBoxCmd">
+      <label for="rapRisp">💬 Risposta in chat (facoltativa)</label>
+      <input id="rapRisp" type="text" maxlength="400" placeholder="es. 🔋 {bersaglio} ha il {numero}% di batteria!" autocomplete="off">
+      <div class="riga3"><div><label for="rapCd">Attesa (secondi)</label><input id="rapCd" type="number" min="0" inputmode="numeric" value="30"></div></div>
+    </div>
+    <div id="rapAccesso"></div>
+    <label class="toggle" id="rapTtsBox" style="margin-top:10px"><input type="checkbox" id="rapTts"> 🗣️ Leggi ad alta voce il messaggio dello spettatore</label>
+    <div id="rapAzBox"><label for="rapAz">🤖 Fai partire anche un'azione di Streamer.bot (facoltativa)</label>
+      <input id="rapAz" type="text" list="azioniSb" placeholder="es. Govee-Cambio luce (!cambioluce)" autocomplete="off"></div>
+    <datalist id="azioniSb"></datalist>
+    <button type="button" class="grande" id="rapVai">⚡ Aggiungi e manda in live</button>
+    <div id="rapStato" class="vuoto" aria-live="polite"></div>
+  </div>
+  <div class="card visti" data-tab="rapido" id="cardVisti" style="display:none">
+    <h2>👀 Riscattati adesso</h2>
+    <p class="aiuto">Premi riscattati da quando la pagina è aperta. Tocca un nome per usarlo: è scritto esattamente come arriva da Twitch o Kick.</p>
+    <div id="premiVisti"></div>
+  </div>
+
+  <!-- ================= COLLEGAMENTI ================= -->
+  <div class="card" data-tab="collegamenti">
+    <h2>🔗 Collegamenti</h2>
+    <div class="riepilogo" id="riepilogo"></div>
+  </div>
+
+  <!-- GITHUB -->
+  <div class="card" data-tab="collegamenti" id="cardGitHub">
+    <h2>🐙 GitHub <span class="statoChip" id="chipGitHub"></span></h2>
+    <div id="ghStato" class="vuoto">GitHub non collegato.</div>
+    <p class="aiuto" style="margin:.3em 0">Repository: <code id="ghRepoTesto">…</code>
+      <button class="sec piccolo" id="ghCambiaRepo" type="button">Cambia</button></p>
+    <div id="ghCollega">
+      <p class="aiuto">Serve per caricare ed eliminare suoni, animazioni e pagine direttamente da qui.</p>
+      <label for="ghToken">Chiave GitHub</label>
+      <input id="ghToken" type="text" placeholder="Incolla qui la chiave (github_pat_…)" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <details class="come"><summary>Come creo la chiave?</summary>
+        <ol class="aiuto">
+          <li>Apri <a href="https://github.com/settings/personal-access-tokens/new" target="_blank">questa pagina di GitHub</a> e scrivi un nome (es. <i>alert</i>) e una scadenza.</li>
+          <li>In <b>Repository access</b> scegli <b>Only select repositories</b> e seleziona il repository del sito.</li>
+          <li>In <b>Permissions → Repository permissions → Contents</b> metti <b>Read and write</b>.</li>
+          <li>Premi <b>Generate token</b>, copia la chiave (inizia con <code>github_pat_</code>) e incollala qui sopra.</li>
+        </ol>
+        <p class="aiuto">La chiave resta solo su questo dispositivo e <b>non</b> finisce sul sito. Non mostrarla a nessuno.</p>
+      </details>
+      <button id="ghSalva">🔗 Collega GitHub</button>
+    </div>
+    <button class="sec piccolo" id="ghEsci" style="display:none;margin-top:10px">Scollega GitHub</button>
+  </div>
+
+  <!-- STREAMER.BOT -->
+  <div class="card" data-tab="collegamenti" id="cardSb">
+    <h2>🤖 Streamer.bot <span class="statoChip" id="chipSb"></span></h2>
+    <div id="sbStato" class="vuoto">Non collegato.</div>
+    <p class="aiuto">Twitch e Kick arrivano da Streamer.bot, quindi qui non c'è nessun accesso da fare e nessuna chiave che scade.
+      Le risposte in chat passano dalla tua azione <b>Ruota della fortuna</b>: lasciala accesa.</p>
+    <div class="riga3"><div><label for="sbHost">Indirizzo</label><input id="sbHost" type="text" autocomplete="off" spellcheck="false"></div>
+      <div><label for="sbPorta">Porta</label><input id="sbPorta" type="number" inputmode="numeric"></div></div>
+    <button type="button" class="sec" id="sbRiprova">🔄 Riprova</button>
+    <p class="aiuto" id="sbNota"></p>
+  </div>
+
+  <!-- OBS -->
+  <div class="card" data-tab="collegamenti" id="cardObs">
+    <h2>🖥️ In OBS</h2>
+    <ol class="aiuto" style="padding-left:1.3em">
+      <li>Nella scena <b>CHATALERTS</b>: <b>+</b> → <b>Browser</b>, chiamala <b>TrolloBot</b>.</li>
+      <li>Spunta <b>File locale</b> e scegli <b>TrolloBot-OBS.html</b>.</li>
+      <li>Larghezza <b>1920</b>, altezza <b>1080</b>, posizione 0,0. Spunta <b>Controlla l'audio tramite OBS</b>.</li>
+      <li>Lascia spente “Spegni la fonte quando non è visibile” e “Aggiorna il browser quando la scena diventa attiva”.</li>
+    </ol>
+    <p class="aiuto">Si fa una volta sola: dopo ogni 💾 Salva l'overlay si aggiorna da solo.</p>
+  </div>
+
+  <!-- ================= FILE ================= -->
+  <div class="card" data-tab="file">
+    <h2>🎵 Suoni e animazioni sul sito</h2>
+    <div id="fileNonCollegato" class="avviso" style="display:none">Per caricare o eliminare file collega prima GitHub
+      nella scheda <a href="#" data-vai="collegamenti" style="color:var(--lilla)">🔗 Collegamenti</a>.</div>
+    <div id="ghComandi" style="display:none">
+      <input id="fileAudio" type="file" multiple hidden>
+      <button id="caricaAudio">⬆️ Carica file</button>
+      <button class="sec" id="gestisciAudio">🗑️ Elimina file</button>
+      <button class="sec" id="aggiornaAudio">🔄 Aggiorna</button>
+      <details class="come"><summary>Che file posso caricare?</summary>
+        <p class="aiuto"><b>Qualsiasi file</b>, anche più file insieme. Suoni (mp3, m4a, wav…) e animazioni (GIF, mp4, mov, png)
+          finiscono nelle liste da scegliere, e i loro nomi vengono sistemati da soli (es. “Suono Raid!.mp3” → <code>suono-raid.mp3</code>).
+          Gli <b>altri file</b> (pagine .html, .js, .json, .css, font, testi…) vengono caricati sul sito col loro nome
+          (solo spazi e accenti sistemati): servono per aggiungere funzioni nuove.
+          Dopo il caricamento GitHub impiega <b>circa un minuto</b> a pubblicarli: la pagina ti avvisa quando sono pronti.<br>
+          I video con sfondo trasparente funzionano in <b>webm</b>; quelli col verde li sistemi qui sotto.<br>
+          🔧 <b>Nuova versione di index o overlay?</b> Caricali da qui: suoni e animazioni restano dove sono.</p>
+      </details>
+    </div>
+    <div id="audioStato" class="vuoto"></div>
+    <div id="eliminaBox" style="display:none"></div>
+  </div>
+
+  <div class="card" data-tab="file">
+    <h2>🪄 Trasparenza, posizione e volume dei video</h2>
+    <p class="aiuto">Per ogni video scegli come renderlo trasparente quando compare in live:<br>
+      🟩 <b>Togli il verde</b>: per i video con green screen. Apri l'anteprima e <b>tocca lo sfondo verde</b> nel riquadro di sinistra
+      per prendere il colore esatto, poi regola la tolleranza finché il verde sparisce senza mangiare i bordi.<br>
+      🌓 <b>Video doppio</b>: video largo il doppio, con il colore a sinistra e la maschera in bianco e nero a destra. Trasparenza perfetta.</p>
+    <div id="listaEffetti"></div>
+  </div>
+
+  <!-- RISCATTABILI -->
+  <div class="card" data-tab="riscattabili">
+    <h2>🎁 Riscattabili</h2>
+    <p class="aiuto">Scrivi il nome del premio <b>uguale</b> a come appare su Twitch o Kick, scegli su quale piattaforma vale
+      (<b>Twitch e Kick</b>, <b>solo Twitch</b> o <b>solo Kick</b>) e collega suono e animazione.<br>
+      Il primo pulsante è il 🎵 <b>suono</b>, quello sotto la 🎬 <b>GIF o video</b>. Con ▶ ascolti, con ✕ elimini la riga.<br>
+      🎬 Un <b>video</b> (mp4/mov) puoi metterlo in uno dei due: se è da solo si vede e si sente il suo audio.
+      Se scegli sia un suono sia un video, il video parte muto per non sovrapporre due audio.</p>
+    <div id="listaRisc"></div>
+    <button id="aggiungiRisc">＋ Aggiungi riscattabile</button>
+    <button id="aggiungiRiscKick" class="sec">🟢 Aggiungi premio Kick</button>
+    <p class="aiuto">Il premio va creato prima su Twitch o Kick. Maiuscole, accenti e simboli non contano:
+      “Bevi” su Twitch e “BEVI!” su Kick sono la stessa riga. I premi che non sono in questo elenco TrolloBot li ignora, così non disturba quelli gestiti da Streamer.bot.</p>
+    <label class="toggle" style="margin-top:12px"><input type="checkbox" id="riquadroRisc"> Di base mostra la scritta “… ha riscattato …” a schermo (se spento, solo suono e animazione)</label>
+    <p class="aiuto">Ogni riscattabile ha anche la sua spunta <b>📝 Scritta</b>: vale quella, così puoi toglierla solo dove c'è già un'animazione (es. Cuzzi Blessing).</p>
+  </div>
+
+  <!-- COMANDI CHAT -->
+  <div class="card" data-tab="comandi">
+    <h2>💬 Comandi chat</h2>
+    <p class="aiuto">Aggiungi un comando, scrivi come si chiama (es. <code>!sirena</code>) e scegli cosa fa:
+      🎵 un <b>mp3</b>, 🎬 una <b>GIF o un video</b>, 💬 una <b>risposta in chat</b>, oppure più cose insieme. Quando qualcuno lo scrive in chat (Twitch o Kick) parte da solo.
+      Per ogni comando scegli anche chi può usarlo, chi è escluso e quanti secondi devono passare prima che si possa riusare.
+      Tu puoi usarli sempre e non devi mai aspettare.</p>
+    <div id="listaCmd"></div>
+    <button id="aggiungiCmd" type="button">＋ Aggiungi comando</button>
+    <button id="esempioBatteria" type="button" class="sec">🔋 Aggiungi l'esempio !batteria</button>
+    <div id="cmdChatAvviso"></div>
+    <details class="come"><summary>Come si scrive la risposta in chat?</summary>
+      <p class="aiuto">Scrivi la frase che il canale risponde in chat. Puoi usare queste parole tra graffe:<br>
+        <code>{utente}</code> chi ha usato il comando · <code>{bersaglio}</code> il nome scritto dopo il comando (es. <code>!batteria @Mario</code> → Mario), se non c'è è chi l'ha usato<br>
+        <code>{numero}</code> un numero a caso da 1 a 100 · <code>{numero:1-10}</code> a caso tra due numeri<br>
+        <code>{scegli:sì|no|forse}</code> una a caso tra queste · <code>{testo}</code> tutto quello scritto dopo il comando<br>
+        Esempio: <code>🔋 {bersaglio} ha il {numero}% di batteria!</code><br>
+        La risposta la scrive Streamer.bot nella chat da cui è arrivato il comando, Twitch o Kick.
+        Se il comando ha solo la risposta, a schermo non compare niente.</p>
+    </details>
+    <label class="toggle" style="margin-top:12px"><input type="checkbox" id="riquadroCmd"> Mostra anche il riquadro a schermo per i comandi (se spento: solo suono e animazione)</label>
+  </div>
+
+  <!-- ACCESSI -->
+  <div class="card" data-tab="accessi">
+    <h2>🚫 Utenti esclusi da tutto</h2>
+    <p class="aiuto">Chi è in questo elenco non può usare nessun comando di TrolloBot. Può continuare a scrivere in chat: TrolloBot lo ignora e basta.</p>
+    <div class="cmdRiga" style="grid-template-columns:1fr auto"><input id="esclusoNome" type="text" placeholder="nome utente (anche più di uno, con la virgola)" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <button type="button" class="piccolo" id="esclusoAggiungi">🚫 Escludi</button></div>
+    <div id="listaEsclusi" style="margin-top:8px"></div>
+    <label class="toggle" style="margin-top:12px"><input type="checkbox" id="esclusiPremi"> Escludili anche dai riscattabili</label>
+    <p class="aiuto">Se un escluso riscatta un premio, a schermo non parte niente, ma i punti li spende lo stesso: per restituirli rifiuta il riscatto da Twitch o Kick.<br>
+      Un nome vale su Twitch e Kick. Per una sola piattaforma scrivi <code>twitch:nome</code> o <code>kick:nome</code>.</p>
+  </div>
+  <div class="card" data-tab="accessi">
+    <h2>👥 Accessi dei singoli comandi</h2>
+    <p class="aiuto">Ogni comando e riscattabile ha il suo pulsante <b>👥 Accesso</b>: lì scegli i gruppi (abbonati, VIP, mod), gli utenti sempre ammessi e quelli esclusi solo da quello.
+      I gruppi valgono come in Streamer.bot: spunta tutti quelli che possono usarlo. Tu puoi sempre.</p>
+    <div id="riepilogoAccessi" class="aiuto"></div>
+  </div>
+
+  <!-- RUOTA DELLA FORTUNA -->
+  <div class="card" data-tab="ruota">
+    <h2>🎡 Ruota della fortuna</h2>
+    <p class="avviso">Hai già la tua ruota (ruota.html) che risponde a !ruota: accendi questa solo se vuoi usarla al posto dell'altra.</p>
+    <label class="toggle"><input type="checkbox" id="ruAttiva"> Ruota attiva</label>
+    <div id="ruOpzioni">
+      <label for="ruNum">Numero di spicchi</label>
+      <input id="ruNum" type="number" inputmode="numeric" min="2" max="24">
+      <p class="aiuto">Scrivi il testo di ogni spicchio e tocca il pallino col numero per sceglierne il colore. Escono tutti con la stessa probabilità.<br>
+        Sotto ogni spicchio puoi scegliere un 🎵 suono e una 🎬 GIF o video che partono quando esce proprio quello
+        (es. “Bacio” → suono del bacio). Se lasci vuoto, parte il “Suono del risultato” generico.
+        Il collegamento segue il testo: se un mod cambia i premi dalla chat e “Bacio” c'è ancora, il suo suono resta.</p>
+      <div id="ruSpicchi"></div>
+
+      <div class="anteprimaRuota"><div class="freccia"></div><div id="ruAnteprima"></div></div>
+      <button id="ruProva" type="button">🎲 Prova a girare</button>
+      <span id="ruEsito" class="aiuto"></span>
+
+      <label>Immagine della ruota (facoltativa)</label>
+      <div id="ruImgBox"></div>
+      <p class="aiuto">Se scegli un'immagine tua, la ruota usa quella al posto di quella disegnata qui sopra.
+        Il <b>primo spicchio</b> deve partire dalla freccia in alto, poi si va in <b>senso orario</b>, tutti della stessa grandezza.</p>
+
+      <label for="ruCmd">Comando in chat per farla girare</label>
+      <input id="ruCmd" type="text" placeholder="es. !ruota (vuoto = nessun comando)" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <div class="riga3">
+        <div><label for="ruChi">Chi può usarlo</label><select id="ruChi"></select></div>
+        <div><label for="ruCd">Attesa (secondi)</label><input id="ruCd" type="number" inputmode="numeric" min="0"></div>
+      </div>
+      <label for="ruCmdPremi">Comando per cambiare i premi dalla chat</label>
+      <input id="ruCmdPremi" type="text" placeholder="es. !premi (vuoto = disattivato)" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <div class="riga3">
+        <div><label for="ruChiPremi">Chi può cambiarli</label><select id="ruChiPremi"></select></div>
+        <div></div>
+      </div>
+      <p class="aiuto">Esempi in chat (con il comando <code>!premi</code>):<br>
+        <code>!premi 10 squat, Cambio gioco, Niente, Balletto</code> → sostituisce tutti i premi (da 2 a 24, separati da virgola)<br>
+        <code>!premi 3 Canta una canzone</code> → cambia solo lo spicchio numero 3<br>
+        <code>!premi reset</code> → torna ai premi scritti in questa pagina<br>
+        I premi cambiati dalla chat restano anche se OBS si riavvia, finché non cambi i premi da qui.</p>
+      <label for="ruPremio">Riscattabile che la fa girare (facoltativo)</label>
+      <input id="ruPremio" type="text" placeholder="Nome del premio, uguale a Twitch/Kick" autocomplete="off">
+
+      <label>Suono mentre gira</label><div id="ruSuonoGiro"></div>
+      <label>Suono del risultato</label><div id="ruSuonoFine"></div>
+      <label for="ruDurata">Durata del giro: <span id="ruDurataV"></span> secondi</label>
+      <input id="ruDurata" type="range" min="3" max="15" step="1">
+      <label for="ruResta">Risultato a schermo per: <span id="ruRestaV"></span> secondi</label>
+      <input id="ruResta" type="range" min="2" max="20" step="1">
+      <label class="toggle" style="margin-top:12px"><input type="checkbox" id="ruVoce"> Leggi il risultato con la voce</label>
+      <label class="toggle" style="margin-top:8px"><input type="checkbox" id="ruChat"> Scrivi in chat chi ha vinto e cosa</label>
+      <div id="ruChatOpz">
+        <label for="ruMsg">Messaggio in chat</label>
+        <input id="ruMsg" type="text" maxlength="400" autocomplete="off">
+        <p class="aiuto"><code>{utente}</code> = chi ha fatto girare la ruota · <code>{premio}</code> = cosa è uscito.</p>
+        <div id="ruChatAvviso"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ALERT FISSI -->
+  <div class="card" data-tab="alert">
+    <h2>🔔 Suoni e animazioni degli alert</h2>
+    <p class="avviso">I tuoi alert con la targa (follow, sub, raid, bit…) funzionano già con Streamer.bot, quindi qui partono <b>spenti</b> per non averne due. Accendi in fondo solo quelli che vuoi passare a TrolloBot.</p>
+    <p class="aiuto">Per ogni alert scegli il suono 🎵 e, se vuoi, un'animazione 🎬 che compare sopra il riquadro.
+      Se scegli un video come animazione e nessun suono, si sente l'audio del video.</p>
+    <div id="listaFissi"></div>
+    <label>Alert attivi</label>
+    <div class="interruttori" id="attivi"></div>
+  </div>
+
+  <!-- ASPETTO -->
+  <div class="card" data-tab="alert">
+    <h2>✨ Aspetto</h2>
+    <label for="posizione">Posizione a schermo</label>
+    <select id="posizione">
+      <option value="alto">In alto</option><option value="centro">Al centro</option><option value="basso">In basso</option>
+    </select>
+    <label for="durata">Durata a schermo: <span id="durataV"></span> secondi</label>
+    <input id="durata" type="range" min="3" max="15" step="1">
+    <label for="volume">Volume: <span id="volumeV"></span>%</label>
+    <input id="volume" type="range" min="0" max="100" step="5">
+    <div id="zoomScritta"></div>
+  </div>
+
+  <!-- CODA -->
+  <div class="card" data-tab="alert">
+    <h2>⏳ Coda degli alert</h2>
+    <p class="aiuto">Se arrivano più alert insieme (es. un raid e dei follow), escono sempre uno dopo l'altro: il successivo parte solo quando suono e voce del precedente sono finiti.</p>
+    <label for="pausaCoda">Pausa tra un alert e l'altro: <span id="pausaCodaV"></span> secondi</label>
+    <input id="pausaCoda" type="range" min="0" max="5" step="0.5">
+  </div>
+
+  <!-- VOCE RISCATTABILI -->
+  <div class="card" data-tab="voce">
+    <h2>🗣️ Voce per i riscattabili</h2>
+    <p class="aiuto">Per i riscattabili dove lo spettatore scrive un messaggio (es. “TTS”), accendi
+      <b>🗣️ Leggi ad alta voce il messaggio</b> nella loro riga, nella scheda 🎁 Riscattabili.
+      Il messaggio viene letto dopo il suono, con la stessa voce, velocità, lunghezza massima e parole vietate dei Bits (qui sotto).</p>
+    <label class="toggle"><input type="checkbox" id="ttsRiscNome"> Dì anche chi l'ha scritto (“Mario dice: …”)</label>
+  </div>
+
+  <!-- VOCE BITS -->
+  <div class="card" data-tab="voce">
+    <h2>🗣️ Voce per i Bits</h2>
+    <p class="aiuto">Dopo il suono dell'alert legge ad alta voce il messaggio scritto da chi manda i Bits.
+      Le emote dei Bits (Cheer100…) e i link vengono saltati.</p>
+    <label class="toggle"><input type="checkbox" id="ttsBits"> Leggi i messaggi dei Bits</label>
+    <div id="ttsOpzioni">
+      <label for="ttsMin">Leggi solo da quanti Bits in su</label>
+      <input id="ttsMin" type="number" inputmode="numeric" min="1" placeholder="es. 100">
+      <label for="ttsMotore">Voce</label>
+      <select id="ttsMotore">
+        <option value="google">Voce Google (consigliata)</option>
+        <option value="telefono">Voce del PC</option>
+      </select>
+      <p class="aiuto">La voce Google viene riprodotta come gli altri suoni, quindi è quella che si sente in live.
+        Se un giorno non funzionasse, l'overlay passa da solo alla voce del PC.</p>
+      <label class="toggle"><input type="checkbox" id="ttsNome"> Dì anche chi li ha mandati (“Mario ha mandato 100 bits: …”)</label>
+      <label for="ttsVel">Velocità: <span id="ttsVelV"></span>×</label>
+      <input id="ttsVel" type="range" min="0.6" max="1.6" step="0.1">
+      <label for="ttsMax">Lunghezza massima: <span id="ttsMaxV"></span> caratteri</label>
+      <input id="ttsMax" type="range" min="50" max="200" step="10">
+      <label for="ttsVietate">Parole da non leggere mai (separate da virgola)</label>
+      <input id="ttsVietate" type="text" placeholder="es. parolaccia1, parolaccia2" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <label for="ttsProva">Prova la voce</label>
+      <input id="ttsProva" type="text" value="Cheer100 Ciao Controllo, che bella live!! https://esempio.it">
+      <button id="ttsAscolta" type="button">🗣️ Ascolta</button>
+      <div id="ttsLetto" class="aiuto"></div>
+    </div>
+  </div>
+
+  <!-- PROVA -->
+  <div class="card" data-tab="prova">
+    <h2>👀 Prova</h2>
+    <div class="anteprima"><iframe id="prev" allow="autoplay"></iframe></div>
+    <div id="pulsantiProva"></div>
+    <label class="toggle" style="margin-top:12px"><input type="checkbox" id="diagnostica"> 🔍 Mostra in OBS un riquadro con tutto quello che arriva (solo per le prove, poi 💾 Salva)</label>
+    <p class="aiuto">L'anteprima usa nomi finti ma i tuoi suoni e le tue impostazioni.</p>
+  </div>
+</main>
+
+<!-- FINESTRA SCELTA SUONO -->
+<div id="sceltaSuono" class="foglio" hidden>
+  <div class="foglioDentro">
+    <div class="foglioTesta"><b id="sceltaTitolo">Scegli il suono</b><button class="sec piccolo" id="chiudiScelta">✕</button></div>
+    <input id="cercaSuono" type="text" placeholder="🔍 Cerca un suono…" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <div id="elencoSuoni"></div>
+    <p class="aiuto" style="margin:.8em 0 0">Tocca ▶ per ascoltare, tocca il nome per sceglierlo.</p>
+  </div>
+</div>
+
+<div class="barraLink">
+  <div class="dentro">
+    <div class="msg" id="linkMsg"></div>
+    <button id="salvaSito" type="button">💾 Salva</button>
+  </div>
+</div>
+
+<script>
+const VERSIONE = '2026-12-29b';
+// Cartella del sito. Aperta dal file sul PC (TrolloBot-pannello / TrolloBot-OBS) la dice il file stesso.
+const BASE = window.TROLLO_BASE || (location.origin + location.pathname.replace(/[^/]*$/, ''));
+const LOCALE = !!window.TROLLO_BASE;   // aperta dal PC: può parlare con Streamer.bot sulla rete di casa
+const urlFile = f => /^(https?|blob):/.test(f) ? f : BASE + encodeURIComponent(f);
+
+// ---------- IMPOSTAZIONI ----------
+const NOMI = { follow:'Follow', sub:'Sub', resub:'Resub', gift:'Sub regalati', bits:'Bits', kicks:'Kicks', raid:'Raid', premio:'Riscattabile (suono base)' };
+const PREDEFINITE = {
+  emote: { attivo: true, stile: 'mix', grandezza: 90, durata: 6, maxSchermo: 40, maxPerMessaggio: 6, combo: true, emoji: true, settetv: true,
+           zona: 'tutto', piattaforme: 'tutte', ignora: 'nightbot, streamelements, botrix, botrixoficial, kicktools, sery_bot, moobot, fossabot, wizebot' },
+  sb: { host: '192.168.0.2', porta: 9080 }, volFile: {}, pos: {}, diagnostica: false,
+  durataAlertSecondi: 6, volume: 1, posizione: 'alto', riscattabiliConRiquadro: true,
+  pausaCoda: 1,
+  ttsBits: true, ttsMin: 1, ttsMotore: 'google', ttsNome: true, ttsVel: 1, ttsMax: 150, ttsVietate: '',
+  suoni: { follow:'', sub:'', resub:'', gift:'', bits:'', kicks:'', raid:'', premio:'' },
+  attivi: { follow:false, sub:false, resub:false, gift:false, bits:false, kicks:false, raid:false, premio:true },
+  immagini: { follow:'', sub:'', resub:'', gift:'', bits:'', kicks:'', raid:'', premio:'' },
+  riscattabili: [], // [{nome, file, img, piatt, vol, tts}]
+  zoomAnim: {}, alertScritta: {}, scrittaZoom: 1,   // grandezza animazioni per tipo di alert, scritta sì/no per tipo, grandezza della scritta
+  volumi: { follow:1, sub:1, resub:1, gift:1, bits:1, kicks:1, raid:1, premio:1, ruota:1 }, // 0–1 per tipo di alert
+  ttsRiscNome: true,
+    effetti: {},       // { 'video.mp4': { modo: 'verde'|'doppio', colore, tol, morb } }
+  comandi: [],       // [{c:'!sirena', file, img, chi:'tutti', cd:30}]
+  comandiRiquadro: false,
+  esclusi: [], esclusiPremi: true,
+  ruota: { attiva: false, spicchi: ['Premio 1','Premio 2','Premio 3','Premio 4','Premio 5','Premio 6'], img: '',
+           colori: [], suoniSpicchi: [], animSpicchi: [], comando: '!ruota', chi: 'mod', cd: 10, cmdPremi: '!premi', chiPremi: 'mod',
+           premio: '', suonoGiro: '', suonoFine: '', durata: 7, resta: 6, voce: false,
+           chat: true, msgChat: '🎡 La ruota ha deciso! {utente} ha vinto: {premio}' }
+};
+const mem = {
+  get(k){ try { return localStorage.getItem('trollo:' + k); } catch { return null; } },
+  set(k,v){ try { localStorage.setItem('trollo:' + k,v); } catch {} },
+  del(k){ try { localStorage.removeItem('trollo:' + k); } catch {} }
+};
+// dispositivo nuovo (nessuna impostazione salvata qui): all'avvio provo a recuperarle dal sito
+const dispositivoNuovo = !mem.get('impostazioni');
+let S;
+try { S = JSON.parse(mem.get('impostazioni')) || {}; } catch { S = {}; }
+S = { ...PREDEFINITE, ...S, sb:{...PREDEFINITE.sb, ...(S.sb||{})}, volFile:{...(S.volFile||{})}, pos:{...(S.pos||{})}, zoomAnim:{...(S.zoomAnim||{})}, alertScritta:{...(S.alertScritta||{})}, emote:{...PREDEFINITE.emote, ...(S.emote||{})}, volumi:{...PREDEFINITE.volumi, ...(S.volumi||{})}, suoni:{...PREDEFINITE.suoni, ...(S.suoni||{})}, attivi:{...PREDEFINITE.attivi, ...(S.attivi||{})},
+      immagini:{...PREDEFINITE.immagini, ...(S.immagini||{})} };
+if (!Array.isArray(S.riscattabili)) S.riscattabili = [];
+if (!Array.isArray(S.comandi)) S.comandi = [];
+if (!S.effetti || typeof S.effetti !== 'object') S.effetti = {};
+S.ruota = { ...PREDEFINITE.ruota, ...(S.ruota || {}) };
+if (!Array.isArray(S.ruota.spicchi) || S.ruota.spicchi.length < 2) S.ruota.spicchi = [...PREDEFINITE.ruota.spicchi];
+if (!Array.isArray(S.ruota.colori)) S.ruota.colori = [];
+if (!Array.isArray(S.ruota.suoniSpicchi)) S.ruota.suoniSpicchi = [];
+if (!Array.isArray(S.ruota.animSpicchi)) S.ruota.animSpicchi = [];
+
+let audioFiles = [];
+const $ = id => document.getElementById(id);
+// cartella del sito (funziona sia con /index.html sia con /index o /)
+const attendi = ms => new Promise(r => setTimeout(r, ms));
+
+// ---------- ACCESSI ----------
+const ACC_VUOTO = () => ({ gr: [], si: [], no: [] });
+const accPieno = a => !!a && ['gr', 'si', 'no'].some(k => (a[k] || []).length);
+const GRUPPI = { sub: '⭐ Abbonati', vip: '💎 VIP', mod: '🗡️ Mod', streamer: '👑 Solo io' };
+// ---------- SALVATAGGIO E LINK ----------
+function b64url(obj){
+  const s = unescape(encodeURIComponent(JSON.stringify(obj)));
+  return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+// "Sirena" → "!sirena"
+function normCmd(c){ c = String(c || '').trim().split(/\s+/)[0].toLowerCase(); return !c ? '' : (c.startsWith('!') ? c : '!' + c); }
+function perOverlay(){
+  const risc = {};
+  const riscImg = {};
+  const riscPiatt = {};
+  const riscVol = {}, riscTTS = {}, riscScritta = {}, riscZoom = {}, riscAz = {}, riscSec = {}, riscAltri = {}, riscAcc = {};
+  S.riscattabili.forEach(r => { if (r.nome.trim()){ risc[r.nome.trim()] = r.file; if (r.img) riscImg[r.nome.trim()] = r.img;
+    if (r.piatt && r.piatt !== 'tutte') riscPiatt[r.nome.trim()] = r.piatt;
+    if (r.vol !== undefined && Number(r.vol) !== 1) riscVol[r.nome.trim()] = Number(r.vol);
+    if (accPieno(r.acc)) riscAcc[r.nome.trim()] = r.acc;
+    if (r.az) riscAz[r.nome.trim()] = r.az;
+    if (Number(r.sec) > 0) riscSec[r.nome.trim()] = Number(r.sec);
+    if (r.img && (r.altri || []).filter(Boolean).length) riscAltri[r.nome.trim()] = r.altri.filter(Boolean);
+    if (r.tts) riscTTS[r.nome.trim()] = true;
+    if (r.scritta !== undefined) riscScritta[r.nome.trim()] = !!r.scritta;
+    if (r.zoom !== undefined && Number(r.zoom) !== 1) riscZoom[r.nome.trim()] = Number(r.zoom); } });
+  return {
+    sb: { host: S.sb.host, porta: Number(S.sb.porta) || 9080 }, volFile: S.volFile, pos: S.pos, diagnostica: !!S.diagnostica,
+    riscattabiliAzione: riscAz, riscattabiliSec: riscSec, riscattabiliAltri: riscAltri, riscattabiliAcc: riscAcc,
+    esclusi: S.esclusi, esclusiPremi: S.esclusiPremi !== false,
+    durataAlertSecondi: S.durataAlertSecondi, volume: S.volume, posizione: S.posizione,
+    riscattabiliConRiquadro: S.riscattabiliConRiquadro, suoni: S.suoni, attivi: S.attivi, riscattabili: risc,
+    pausaCoda: S.pausaCoda, immagini: S.immagini, riscattabiliImg: riscImg, riscattabiliPiatt: riscPiatt,
+    riscattabiliVol: riscVol, riscattabiliTTS: riscTTS, riscattabiliScritta: riscScritta, riscattabiliZoom: riscZoom,
+    zoomAnim: S.zoomAnim, alertScritta: S.alertScritta, scrittaZoom: S.scrittaZoom ?? 1, volumi: S.volumi, ttsRiscNome: S.ttsRiscNome !== false,
+    effetti: Object.fromEntries(Object.entries(S.effetti).filter(([f, e]) => e && (e.modo === 'verde' || e.modo === 'doppio'))),
+    comandi: S.comandi.map(c => ({ c: normCmd(c.c), s: c.file || '', a: c.img || '', cd: Math.max(0, Number(c.cd) || 0),
+      ...(accPieno(c.acc) ? { acc: c.acc } : {}), ...(c.az ? { az: c.az } : {}), ...(Number(c.sec) > 0 ? { sec: Number(c.sec) } : {}),
+      ...(String(c.r || '').trim() ? { r: String(c.r).trim() } : {}),
+      ...(c.v !== undefined && Number(c.v) !== 1 ? { v: Number(c.v) } : {}),
+      ...(c.z !== undefined && Number(c.z) !== 1 ? { z: Number(c.z) } : {}) })).filter(c => c.c),
+    comandiRiquadro: !!S.comandiRiquadro,
+    ruota: { ...S.ruota, comando: normCmd(S.ruota.comando), cmdPremi: normCmd(S.ruota.cmdPremi),
+             spicchi: S.ruota.spicchi.map(x => String(x || '').trim() || '—'),
+             colori: S.ruota.spicchi.map((x, i) => S.ruota.colori[i] || coloreSpicchio(i, S.ruota.spicchi.length)),
+             suoniSpicchi: S.ruota.spicchi.map((x, i) => S.ruota.suoniSpicchi[i] || ''),
+             animSpicchi: S.ruota.spicchi.map((x, i) => S.ruota.animSpicchi[i] || '') },
+    ttsBits: S.ttsBits, ttsMin: Number(S.ttsMin) || 1, ttsMotore: S.ttsMotore, ttsNome: S.ttsNome,
+    ttsVel: S.ttsVel, ttsMax: S.ttsMax, ttsVietate: S.ttsVietate
+  };
+}
+let timerAnteprima;
+function salva(){
+  mem.set('impostazioni', JSON.stringify(S));
+  aggiornaMessaggio();
+  clearTimeout(timerAnteprima);
+  timerAnteprima = setTimeout(() => {
+    // il numero va PRIMA del # (nella query), altrimenti l'iframe non si ricarica
+    $('prev').src = BASE + 'overlay.html?r=' + Date.now() + '#anteprima=1&c=' + b64url(perOverlay());
+  }, 400);
+}
+
+// messaggio nella barra in basso
+function aggiornaMessaggio(){
+  const msg = $('linkMsg'); if (!msg || salvataggioInCorso) return;
+  if (!collegato()){ msg.textContent = 'Collega GitHub nella scheda 🔗 Collegamenti per caricare e salvare.'; return; }
+  msg.innerHTML = mem.get('ultimoSalvato') !== firmaImpostazioni() ? '<span class="avviso">✏️ Modifiche non salvate: premi “💾 Salva”.</span>' : '✔ Tutto salvato · OBS è aggiornato.';
+}
+
+// ---------- STREAMER.BOT ----------
+// Il pannello lo usa solo per leggere l'elenco delle azioni e i premi riscattati. Funziona aprendo TrolloBot-pannello.html dal PC.
+const sb = { ok: false, versione: '', ws: null, idx: 0, timer: null };
+let azioniSb = []; try { azioniSb = JSON.parse(mem.get('azioniSb') || '[]'); } catch {}
+const premiVisti = new Map();
+// comandi e premi che in Streamer.bot hanno ancora un'azione accesa (letti il 29/12/2026): per avvisare dei doppioni
+const GIA_SB = {"!discord": "!discord", "premio:bevi": "Bevi", "!maledetti": "Maledetti", "!fatto": "Fatto", "!burp": "burp", "!comandi": "ComandiAlerts", "!pugni": "Pugni", "premio:unminutodivocemodificata": "Banana", "premio:jumpscare": "Jumpscare", "!hagrid": "hagrid", "!martina": "Martina", "!leafculo": "leafculo", "!salame": "salame", "!tts": "TTS", "premio:tts": "TTS", "!wikisara": "TTS", "!instantghei": "instantghei", "!game+": "[pwn][PDC S] Game Add", "!ko": "[pwn][PDC S] Counter Increase", "!ko-": "[pwn][PDC S] Counter Decrease", "!morti": "[pwn][PDC S] Get Game Counter", "!set": "[pwn][PDC S] Counter Set", "!catamarano": "!catamarano", "!kick": "kick", "!duel": "TSO::Roulette[ChooseType]", "!no": "TSO::Roulette[ChooseType]", "!join": "TSO::Roulette[Join]", "!knockout": "TSO::Roulette[Knockout]", "!normal": "TSO::Roulette[Normal]", "!reset": "TSO::Roulette[Reset]", "!yes": "TSO::Roulette[Singleplayer]", "!roulette": "TSO::Roulette[Start]", "premio:timeoutroulette": "TSO::Roulette[Start]", "premio:92minutidiapplausi": "92 minuti", "premio:bruh": "BRUH!", "premio:quack": "quack", "premio:presidente": "presidente", "premio:poldo": "poldo", "!died": "youdied", "!berta": "berta", "!vso": "Video Shout out v2", "!sayan": "Sayan", "!paura": "Paura", "premio:pubblicita": "Pubblicit", "!social": "Social", "!incredibile": "incredibile", "!inchesenso": "inchesenso", "!cosa": "cosa", "!goat": "goat", "!cat": "CATEGORIA", "!minchia": "minchia", "!clip": "Clip - Crea clip", "!watchtime": "Watchtime - Comando", "!followage": "Followage - Comando", "premio:redelcontrollodanigeek14": "Asta del Re - Riscossione", "!resetre": "Asta del Re - Reset", "!genio": "Genio del giorno", "premio:primodanigeek144volta": "Primo arrivato (Copy)", "!cacaw": "cacaw", "!titoli": "ilControllo Credits • Mostra titoli", "!oh": "oh", "!salsicciasecca": "salsicciasecca", "!giveaway": "!giveaway", "premio:cuzziblessing": "Cuzzi Blessing", "!allarme": "Allarme (Govee + suono)", "!luce1": "Govee-Scene Change (Preloaded)", "!colore": "Govee-Color Change", "premio:cambiacolore": "Govee-Color Change", "!intensità": "Govee-Brightness Adjust", "!temp": "Govee-Color Temp Change", "!luce3": "Govee-Scene Change (Preloaded) 3", "!luce2": "Govee-Scene Change (Preloaded) 2", "!cambioluce": "Govee-Cambio luce (!cambioluce)", "!golive": "IRL START", "!stoplive": "IRL END"};
+const PREMI_NOTI = ["Tanto di cappello", "QUA-CK", "Un minuto di voce modificata!", "Bevi", "Timeout Roulette!", "Poldo", "92 minuti di applausi!", "Siediti bene!", "Jumpscare", "Richiedi Canzone", "LURK", "TTS", "Presidente?", "💡Cambia Colore💡", "SKIP", "BRUH", "Cuzzi Blessing", "Pubblicità"];
+const normNome = x => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+function riempiAzioni(){ $('azioniSb').innerHTML = azioniSb.map(a => `<option value="${esc(a)}">`).join(''); }
+function mostraSb(){
+  const st = $('sbStato');
+  st.className = sb.ok ? 'ok' : 'vuoto';
+  st.textContent = sb.ok ? '✔ Collegato · ' + azioniSb.length + ' azioni lette' : LOCALE ? 'Non lo raggiungo: Streamer.bot è aperto e il suo WebSocket Server è acceso?' : 'Da questa pagina non si può controllare.';
+  $('sbNota').textContent = LOCALE ? '' : 'Il browser non lascia parlare un sito con il PC di casa. Per vedere le azioni di Streamer.bot apri il file TrolloBot-pannello.html sul PC. Per caricare e modificare va bene anche questa pagina.';
+  aggiornaRiepilogo();
+}
+function sbCollega(){
+  clearTimeout(sb.timer); mostraSb();
+  const lista = [...new Set([S.sb.host, '192.168.0.2', '127.0.0.1'].filter(Boolean))].filter(h => LOCALE || location.protocol === 'http:' || /^(127\.|localhost)/.test(h));
+  const url = 'ws://' + lista[sb.idx % lista.length] + ':' + (Number(S.sb.porta) || 9080) + '/';
+  let ws, aperta = false;
+  const riprova = () => { if (sb.ws !== ws) return; sb.ws = null; sb.ok = false; if (!aperta) sb.idx++; mostraSb(); sb.timer = setTimeout(sbCollega, sb.idx % lista.length ? 300 : 8000); };
+  try { ws = new WebSocket(url); } catch { sb.ws = ws; return riprova(); }
+  sb.ws = ws;
+  setTimeout(() => { if (!aperta) try { ws.close(); } catch {} }, 4000);
+  ws.onopen = () => { aperta = true; sb.ok = true; mostraSb(); ['GetInfo', 'GetActions', 'GetEvents'].forEach(r => ws.send(JSON.stringify({ request: r, id: r }))); };
+  ws.onclose = riprova; ws.onerror = () => {};
+  ws.onmessage = ev => {
+    let m; try { m = JSON.parse(ev.data); } catch { return; }
+    if (m.id === 'GetInfo'){ sb.versione = (m.info && m.info.version) || ''; mostraSb(); }
+    else if (m.id === 'GetActions'){
+      azioniSb = (m.actions || []).filter(a => a.enabled !== false).map(a => a.name).sort((a, b) => a.localeCompare(b));
+      mem.set('azioniSb', JSON.stringify(azioniSb)); riempiAzioni(); mostraSb();
+    } else if (m.id === 'GetEvents'){
+      const E = m.events || {}, prendi = n => (E[n] || E[n.toLowerCase()] || []).filter(x => /Reward.*Redemption|Redemption.*Reward|RewardRedeem/i.test(x) && !/Updated/i.test(x));
+      const ev2 = { Twitch: prendi('Twitch'), Kick: prendi('Kick') };
+      Object.keys(ev2).forEach(k => { if (!ev2[k].length) delete ev2[k]; });
+      if (Object.keys(ev2).length) ws.send(JSON.stringify({ request: 'Subscribe', id: 'iscrivi', events: ev2 }));
+    } else if (m.event && /Reward/i.test(m.event.type || '')){
+      const d = m.data || {}, r = d.reward && typeof d.reward === 'object' ? d.reward : {};
+      const t = r.title || r.name || d.rewardTitle || d.reward_title || d.rewardName || d.title;
+      if (t){ premiVisti.set(m.event.source + t, { t, p: String(m.event.source).toLowerCase() }); disegnaVisti(); }
+    }
+  };
+}
+$('sbHost').value = S.sb.host; $('sbPorta').value = S.sb.porta;
+$('sbHost').onchange = e => { S.sb.host = e.target.value.trim(); salva(); }; $('sbPorta').onchange = e => { S.sb.porta = Number(e.target.value) || 9080; salva(); };
+$('sbRiprova').onclick = () => { sb.idx = 0; const w = sb.ws; sb.ws = null; sb.ok = false; if (w) try { w.close(); } catch {} sbCollega(); };
+$('diagnostica').checked = !!S.diagnostica;
+$('diagnostica').onchange = e => { S.diagnostica = e.target.checked; salva(); };
+
+// ---------- GITHUB ----------
+const GH = 'https://api.github.com';
+const AUDIO_RE = /\.(mp3|wav|ogg|m4a|aac)$/i;
+const ANIM_RE = /\.(gif|webp|png|apng|webm|mp4|mov)$/i;
+const VIDEO_RE = /\.(webm|mp4|mov)$/i;
+const MEDIA_RE = /\.(mp3|wav|ogg|m4a|aac|gif|webp|png|apng|webm|mp4|mov)$/i;
+// tra i suoni compaiono anche i video mp4/mov: si sente il loro audio
+const fileAudio = () => audioFiles.filter(f => AUDIO_RE.test(f) || /\.(mp4|mov)$/i.test(f));
+const fileAnim = () => audioFiles.filter(f => ANIM_RE.test(f));
+// file del sito che non sono suoni/animazioni da scegliere (l'icona dell'app è un png ma non è un'animazione)
+const PAGINE_SITO = ['index.html', 'overlay.html', 'impostazioni.json'];
+const NON_MEDIA = ['icona-app.png'];
+const eMedia = f => MEDIA_RE.test(f) && !NON_MEDIA.includes(f.toLowerCase());
+let altriFiles = [];      // altri file nella cartella principale del sito (eliminabili)
+let tuttiFileSito = [];   // tutti i nomi, per avvisare prima di sostituire
+let ghToken = mem.get('ghToken');
+let ghOk = false;            // chiave verificata
+let ghRamo = null;           // branch pubblicato (di solito main)
+let occupatoNt = false;
+
+// repository dedotto dall'indirizzo: utente.github.io/nome-repo/ → utente/nome-repo
+function repoDedotto(){
+  const u = new URL(BASE), h = u.hostname.toLowerCase();
+  if (!h.endsWith('.github.io')) return '';
+  const owner = h.split('.')[0], primo = u.pathname.split('/')[1];
+  return owner + '/' + (primo || owner + '.github.io');
+}
+let ghRepo = mem.get('ghRepo') || repoDedotto();
+function mostraRepo(){ $('ghRepoTesto').textContent = ghRepo || 'non impostato'; }
+mostraRepo();
+$('ghCambiaRepo').onclick = () => {
+  const v = prompt('Repository GitHub del sito (utente/nome):', ghRepo || '');
+  if (v === null) return;
+  const r = v.trim().replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$/i, '').replace(/\/+$/, '');
+  if (r && !/^[\w.-]+\/[\w.-]+$/.test(r)){ alert('Scrivilo così: utente/nome-repository'); return; }
+  ghRepo = r; ghRamo = null; ghOk = false;
+  if (r) mem.set('ghRepo', r); else mem.del('ghRepo');
+  mostraRepo(); avviaGitHub();
+};
+
+async function gh(path, opz = {}){
+  let r;
+  const headers = { Accept: 'application/vnd.github+json', ...(opz.headers || {}) };
+  if (ghToken) headers.Authorization = 'Bearer ' + ghToken;
+  try { r = await fetch(GH + path, { cache: 'no-store', ...opz, headers }); }
+  catch (e){ const err = new Error('Non riesco a contattare GitHub (connessione assente o bloccata).'); err.status = 0; throw err; }
+  if (!r.ok){
+    const t = await r.json().catch(() => ({}));
+    const msg = {
+      401: 'Chiave GitHub non valida o scaduta.',
+      403: /rate limit/i.test(t.message || '') ? 'Troppe richieste a GitHub: riprova tra qualche minuto.'
+           : 'La chiave non ha il permesso di scrivere: in GitHub dalle “Contents: Read and write” su questo repository.',
+      404: 'Repository non trovato, oppure la chiave non ha accesso a questo repository.',
+      409: 'Il repository è vuoto o in un altro stato: riprova.',
+      422: 'GitHub ha rifiutato la modifica: ' + (t.message || '')
+    }[r.status] || (t.message || 'errore ' + r.status);
+    const err = new Error(msg); err.status = r.status; throw err;
+  }
+  return r.status === 204 ? null : r.json().catch(() => null);
+}
+const R = () => '/repos/' + ghRepo;
+
+async function ramo(){
+  if (!ghRamo){ const info = await gh(R()); ghRamo = info.default_branch || 'main'; }
+  return ghRamo;
+}
+// stato attuale del repository: ultimo commit, albero e file nella cartella principale
+async function statoRepo(){
+  const br = await ramo();
+  const ref = await gh(R() + '/git/ref/heads/' + encodeURIComponent(br));
+  const commit = await gh(R() + '/git/commits/' + ref.object.sha);
+  const albero = await gh(R() + '/git/trees/' + commit.tree.sha);
+  return { commitSha: ref.object.sha, treeSha: commit.tree.sha,
+           files: (albero.tree || []).filter(x => x.type === 'blob').map(x => ({ path: x.path, sha: x.sha })) };
+}
+async function fileDelSito(){ return (await statoRepo()).files.map(f => ({ path: '/' + f.path, sha: f.sha })); }
+
+async function sha1(buf){
+  const h = await crypto.subtle.digest('SHA-1', buf);
+  return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+function base64(buf){
+  const u = new Uint8Array(buf); let s = '';
+  for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+
+// "Suono Raid!.MP3" → "suono-raid.mp3"
+const ALIAS_EXT = { '.m4v': '.mp4', '.mpeg4': '.mp4', '.mpg4': '.mp4', '.mp4v': '.mp4', '.mp4a': '.m4a', '.qt': '.mov', '.mpga': '.mp3' };
+// "Suono Raid!.MP3" → "suono-raid.mp3" · null se il formato non è supportato
+function nomeFile(n, soloAudio = false){
+  let ext = (n.match(/\.[a-z0-9]+$/i) || [''])[0].toLowerCase();
+  ext = ALIAS_EXT[ext] || ext;
+  if (soloAudio && ext === '.mp4') ext = '.m4a';           // MPEG-4 con solo audio → .m4a (va tra i suoni)
+  if (!MEDIA_RE.test(ext)) return null;
+  let base = n.slice(0, n.length - (n.match(/\.[a-z0-9]+$/i) || [''])[0].length)
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  if (!base) base = 'suono-' + Date.now();
+  return base + ext;
+}
+// nome per un file qualsiasi: "Mia Pagina (1).HTML" → "Mia-Pagina-1.HTML" (tiene maiuscole ed estensione)
+function nomeAltro(n){
+  const pulito = (n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/\s+/g, '-').replace(/[^A-Za-z0-9._-]+/g, '').replace(/-{2,}/g, '-').replace(/^-+|-+$/g, '');
+  return pulito && !/^\.+$/.test(pulito) ? pulito : 'file-' + Date.now();
+}
+// un MPEG-4 ha davvero un'immagine o è solo audio?
+function eSoloAudio(file){
+  return new Promise(res => {
+    const v = document.createElement('video'); v.preload = 'metadata'; v.muted = true;
+    const u = URL.createObjectURL(file);
+    let fatto = false;
+    const fine = x => { if (fatto) return; fatto = true; URL.revokeObjectURL(u); res(x); };
+    v.onloadedmetadata = () => fine(v.videoWidth === 0);
+    v.onerror = () => fine(/^audio\//.test(file.type));
+    setTimeout(() => fine(/^audio\//.test(file.type)), 5000);
+    v.src = u;
+  });
+}
+
+// Applica una modifica ai file del sito con UN solo commit.
+// modifica(digest, nuovi): digest = { '/nome': sha } da modificare; nuovi[sha] = { path, blob } per i file nuovi.
+let ultimiNuovi = [];
+async function pubblica(modifica, messaggio, st = $('audioStato')){
+  st.className = 'vuoto'; st.textContent = messaggio;
+  const base = await statoRepo();
+  const digest = {}, nuovi = {};
+  base.files.forEach(f => { digest['/' + f.path] = f.sha; });
+  const prima = { ...digest };
+  await modifica(digest, nuovi);
+  // sicurezza: le pagine principali devono restare
+  if (!('/index.html' in digest) || !('/overlay.html' in digest))
+    throw new Error('Sicurezza: non trovo index.html e overlay.html nel repository, mi fermo per non rompere il sito.');
+  const albero = [];
+  ultimiNuovi = [];
+  for (const [p, sha] of Object.entries(digest)){
+    const f = nuovi[sha];
+    if (!f || f.path !== p) continue;
+    st.textContent = 'Carico ' + p.slice(1) + '…';
+    const blob = await gh(R() + '/git/blobs', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ content: base64(await f.blob.arrayBuffer()), encoding: 'base64' }) });
+    albero.push({ path: p.slice(1), mode: '100644', type: 'blob', sha: blob.sha });
+    ultimiNuovi.push(p.slice(1));
+  }
+  for (const p of Object.keys(prima)) if (!(p in digest)) albero.push({ path: p.slice(1), mode: '100644', type: 'blob', sha: null });
+  if (!albero.length) return;
+  st.textContent = 'Salvo su GitHub…';
+  const t = await gh(R() + '/git/trees', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ base_tree: base.treeSha, tree: albero }) });
+  const c = await gh(R() + '/git/commits', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message: messaggio.replace(/…$/, ''), tree: t.sha, parents: [base.commitSha] }) });
+  await gh(R() + '/git/refs/heads/' + encodeURIComponent(await ramo()), { method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ sha: c.sha }) });
+}
+
+// aspetta che GitHub Pages abbia pubblicato un file (di solito ~1 minuto)
+async function aspettaPubblicazione(file, quando){
+  if (!file) return;
+  const fino = Date.now() + 4 * 60 * 1000;
+  while (Date.now() < fino){
+    await attendi(8000);
+    try {
+      const r = await fetch(urlFile(file) + '?v=' + Date.now(), { method: 'HEAD', cache: 'no-store' });
+      if (r.ok){ quando(true); return; }
+    } catch {}
+  }
+  quando(false);
+}
+
+function bloccaNt(si){
+  occupatoNt = si;
+  ['caricaAudio', 'gestisciAudio', 'aggiornaAudio', 'ghEsci'].forEach(id => $(id).disabled = si);
+  ['caricaAudio', 'gestisciAudio', 'aggiornaAudio'].forEach(id => $(id).style.opacity = si ? .5 : 1);
+}
+function collegato(){ return !!(ghToken && ghOk && ghRepo); }
+
+function mostraGitHub(){
+  const on = collegato();
+  $('ghCollega').style.display = on ? 'none' : '';
+  $('ghComandi').style.display = on ? '' : 'none';
+  $('ghEsci').style.display = on ? '' : 'none';
+  if (!on) $('eliminaBox').style.display = 'none';
+  if (on){ $('ghStato').className = 'ok'; $('ghStato').innerHTML = `✔ GitHub collegato`; }
+  $('fileNonCollegato').style.display = on ? 'none' : '';
+  aggiornaRiepilogo(); aggiornaMessaggio();
+}
+
+async function verificaChiave(){
+  if (!ghRepo) throw new Error('Repository non impostato: premi “Cambia” e scrivi utente/nome-repository.');
+  const info = await gh(R());
+  ghRamo = info.default_branch || 'main';
+  if (info.permissions && info.permissions.push === false) throw new Error('Con questo account non puoi modificare il repository ' + ghRepo + '.');
+  ghOk = true;
+}
+
+async function avviaGitHub(){
+  ghOk = false;
+  if (ghToken && ghRepo){
+    $('ghStato').className = 'vuoto'; $('ghStato').textContent = 'Collego GitHub…';
+    try { await verificaChiave(); }
+    catch (e){
+      if (e.status === 401){ ghToken = null; mem.del('ghToken'); }
+      $('ghStato').className = 'ko'; $('ghStato').textContent = '⚠️ ' + e.message;
+    }
+  } else if (!ghRepo){
+    $('ghStato').className = 'ko'; $('ghStato').textContent = '⚠️ Non riconosco il repository dall\'indirizzo: premi “Cambia” e scrivi utente/nome-repository.';
+  } else { $('ghStato').className = 'vuoto'; $('ghStato').textContent = 'GitHub non collegato.'; }
+  mostraGitHub();
+  caricaElencoAudio();
+}
+
+$('ghSalva').onclick = async () => {
+  const t = $('ghToken').value.replace(/\s/g, '');
+  if (!t){ alert('Prima incolla la chiave GitHub'); $('ghToken').focus(); return; }
+  const vecchio = ghToken; ghToken = t;
+  $('ghSalva').disabled = true;
+  $('ghStato').className = 'vuoto'; $('ghStato').textContent = 'Controllo la chiave…';
+  try {
+    await verificaChiave();
+    mem.set('ghToken', t); $('ghToken').value = '';
+    mostraGitHub(); caricaElencoAudio();
+  } catch (e){
+    ghToken = vecchio; ghOk = false;
+    $('ghStato').className = 'ko'; $('ghStato').textContent = '⚠️ ' + e.message;
+  }
+  $('ghSalva').disabled = false;
+};
+$('ghEsci').onclick = () => {
+  if (!confirm('Scollegare GitHub da questo dispositivo? I file restano sul sito.')) return;
+  ghToken = null; ghOk = false; mem.del('ghToken');
+  $('ghStato').className = 'vuoto'; $('ghStato').textContent = 'GitHub non collegato.';
+  mostraGitHub(); caricaElencoAudio();
+};
+
+// ---------- AUDIO ----------
+async function caricaElencoAudio(){
+  const st = $('audioStato');
+  const usati = () => [...new Set([...Object.values(S.suoni), ...Object.values(S.immagini), ...S.riscattabili.flatMap(r => [r.file, r.img, ...(r.altri || [])]),
+      ...S.comandi.flatMap(c => [c.file, c.img]), S.ruota.img, S.ruota.suonoGiro, S.ruota.suonoFine,
+      ...S.ruota.suoniSpicchi, ...S.ruota.animSpicchi])]
+    .filter(Boolean).sort((a, b) => a.localeCompare(b));
+  if (!ghRepo){
+    audioFiles = usati();
+    st.className = 'vuoto'; st.textContent = '';
+    disegnaRisc(); disegnaFissi(); return;
+  }
+  st.className = 'vuoto'; st.textContent = 'Carico l\'elenco…';
+  try {
+    const files = await fileDelSito();
+    const radice = files.map(f => f.path.replace(/^\//, '')).filter(p => !p.includes('/'));
+    tuttiFileSito = files.map(f => f.path.replace(/^\//, ''));
+    audioFiles = radice.filter(eMedia).sort((a, b) => a.localeCompare(b));
+    altriFiles = radice.filter(p => !eMedia(p) && !PAGINE_SITO.includes(p)).sort((a, b) => a.localeCompare(b));
+    const conta = `✔ ${fileAudio().length} suoni e ${fileAnim().length} animazioni sul sito` + (altriFiles.length ? ` · ${altriFiles.length} altri file` : '');
+    st.className = 'ok';
+    st.textContent = conta;
+    const mancanti = usati().filter(f => !audioFiles.includes(f));
+    if (mancanti.length){
+      st.className = 'ko';
+      st.innerHTML = `${conta}<br>⚠️ Scelti ma non presenti sul sito: <b>${mancanti.map(esc).join(', ')}</b>`;
+    }
+  } catch (e){
+    st.className = 'ko';
+    st.textContent = '⚠️ ' + e.message + ' Uso i suoni già scelti.';
+    audioFiles = usati();
+  }
+  if (!ghToken && st.className === 'ok') st.textContent += ' · collega GitHub per caricarne di nuovi';
+  disegnaRisc(); disegnaFissi(); disegnaCmd(); disegnaRuota(); disegnaEffetti(); controllaRiscattabili();
+  if ($('eliminaBox').style.display !== 'none') disegnaElimina();
+}
+$('aggiornaAudio').onclick = caricaElencoAudio;
+
+// carica uno o più suoni
+$('caricaAudio').onclick = () => { if (!occupatoNt) $('fileAudio').click(); };
+// riconosce index.html e overlay.html dal contenuto (anche se si chiamano "index (1).html")
+async function qualePagina(f){
+  const t = await f.text();
+  // prima l'index (ha il pulsante per collegare GitHub), poi l'overlay
+  if (t.includes('id="ghSalva"') && t.includes('id="sbHost"')) return 'index.html';
+  if (t.includes('sbAvvia') && t.includes('id="stage"')) return 'overlay.html';
+  return null;
+}
+$('fileAudio').onchange = async e => {
+  const tutti = [...e.target.files];
+  e.target.value = '';
+  const pagine = tutti.filter(f => /\.html?$/i.test(f.name) || f.type === 'text/html');
+  const media = f => (MEDIA_RE.test(f.name) && !NON_MEDIA.includes(nomeAltro(f.name).toLowerCase()))
+    || (!/\.[a-z0-9]+$/i.test(f.name) && (/^(audio|video)\//.test(f.type) || /^image\/(gif|webp|png)/.test(f.type)))
+    || (ALIAS_EXT[((f.name.match(/\.[a-z0-9]+$/i) || [''])[0]).toLowerCase()] !== undefined);
+  const scelti = tutti.filter(f => !pagine.includes(f) && media(f));
+  const altri = tutti.filter(f => !pagine.includes(f) && !media(f));
+  // pagine: index.html / overlay.html riconosciute dal contenuto; le altre pagine .html vanno col loro nome
+  const nomiPagine = [];
+  for (const f of pagine){
+    const n = await qualePagina(f);
+    if (!n){
+      const nome = nomeAltro(f.name || 'pagina.html');
+      if (PAGINE_SITO.includes(nome.toLowerCase())){
+        alert('“' + f.name + '” si chiama come una pagina del sito (' + nome + ') ma non è la versione giusta: lo salto per non rompere niente.\n\nSe è una pagina nuova, rinominala (es. “ruota.html”).');
+        continue;
+      }
+      altri.push(f); continue;
+    }
+    if (nomiPagine.includes(n)){ alert('Hai scelto due file per ' + n + ': ne uso solo uno.'); continue; }
+    scelti.push(f); nomiPagine.push(n);
+  }
+  // altri file: col loro nome (impostazioni.json è gestito da “Salva”)
+  const nomiAltri = [];
+  for (const f of altri){
+    const n = nomeAltro(f.name);
+    if (PAGINE_SITO.includes(n.toLowerCase()) && n.toLowerCase() !== 'icona-app.png'){
+      alert('“' + f.name + '” non lo carico: ' + n + ' è gestito dalla pagina (per le impostazioni usa “💾 Salva”).'); continue;
+    }
+    if (nomiAltri.includes(n)){ alert('Due file si chiamano ' + n + ': ne carico solo uno.'); continue; }
+    scelti.push(f); nomiAltri.push(n);
+  }
+  if (!scelti.length) return;
+  const troppoGrandi = scelti.filter(f => f.size > 40 * 1024 * 1024);
+  if (troppoGrandi.length){ alert('Questi file sono troppo grandi (max 40 MB): ' + troppoGrandi.map(f => f.name).join(', ')); return; }
+  let ip = 0, ia = 0;
+  const nomi = [];
+  for (const f of scelti){
+    if (pagine.includes(f) && !altri.includes(f)){ nomi.push(nomiPagine[ip++]); continue; }
+    if (altri.includes(f)){ nomi.push(nomiAltri[ia++]); continue; }
+    const ext = ((f.name.match(/\.[a-z0-9]+$/i) || [''])[0]).toLowerCase();
+    const mp4 = /^\.(mp4|m4v|mpeg4|mpg4|mp4v)$/.test(ext) || (!ext && /mp4/.test(f.type));
+    nomi.push(nomeFile(f.name || ('file' + (/^audio\//.test(f.type) ? '.m4a' : '.mp4')), mp4 ? await eSoloAudio(f) : false));
+  }
+  const nonSupportati = scelti.filter((f, i) => !nomi[i]).map(f => f.name);
+  if (nonSupportati.length){
+    alert('Questi file hanno un formato che non posso usare e li salto:\n' + nonSupportati.join('\n') +
+      '\n\nPer i suoni usa mp3 (o m4a), per le animazioni GIF, mp4 o mov.');
+    for (let i = scelti.length - 1; i >= 0; i--) if (!nomi[i]){ scelti.splice(i, 1); nomi.splice(i, 1); }
+    if (!scelti.length) return;
+  }
+  if (nomiPagine.length && !confirm('Aggiorno ' + nomiPagine.join(' e ') + ' sul sito.\nSuoni e animazioni restano dove sono.\n\nContinuo?')) return;
+  const sovrascritti = nomi.filter(n => !nomiPagine.includes(n) && (audioFiles.includes(n) || tuttiFileSito.includes(n)));
+  if (sovrascritti.length && !confirm('Esistono già e verranno sostituiti:\n' + sovrascritti.join('\n') + '\n\nContinuo?')) return;
+  bloccaNt(true);
+  try {
+    await pubblica(async (digest, nuovi) => {
+      for (let i = 0; i < scelti.length; i++){
+        const buf = await scelti[i].arrayBuffer();
+        const chiave = (await sha1(buf)) + ':' + nomi[i];   // unica anche se due file sono identici
+        digest['/' + nomi[i]] = chiave;
+        nuovi[chiave] = { path: '/' + nomi[i], blob: new Blob([buf]) };
+      }
+    }, `Preparo ${scelti.length} file…`);
+    await caricaElencoAudio();
+    const nuoviMedia = nomi.filter(n => !nomiPagine.includes(n));
+    const st = $('audioStato');
+    const testo = (attesa) => `✔ Caricat${scelti.length > 1 ? 'i' : 'o'} su GitHub: <b>${nomi.map(esc).join(', ')}</b><br>` + attesa +
+      (nomiPagine.includes('index.html') ? '<br>🔄 Tra un minuto ricarica questa pagina per usare la nuova versione delle impostazioni.' : '') +
+      (nomiPagine.includes('overlay.html') ? '<br>🔄 L\'overlay in OBS si aggiorna da solo entro qualche minuto.' : '');
+    st.className = 'ok';
+    st.innerHTML = testo('⏳ GitHub li sta pubblicando (di solito circa un minuto). Puoi già sceglierli.');
+    aspettaPubblicazione(nuoviMedia[0], ok => {
+      st.innerHTML = testo(ok ? '✅ Pubblicati: ora suonano anche in live.' : '⚠️ GitHub ci sta mettendo più del solito: riprova ▶ tra qualche minuto.');
+    });
+  } catch (err){
+    $('audioStato').className = 'ko'; $('audioStato').textContent = '⚠️ Caricamento non riuscito: ' + err.message;
+  }
+  bloccaNt(false);
+};
+
+// elimina suoni
+function disegnaElimina(){
+  const box = $('eliminaBox'); box.innerHTML = '';
+  if (!audioFiles.length && !altriFiles.length){ box.innerHTML = '<div class="vuoto">Nessun file sul sito.</div>'; return; }
+  altriFiles.forEach(f => {
+    const v = document.createElement('div'); v.className = 'voce'; v.style.marginTop = '4px';
+    const nome = document.createElement('span'); nome.className = 'nomeV'; nome.style.padding = '.5em';
+    nome.textContent = '📄 ' + f;
+    v.append(nome, bottone('🗑️', 'sec piccolo', () => elimina(f)));
+    box.append(v);
+  });
+  audioFiles.forEach(f => {
+    const v = document.createElement('div'); v.className = 'voce'; v.style.marginTop = '4px';
+    const nome = document.createElement('span'); nome.className = 'nomeV'; nome.style.padding = '.5em';
+    nome.textContent = (ANIM_RE.test(f) ? '🎬 ' : '🎵 ') + nomeBello(f);
+    v.append(nome);
+    const n = usiDi(f);
+    if (n){ const u = document.createElement('span'); u.className = 'usato'; u.textContent = `usato ${n}×`; v.append(u); }
+    if (ANIM_RE.test(f)) v.append(mini(f));
+    else { const play = bottone('▶', 'sec piccolo', () => ascolta(f, play)); v.append(play); }
+    v.append(bottone('🗑️', 'sec piccolo', () => elimina(f)));
+    box.append(v);
+  });
+}
+$('gestisciAudio').onclick = () => {
+  const box = $('eliminaBox'); const apri = box.style.display === 'none';
+  box.style.display = apri ? '' : 'none';
+  $('gestisciAudio').textContent = apri ? '✔ Fatto' : '🗑️ Elimina file';
+  if (apri) disegnaElimina();
+};
+async function elimina(f){
+  if (occupatoNt) return;
+  const n = usiDi(f);
+  if (!confirm(`Eliminare “${f}” dal sito?` + (n ? `\n\nÈ usato da ${n} alert: resteranno senza finché non ne scegli un altro.` : ''))) return;
+  fermaAscolto();
+  bloccaNt(true);
+  try {
+    await pubblica(async digest => { delete digest['/' + f]; }, 'Elimino ' + f + '…');
+    Object.keys(S.suoni).forEach(k => { if (S.suoni[k] === f) S.suoni[k] = ''; });
+    Object.keys(S.immagini).forEach(k => { if (S.immagini[k] === f) S.immagini[k] = ''; });
+    S.riscattabili.forEach(r => { if (r.file === f) r.file = ''; if (r.altri) r.altri = r.altri.filter(x => x !== f); if (r.img === f) r.img = (r.altri || []).shift() || ''; });
+    S.comandi.forEach(c => { if (c.file === f) c.file = ''; if (c.img === f) c.img = ''; });
+    delete S.effetti[f]; delete S.volFile[f]; delete S.pos[f];
+    ['img', 'suonoGiro', 'suonoFine'].forEach(k => { if (S.ruota[k] === f) S.ruota[k] = ''; });
+    ['suoniSpicchi', 'animSpicchi'].forEach(k => S.ruota[k].forEach((x, i) => { if (x === f) S.ruota[k][i] = ''; }));
+    disegnaCmd(); disegnaRuota();
+    salva();
+    await caricaElencoAudio();
+    $('audioStato').className = 'ok'; $('audioStato').textContent = '✔ Eliminato: ' + f;
+  } catch (err){
+    $('audioStato').className = 'ko'; $('audioStato').textContent = '⚠️ Eliminazione non riuscita: ' + err.message;
+  }
+  bloccaNt(false);
+}
+
+// nome leggibile: "suono-follow_2.mp3" → "suono follow 2"
+function nomeBello(f, tipo){ return f ? f.replace(/\.[^.]+$/,'').replace(/[-_]+/g,' ').trim() : (tipo === 'anim' ? '— nessuna animazione —' : '— nessun suono —'); }
+// piccola anteprima di una GIF o di un video
+function mini(f){
+  const url = urlFile(f);
+  const el = document.createElement(VIDEO_RE.test(f) ? 'video' : 'img');
+  el.className = 'mini';
+  if (el.tagName === 'VIDEO'){ el.muted = true; el.loop = true; el.autoplay = true; el.playsInline = true; el.setAttribute('playsinline', ''); el.setAttribute('muted', ''); el.preload = 'metadata'; }
+  else el.loading = 'lazy';
+  el.src = url;
+  return el;
+}
+function esc(t){ return String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+// quante volte un file è già usato (per mostrarlo nell'elenco)
+function usiDi(f){
+  return Object.values(S.suoni).filter(x => x === f).length + Object.values(S.immagini).filter(x => x === f).length
+    + S.riscattabili.filter(r => r.file === f).length + S.riscattabili.filter(r => r.img === f || (r.altri || []).includes(f)).length
+    + S.comandi.filter(c => c.file === f).length + S.comandi.filter(c => c.img === f).length
+    + ['img', 'suonoGiro', 'suonoFine'].filter(k => S.ruota[k] === f).length
+    + S.ruota.suoniSpicchi.filter(x => x === f).length + S.ruota.animSpicchi.filter(x => x === f).length;
+}
+
+// pulsante che mostra il suono attuale e apre la finestra di scelta
+// tipo: 'audio' (suoni) oppure 'anim' (GIF / video)
+function selectAudio(valore, onChange, titolo, tipo = 'audio'){
+  const b = document.createElement('button');
+  b.type = 'button';
+  const agg = v => {
+    b.className = 'sceltaBtn' + (v ? '' : ' nessuno') + (tipo === 'anim' ? ' anim' : '');
+    b.innerHTML = `<span>${tipo === 'anim' ? '🎬' : '🎵'} ${esc(nomeBello(v, tipo))}</span><span class="frec">▾</span>`;
+    if (tipo === 'anim' && v) b.firstChild.prepend(mini(v));
+    b.title = v || '';
+  };
+  agg(valore);
+  b.onclick = () => apriScelta(valore, typeof titolo === 'function' ? titolo() : titolo, v => { valore = v; agg(v); onChange(v); }, tipo);
+  return b;
+}
+
+let sceltaCb = null, sceltaAttuale = '', sceltaTipo = 'audio';
+function apriScelta(attuale, titolo, cb, tipo = 'audio'){
+  sceltaCb = cb; sceltaAttuale = attuale || ''; sceltaTipo = tipo;
+  const cosa = tipo === 'anim' ? 'Animazione' : 'Suono';
+  $('sceltaTitolo').textContent = titolo ? cosa + ' per: ' + titolo : 'Scegli: ' + cosa.toLowerCase();
+  $('cercaSuono').placeholder = tipo === 'anim' ? '🔍 Cerca un\'animazione…' : '🔍 Cerca un suono…';
+  $('cercaSuono').value = '';
+  disegnaElenco();
+  $('sceltaSuono').hidden = false;
+  document.body.style.overflow = 'hidden';
+  // porta in vista il suono già scelto
+  $('elencoSuoni').querySelector('.scelta')?.scrollIntoView({ block:'center' });
+}
+function chiudiScelta(){
+  $('sceltaSuono').hidden = true; document.body.style.overflow = '';
+  fermaAscolto();
+}
+function disegnaElenco(){
+  const q = $('cercaSuono').value.trim().toLowerCase();
+  const box = $('elencoSuoni'); box.innerHTML = '';
+  const anim = sceltaTipo === 'anim';
+  const tutti = ['', ...new Set([...(anim ? fileAnim() : fileAudio()), sceltaAttuale].filter(Boolean))];
+  const lista = tutti.filter(f => !q || f.toLowerCase().includes(q) || nomeBello(f, sceltaTipo).toLowerCase().includes(q));
+  if (lista.length <= 1 && !q) box.innerHTML = `<div class="vuoto">Non ci sono ancora ${anim ? 'animazioni' : 'suoni'} sul sito: caricali con “⬆️ Carica file”.</div>`;
+  if (!lista.length){ box.innerHTML = '<div class="vuoto">Niente trovato.</div>'; return; }
+  lista.forEach(f => {
+    const v = document.createElement('div');
+    v.className = 'voce' + (f === sceltaAttuale ? ' scelta' : '');
+    v.append(bottone((f === sceltaAttuale ? '✔ ' : '') + nomeBello(f, sceltaTipo), 'nomeV', () => {
+      const cb = sceltaCb; chiudiScelta(); if (cb) cb(f);
+    }));
+    if (f){
+      const n = usiDi(f);
+      if (n){ const u = document.createElement('span'); u.className = 'usato'; u.textContent = `usato ${n}×`; v.append(u); }
+      if (anim){ const m = mini(f); m.onclick = () => { const cb = sceltaCb; chiudiScelta(); if (cb) cb(f); }; v.append(m); }
+      else { const play = bottone('▶', 'sec piccolo', () => ascolta(f, play)); v.append(play); }
+    }
+    box.append(v);
+  });
+}
+$('cercaSuono').oninput = disegnaElenco;
+$('chiudiScelta').onclick = chiudiScelta;
+$('sceltaSuono').onclick = e => { if (e.target.id === 'sceltaSuono') chiudiScelta(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('sceltaSuono').hidden) chiudiScelta(); });
+
+// ascolto: ▶ fa partire, un secondo tocco ferma; mai due suoni insieme
+let player, playerBtn;
+function fermaAscolto(){
+  if (player){ player.pause(); player = null; }
+  if (playerBtn){ playerBtn.textContent = '▶'; playerBtn.classList.remove('suona'); playerBtn = null; }
+}
+function ascolta(file, btn, vol = 1){
+  const stessoFile = player && player._file === file && !player.paused;
+  fermaAscolto();
+  if (!file || stessoFile) return;
+  player = new Audio(urlFile(file));
+  player._file = file;
+  player.volume = Math.max(0, Math.min(1, S.volume * (isFinite(vol) ? vol : 1)));
+  if (btn){ playerBtn = btn; btn.textContent = '■'; btn.classList.add('suona'); }
+  player.onended = fermaAscolto;
+  player.play().catch(() => { fermaAscolto(); alert('Non riesco a riprodurre "' + file + '". Se l\'hai appena caricato aspetta 1–2 minuti.'); });
+}
+// 🔊 tasto che apre una barra del volume (0–100%), con la percentuale sotto; il valore si salva subito
+// getFile (facoltativo): il file da far sentire con ▶ alla percentuale scelta
+function bottoneVolume(get, set, getFile){
+  const box = document.createElement('div'); box.className = 'volBox';
+  const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'volBtn';
+  const pann = document.createElement('div'); pann.className = 'volPannello'; pann.hidden = true;
+  const r = document.createElement('input'); r.type = 'range'; r.min = 0; r.max = 100; r.step = 5;
+  const perc = document.createElement('div'); perc.className = 'volPerc';
+  const riga = document.createElement('div'); riga.className = 'volRiga';
+  const nota = document.createElement('span'); nota.textContent = '100% = volume generale (scheda 🔔 Alert → Aspetto)';
+  const pct = () => { const v = Number(get()); return Math.round((isFinite(v) ? Math.max(0, Math.min(1, v)) : 1) * 100); };
+  const agg = () => {
+    const p = pct();
+    btn.textContent = (p === 0 ? '🔇' : p < 50 ? '🔉' : '🔊') + ' Volume ' + p + '%';
+    perc.textContent = p + '%'; r.value = p;
+  };
+  r.oninput = () => { set(Number(r.value) / 100); agg(); if (player) player.volume = Math.max(0, Math.min(1, S.volume * Number(r.value) / 100)); salva(); };
+  btn.onclick = () => { pann.hidden = !pann.hidden; btn.classList.toggle('aperto', !pann.hidden); };
+  riga.append(nota);
+  if (getFile){
+    const play = bottone('▶', 'sec piccolo', () => ascolta(getFile(), play, Number(r.value) / 100));
+    riga.append(play);
+  }
+  pann.append(r, perc, riga);
+  box.append(btn, pann);
+  agg();
+  return box;
+}
+// 🔍 tasto che apre una barra della grandezza (20–300%) con la percentuale sotto; si salva subito
+function bottoneZoom(get, set, cosa = 'Grandezza animazione'){
+  const box = document.createElement('div'); box.className = 'volBox';
+  const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'volBtn';
+  const pann = document.createElement('div'); pann.className = 'volPannello'; pann.hidden = true;
+  const r = document.createElement('input'); r.type = 'range'; r.min = 20; r.max = 300; r.step = 10;
+  const perc = document.createElement('div'); perc.className = 'volPerc';
+  const riga = document.createElement('div'); riga.className = 'volRiga';
+  const nota = document.createElement('span'); nota.textContent = '100% = grandezza normale · si vede nell\'anteprima (👀 Prova)';
+  const reset = bottone('100%', 'sec piccolo', () => { set(1); agg(); salva(); });
+  const pct = () => { const v = Number(get()); return Math.round((isFinite(v) && v > 0 ? v : 1) * 100); };
+  const agg = () => { const p = pct(); btn.textContent = '🔍 ' + cosa + ' ' + p + '%'; perc.textContent = p + '%'; r.value = p; };
+  r.oninput = () => { set(Number(r.value) / 100); agg(); salva(); };
+  btn.onclick = () => { pann.hidden = !pann.hidden; btn.classList.toggle('aperto', !pann.hidden); };
+  riga.append(nota, reset);
+  pann.append(r, perc, riga);
+  box.append(btn, pann); agg();
+  return box;
+}
+function bottone(testo, cls, fn){ const b = document.createElement('button'); b.type = 'button'; b.textContent = testo; b.className = cls; b.onclick = fn; return b; }
+function bottonePlay(getFile){ const b = bottone('▶', 'sec piccolo', () => ascolta(getFile(), b)); return b; }
+
+// ---------- RISCATTABILI ----------
+function disegnaRisc(){
+  const box = $('listaRisc'); box.innerHTML = '';
+  if (!S.riscattabili.length){ box.innerHTML = '<div class="vuoto">Nessun riscattabile ancora. Premi “Aggiungi” oppure usa la scheda ⚡ Rapido.</div>'; }
+  S.riscattabili.forEach((r, i) => {
+    const riga = document.createElement('div'); riga.className = 'riga';
+    const nome = document.createElement('input'); nome.type = 'text'; nome.placeholder = 'Nome del premio'; nome.value = r.nome;
+    nome.oninput = () => { r.nome = nome.value; salva(); controllaRiscattabili(); };
+    const piatt = document.createElement('select'); piatt.className = 'piattaforma';
+    piatt.innerHTML = '<option value="tutte">🟣🟢 Twitch e Kick</option><option value="twitch">🟣 Solo Twitch</option><option value="kick">🟢 Solo Kick</option>';
+    piatt.value = r.piatt || 'tutte';
+    piatt.onchange = () => { r.piatt = piatt.value; salva(); controllaRiscattabili(); };
+    piatt.style.gridColumn = '1 / -1';
+    riga.append(nome, piatt,
+      selectAudio(r.file, v => { r.file = v; salva(); riga.querySelector('.aiuto:last-child')?.aggiorna?.(); }, () => r.nome.trim() || 'nuovo riscattabile'),
+      bottonePlay(() => r.file),
+      bottone('✕', 'sec piccolo', () => { S.riscattabili.splice(i,1); disegnaRisc(); salva(); }));
+    const muto = avvisoMuto(() => r.file, () => r.img);
+    const anim = selectAudio(r.img || '', v => { r.img = v; salva(); muto.aggiorna(); }, () => r.nome.trim() || 'nuovo riscattabile', 'anim');
+    anim.classList.add('anim');
+    const tts = document.createElement('label'); tts.className = 'toggle ttsRisc';
+    const ck = document.createElement('input'); ck.type = 'checkbox'; ck.checked = !!r.tts;
+    ck.onchange = () => { r.tts = ck.checked; salva(); };
+    tts.append(ck, document.createTextNode(' 🗣️ Leggi ad alta voce il messaggio dello spettatore'));
+    const prova = bottone('▶ Prova', 'sec piccolo', () => {
+      if (!r.nome.trim()){ alert('Prima scrivi il nome del premio'); return; }
+      $('prev').contentWindow.postMessage({ premioTest: { premio: r.nome.trim(), piattaforma: r.piatt === 'kick' ? 'KICK' : 'TWITCH',
+        input: r.tts ? 'Ciao, questo è un messaggio di prova!' : '' } }, '*');
+      mostraTab('prova');
+    });
+    prova.style.gridColumn = '1 / -1';
+    const vol = bottoneVolume(() => r.vol ?? 1, v => { r.vol = v; }, () => r.file || (VIDEO_RE.test(r.img || '') ? r.img : ''));
+    const scr = document.createElement('label'); scr.className = 'toggle ttsRisc';
+    const ckS = document.createElement('input'); ckS.type = 'checkbox';
+    ckS.checked = r.scritta !== undefined ? !!r.scritta : S.riscattabiliConRiquadro !== false;
+    ckS.onchange = () => { r.scritta = ckS.checked; salva(); };
+    scr.append(ckS, document.createTextNode(' 📝 Scritta “… ha riscattato …” sotto l\'animazione'));
+    const zoomR = bottoneZoom(() => r.zoom ?? 1, v => { r.zoom = v; });
+    riga.append(anim, altriVideo(r), muto, vol, zoomR, campoSec(() => r.sec, v => { r.sec = v; }), campoAzione(() => r.az, v => { r.az = v; }), campoAccesso(r, false), scr, tts, prova);
+    box.appendChild(riga);
+  });
+}
+// avviso sotto la riga quando il video partirà muto (c'è anche un suono scelto)
+function avvisoMuto(getSuono, getAnim){
+  const el = document.createElement('div'); el.className = 'aiuto'; el.style.cssText = 'grid-column:1/-1;margin:2px 0 0';
+  el.aggiorna = () => {
+    const s = getSuono(), a = getAnim();
+    const muto = s && a && VIDEO_RE.test(a);
+    el.innerHTML = muto ? '🔇 Il video parte <b>muto</b> perché hai scelto anche un suono. Per sentire l\'audio del video metti il suono su “— nessun suono —”.' : '';
+  };
+  el.aggiorna();
+  return el;
+}
+function aggiungiRisc(piatt){
+  // senza suono: se colleghi un video si sente il suo audio; se lasci tutto vuoto parte il suono base dei riscattabili
+  S.riscattabili.push({ nome: '', file: '', img: '', piatt, vol: 1, tts: false });
+  disegnaRisc(); salva();
+  const inputs = $('listaRisc').querySelectorAll('input[type=text]'); inputs[inputs.length - 1]?.focus();
+}
+$('aggiungiRisc').onclick = () => aggiungiRisc('tutte');
+$('aggiungiRiscKick').onclick = () => aggiungiRisc('kick');
+$('riquadroRisc').checked = S.riscattabiliConRiquadro;
+$('riquadroRisc').onchange = e => { S.riscattabiliConRiquadro = e.target.checked; disegnaRisc(); salva(); };
+
+// ---------- COMANDI CHAT ----------
+const CHI = { tutti: 'Tutti', sub: 'Sub e VIP', mod: 'Solo mod', streamer: 'Solo tu' };
+function selectChi(valore, onChange){
+  const s = document.createElement('select');
+  s.innerHTML = Object.entries(CHI).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+  s.value = valore || 'tutti'; s.onchange = () => onChange(s.value);
+  return s;
+}
+function disegnaCmd(){
+  const box = $('listaCmd'); if (!box) return; box.innerHTML = '';
+  if (!S.comandi.length) box.innerHTML = '<div class="vuoto">Nessun comando ancora. Premi “Aggiungi comando”.</div>';
+  S.comandi.forEach((c, i) => {
+    const riga = document.createElement('div'); riga.className = 'riga'; riga.style.display = 'block';
+    const nome = document.createElement('input'); nome.type = 'text'; nome.placeholder = '!comando'; nome.value = c.c || '';
+    nome.autocapitalize = 'off'; nome.spellcheck = false;
+    nome.oninput = () => { c.c = nome.value; salva(); };
+    nome.onblur = () => { c.c = normCmd(nome.value); nome.value = c.c; salva(); };
+    const testa = document.createElement('div'); testa.className = 'cmdRiga';
+    testa.append(nome,
+      bottone('▶ Prova', 'sec piccolo', () => {
+        const cc = normCmd(c.c); if (!cc){ alert('Prima scrivi il nome del comando'); return; }
+        $('prev').contentWindow.postMessage({ chatTest: { testo: cc, nome: 'ViewerDiProva', livello: 'streamer' } }, '*');
+        mostraTab('prova');
+      }),
+      bottone('✕', 'sec piccolo', () => { if (confirm('Eliminare il comando ' + (normCmd(c.c) || '') + '?')){ S.comandi.splice(i, 1); disegnaCmd(); salva(); } }));
+    const lab1 = document.createElement('label'); lab1.textContent = '🎵 Suono (mp3)'; lab1.style.marginTop = '8px';
+    const r1 = document.createElement('div'); r1.className = 'cmdRiga'; r1.style.gridTemplateColumns = '1fr auto';
+    r1.append(selectAudio(c.file || '', v => { c.file = v; salva(); mutoC.aggiorna(); }, () => normCmd(c.c) || 'nuovo comando'), bottonePlay(() => c.file));
+    const lab2 = document.createElement('label'); lab2.textContent = '🎬 GIF o video';
+    const anim = selectAudio(c.img || '', v => { c.img = v; salva(); mutoC.aggiorna(); }, () => normCmd(c.c) || 'nuovo comando', 'anim');
+    const r2 = document.createElement('div'); r2.className = 'riga3'; r2.style.marginTop = '2px';
+    const cd = document.createElement('div'); cd.innerHTML = '<label style="margin-top:0">Attesa (secondi)</label>';
+    const cdIn = document.createElement('input'); cdIn.type = 'number'; cdIn.min = 0; cdIn.inputMode = 'numeric'; cdIn.value = c.cd ?? 30;
+    cdIn.oninput = () => { c.cd = Math.max(0, Number(cdIn.value) || 0); salva(); };
+    cd.append(cdIn);
+    r2.append(cd);
+    const mutoC = avvisoMuto(() => c.file, () => c.img);
+    const lab3 = document.createElement('label'); lab3.textContent = '💬 Risposta in chat (facoltativa)';
+    const risp = document.createElement('input'); risp.type = 'text'; risp.value = c.r || ''; risp.maxLength = 400;
+    risp.placeholder = 'es. 🔋 {bersaglio} ha il {numero}% di batteria!';
+    const esRisp = document.createElement('div'); esRisp.className = 'aiuto'; esRisp.style.margin = '4px 0 0';
+    const mostraEs = () => { esRisp.textContent = c.r ? 'Esempio: ' + componiRisposta(c.r, 'ViewerDiProva', '', 'TWITCH') : ''; };
+    risp.oninput = () => { c.r = risp.value; mostraEs(); salva(); aggChatCmd(); };
+    mostraEs();
+    const volC = bottoneVolume(() => c.v ?? 1, v => { c.v = v; }, () => c.file || (VIDEO_RE.test(c.img || '') ? c.img : ''));
+    const zoomC = bottoneZoom(() => c.z ?? 1, v => { c.z = v; });
+    riga.append(testa, avvisoGia(() => normCmd(c.c)), lab1, r1, lab2, anim, mutoC, volC, zoomC, campoSec(() => c.sec, v => { c.sec = v; }), lab3, risp, esRisp, campoAzione(() => c.az, v => { c.az = v; }), campoAccesso(c, true), r2);
+    box.appendChild(riga);
+  });
+}
+// risposta di un comando (uguale in overlay.html)
+function componiRisposta(modello, utente, resto, piattaforma){
+  const casuale = (a, b) => { if (b < a) [a, b] = [b, a];
+    const u = new Uint32Array(1); crypto.getRandomValues(u); return a + (u[0] % (b - a + 1)); };
+  const bersaglio = (String(resto || '').split(/\s+/)[0] || '').replace(/^@+/, '') || utente;
+  return String(modello)
+    .replace(/\{numero(?::\s*(-?\d+)\s*-\s*(-?\d+))?\}/gi, (_, a, b) => String(a !== undefined ? casuale(Number(a), Number(b)) : casuale(1, 100)))
+    .replace(/\{scegli:([^}]*)\}/gi, (_, l) => { const v = l.split('|').map(x => x.trim()).filter(Boolean); return v.length ? v[casuale(0, v.length - 1)] : ''; })
+    .replace(/\{utente\}/gi, utente || '')
+    .replace(/\{bersaglio\}/gi, bersaglio || '')
+    .replace(/\{testo\}/gi, String(resto || ''))
+    .replace(/\{piattaforma\}/gi, String(piattaforma || '').toLowerCase() === 'kick' ? 'Kick' : 'Twitch')
+    .slice(0, 480);
+}
+function aggChatCmd(){}
+// ---------- ACCESSI ----------
+const nomiDa = t => [...new Set(String(t || '').split(/[\s,;]+/).map(x => x.trim().toLowerCase().replace(/^@+/, '').replace(/^(twitch|kick):@+/, '$1:')).filter(Boolean))];
+const testoAccesso = (a, conGruppi) => { a = a || ACC_VUOTO(); const v = [];
+  if ((a.gr || []).length) v.push(a.gr.includes('streamer') ? 'solo tu' : a.gr.map(g => GRUPPI[g].replace(/^\S+ /, '')).join(', '));
+  if ((a.si || []).length) v.push((v.length ? '+ ' : 'solo ') + a.si.join(', '));
+  if (!v.length) v.push('tutti');
+  if ((a.no || []).length) v.push('esclusi ' + a.no.join(', '));
+  return v.join(' · '); };
+// riquadro "chi può usarlo": gruppi (solo comandi), utenti ammessi, utenti esclusi
+function campoAccesso(o, conGruppi, quando = salva){
+  if (!o.acc) o.acc = ACC_VUOTO();
+  const a = o.acc, box = document.createElement('div'); box.className = 'volBox'; box.style.marginTop = '8px';
+  const btn = bottone('', 'volBtn', () => { pann.hidden = !pann.hidden; btn.classList.toggle('aperto', !pann.hidden); });
+  const pann = document.createElement('div'); pann.className = 'volPannello'; pann.hidden = true;
+  const agg = () => { btn.textContent = '👥 Accesso: ' + testoAccesso(a, conGruppi); };
+  if (conGruppi){
+    const g = document.createElement('div'); g.className = 'interruttori';
+    const caselle = {};
+    const segna = () => Object.keys(caselle).forEach(k => { caselle[k].checked = k === 'tutti' ? !a.gr.length && !a.si.length : a.gr.includes(k); });
+    Object.entries({ tutti: '🌍 Tutti', ...GRUPPI }).forEach(([k, n]) => {
+      const l = document.createElement('label'), c = document.createElement('input'); c.type = 'checkbox'; caselle[k] = c;
+      c.onchange = () => {
+        if (k === 'tutti'){ a.gr = []; if (a.si.length){ a.si = []; si.value = ''; } }
+        else if (k === 'streamer') a.gr = c.checked ? ['streamer'] : [];
+        else a.gr = [...a.gr.filter(x => x !== k && x !== 'streamer'), ...(c.checked ? [k] : [])];
+        segna(); agg(); quando();
+      };
+      l.append(c, document.createTextNode(' ' + n)); g.append(l);
+    });
+    pann.append(g); pann._segna = segna; segna();
+  }
+  const campo = (k, testo, esempio) => {
+    const l = document.createElement('label'); l.textContent = testo;
+    const i = document.createElement('input'); i.type = 'text'; i.value = (a[k] || []).join(', '); i.placeholder = esempio; i.autocapitalize = 'off'; i.spellcheck = false; i.autocomplete = 'off';
+    i.oninput = () => { a[k] = nomiDa(i.value); if (pann._segna) pann._segna(); agg(); quando(); };
+    pann.append(l, i); return i;
+  };
+  const si = campo('si', conGruppi ? '✅ Utenti sempre ammessi (oltre ai gruppi; senza gruppi, solo loro)' : '✅ Solo questi utenti (vuoto = tutti)', 'es. mario, kick:luca');
+  campo('no', '🚫 Utenti esclusi', 'es. mario, kick:luca');
+  box.append(btn, pann); agg(); return box;
+}
+function disegnaEsclusi(){
+  const box = $('listaEsclusi'); box.innerHTML = '';
+  if (!S.esclusi.length) box.innerHTML = '<div class="vuoto">Nessun utente escluso.</div>';
+  S.esclusi.forEach(n => {
+    const v = document.createElement('div'); v.className = 'voce'; v.style.marginTop = '4px';
+    const s = document.createElement('span'); s.className = 'nomeV'; s.style.padding = '.5em'; s.textContent = '🚫 ' + n;
+    v.append(s, bottone('Riammetti', 'sec piccolo', () => { S.esclusi = S.esclusi.filter(x => x !== n); disegnaEsclusi(); salva(); })); box.append(v);
+  });
+  $('riepilogoAccessi').innerHTML = [...S.comandi.map(c => [normCmd(c.c), c.acc]), ...S.riscattabili.map(r => ['🎁 ' + r.nome, r.acc])].filter(x => x[0] && accPieno(x[1]))
+    .map(x => '<b>' + esc(x[0]) + '</b>: ' + esc(testoAccesso(x[1]))).join('<br>') || 'Tutti i comandi e i riscattabili sono aperti a tutti.';
+}
+const aggiungiEsclusi = () => { const n = nomiDa($('esclusoNome').value); if (!n.length) return; S.esclusi = [...new Set([...S.esclusi, ...n])]; $('esclusoNome').value = ''; disegnaEsclusi(); salva(); };
+$('esclusoAggiungi').onclick = aggiungiEsclusi;
+$('esclusoNome').onkeydown = e => { if (e.key === 'Enter') aggiungiEsclusi(); };
+$('esclusiPremi').checked = S.esclusiPremi !== false;
+$('esclusiPremi').onchange = e => { S.esclusiPremi = e.target.checked; salva(); };
+disegnaEsclusi();
+// ---------- PEZZI IN COMUNE ----------
+// avviso: questo comando ha ancora la sua azione accesa in Streamer.bot
+function avvisoGia(getNome){
+  const el = document.createElement('div'); el.className = 'aiuto'; el.style.margin = '6px 0 0';
+  const a = GIA_SB[getNome()]; if (a) el.innerHTML = '⚠️ In Streamer.bot c\'è anche l\'azione <b>' + esc(a) + '</b>: se è accesa partono tutte e due.';
+  return el;
+}
+function campoAzione(get, set){
+  const box = document.createElement('div'); box.style.cssText = 'grid-column:1/-1;margin:4px 0 0';
+  const l = document.createElement('label'); l.textContent = '🤖 Azione di Streamer.bot da far partire (facoltativa)'; l.style.marginTop = '6px';
+  const i = document.createElement('input'); i.type = 'text'; i.value = get() || ''; i.placeholder = 'nome dell\'azione'; i.setAttribute('list', 'azioniSb'); i.autocomplete = 'off';
+  i.oninput = () => { set(i.value.trim()); salva(); };
+  box.append(l, i); return box;
+}
+function campoSec(get, set){
+  const l = document.createElement('label'); l.className = 'toggle ttsRisc';
+  const i = document.createElement('input'); i.type = 'number'; i.min = 0; i.step = .1; i.value = get() || ''; i.placeholder = 'mai'; i.style.width = '6em';
+  i.oninput = () => { set(Math.max(0, Number(i.value) || 0)); salva(); };
+  l.append(document.createTextNode('⏱️ Taglia dopo'), i, document.createTextNode('secondi (vuoto = fino alla fine)')); return l;
+}
+// dove compare un video e quanto è forte: vale ovunque venga usato
+function dovePosto(f){
+  const box = document.createElement('div'); box.style.marginTop = '6px';
+  const p = S.pos[f], daObs = p && p.w !== undefined, s = document.createElement('select'); s.style.width = '100%';
+  s.innerHTML = '<option value="centro">📐 Al centro</option><option value="schermo">📐 A tutto schermo</option>' + (daObs ? '<option value="obs">📐 Dove stava in OBS</option>' : '');
+  s.value = !p ? 'centro' : p.m || 'obs';
+  s.onchange = () => { const q = { ...(S.pos[f] || {}) }; delete q.m; if (s.value !== 'obs') q.m = s.value; S.pos[f] = q; if (s.value === 'centro' && !daObs) delete S.pos[f]; salva(); };
+  box.append(s, bottoneVolume(() => S.volFile[f] ?? 1, v => { S.volFile[f] = v; }, () => f)); return box;
+}
+// altri video dello stesso riscattabile: ogni volta ne esce uno a caso
+function altriVideo(r){
+  const box = document.createElement('div'); box.style.cssText = 'grid-column:1/-1';
+  const disegna = () => {
+    box.innerHTML = '';
+    (r.altri || []).forEach((f, i) => {
+      const g = document.createElement('div'); g.className = 'riga2'; g.style.gridTemplateColumns = '1fr auto';
+      g.append(selectAudio(f, v => { r.altri[i] = v; salva(); }, 'video a caso', 'anim'), bottone('✕', 'sec piccolo', () => { r.altri.splice(i, 1); disegna(); salva(); }));
+      box.append(g);
+    });
+    if (r.img || (r.altri || []).length) box.append(bottone('🎲 Aggiungi un altro video (ne esce uno a caso)', 'volBtn', () => { r.altri = [...(r.altri || []), '']; disegna(); }));
+  };
+  disegna(); return box;
+}
+$('esempioBatteria').onclick = () => {
+  if (S.comandi.some(c => normCmd(c.c) === '!batteria')){ alert('C\'è già un comando !batteria.'); return; }
+  S.comandi.push({ c: '!batteria', file: '', img: '', cd: 10, r: '🔋 {bersaglio} ha il {numero}% di batteria!' });
+  disegnaCmd(); salva(); aggChatCmd();
+};
+$('aggiungiCmd').onclick = () => {
+  S.comandi.push({ c: '', file: '', img: '', cd: 30, r: '' });
+  disegnaCmd(); salva();
+  const ins = $('listaCmd').querySelectorAll('input[type=text]'); ins[ins.length - 1]?.focus();
+};
+$('riquadroCmd').checked = !!S.comandiRiquadro;
+$('riquadroCmd').onchange = e => { S.comandiRiquadro = e.target.checked; salva(); };
+
+// ---------- RUOTA DELLA FORTUNA (svgRuota è identica in overlay.html) ----------
+const COLORI_RUOTA = ['#e5132b', '#efe9dc', '#a30d1f', '#efe9dc', '#5c0a14', '#ffffff'];
+function coloreSpicchio(i, n){
+  let k = i % COLORI_RUOTA.length;
+  if (i === n - 1 && n > 1 && k === 0) k = 2;          // l'ultimo non uguale al primo
+  return COLORI_RUOTA[k];
+}
+function chiaro(hex){ const n = parseInt(hex.slice(1), 16); return ((n >> 16) * .299 + ((n >> 8) & 255) * .587 + (n & 255) * .114) > 160; }
+function svgRuota(spicchi, colori){
+  const n = spicchi.length, c = 100, r = 96;
+  const escS = t => String(t).replace(/[&<>"]/g, x => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[x]));
+  let out = `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><circle cx="${c}" cy="${c}" r="${r + 3}" fill="#0e0e0e"/>`;
+  for (let i = 0; i < n; i++){
+    const a0 = (i / n) * 2 * Math.PI - Math.PI / 2, a1 = ((i + 1) / n) * 2 * Math.PI - Math.PI / 2;
+    const col = (colori && /^#[0-9a-f]{6}$/i.test(colori[i] || '')) ? colori[i] : coloreSpicchio(i, n);
+    if (n === 1) out += `<circle cx="${c}" cy="${c}" r="${r}" fill="${col}"/>`;
+    else {
+      const x0 = c + r * Math.cos(a0), y0 = c + r * Math.sin(a0), x1 = c + r * Math.cos(a1), y1 = c + r * Math.sin(a1);
+      out += `<path d="M${c},${c} L${x0.toFixed(2)},${y0.toFixed(2)} A${r},${r} 0 ${(a1 - a0) > Math.PI ? 1 : 0} 1 ${x1.toFixed(2)},${y1.toFixed(2)} Z" fill="${col}" stroke="#0e0e0e" stroke-width=".8"/>`;
+    }
+    let t = String(spicchi[i] || ''); if (t.length > 22) t = t.slice(0, 21) + '…';
+    const fs = Math.max(4.5, Math.min(13, 150 / n, 105 / Math.max(4, t.length)));
+    const mid = ((i + .5) / n) * 360 - 90;
+      const giu = mid > 90 && mid < 270;                       // metà sinistra: giro il testo per leggerlo dritto
+    out += `<text x="${(giu ? c - r * .58 : c + r * .58).toFixed(2)}" y="${c}" transform="rotate(${(giu ? mid - 180 : mid).toFixed(2)} ${c} ${c})" text-anchor="middle" dominant-baseline="central"
+      font-family="Chakra Petch,system-ui,sans-serif" font-weight="700" font-size="${fs.toFixed(1)}" fill="${chiaro(col) ? '#0e0e0e' : '#ffffff'}">${escS(t)}</text>`;
+  }
+  out += `<circle cx="${c}" cy="${c}" r="13" fill="#fff" stroke="#e5132b" stroke-width="3"/><circle cx="${c}" cy="${c}" r="5" fill="#e5132b"/></svg>`;
+  return out;
+}
+// estrazione casuale uniforme
+function casuale(n){ const u = new Uint32Array(1); crypto.getRandomValues(u); return u[0] % n; }
+
+function disegnaRuota(){
+  const ru = S.ruota;
+  $('ruAttiva').checked = ru.attiva !== false;
+  $('ruOpzioni').style.opacity = ru.attiva !== false ? 1 : .45;
+  $('ruNum').value = ru.spicchi.length;
+  const box = $('ruSpicchi'); box.innerHTML = '';
+  ru.spicchi.forEach((t, i) => {
+    const riga = document.createElement('div'); riga.className = 'spicchioRiga';
+    const col = document.createElement('label'); col.className = 'num'; col.title = 'Colore dello spicchio ' + (i + 1);
+    const colore = ru.colori[i] || coloreSpicchio(i, ru.spicchi.length);
+    const picker = document.createElement('input'); picker.type = 'color'; picker.value = colore;
+    const aggNum = v => { col.style.background = v; col.style.color = chiaro(v) ? '#0e0e0e' : '#fff'; };
+    col.append(String(i + 1), picker); aggNum(colore);
+    picker.oninput = () => { ru.colori[i] = picker.value; aggNum(picker.value); anteprimaRuota(); salva(); };
+    const inp = document.createElement('input'); inp.type = 'text'; inp.value = t; inp.placeholder = 'Testo dello spicchio ' + (i + 1);
+    inp.oninput = () => { ru.spicchi[i] = inp.value; anteprimaRuota(); salva(); };
+    const extra = document.createElement('div'); extra.className = 'spicchioExtra';
+    const sp = selectAudio(ru.suoniSpicchi[i] || '', v => { ru.suoniSpicchi[i] = v; salva(); }, () => (ru.spicchi[i] || 'spicchio ' + (i + 1)));
+    const an = selectAudio(ru.animSpicchi[i] || '', v => { ru.animSpicchi[i] = v; salva(); }, () => (ru.spicchi[i] || 'spicchio ' + (i + 1)), 'anim');
+    extra.append(sp, bottonePlay(() => ru.suoniSpicchi[i]), an);
+    riga.append(col, inp, extra); box.appendChild(riga);
+  });
+  const imgBox = $('ruImgBox'); imgBox.innerHTML = '';
+  imgBox.append(selectAudio(ru.img || '', v => { ru.img = v; anteprimaRuota(); salva(); }, 'Ruota della fortuna', 'anim'));
+  $('ruSuonoGiro').innerHTML = ''; $('ruSuonoFine').innerHTML = '';
+  const r1 = document.createElement('div'); r1.className = 'cmdRiga';
+  r1.append(selectAudio(ru.suonoGiro || '', v => { ru.suonoGiro = v; salva(); }, 'ruota che gira'), bottonePlay(() => ru.suonoGiro));
+  r1.style.gridTemplateColumns = '1fr auto';
+  const r2 = document.createElement('div'); r2.className = 'cmdRiga';
+  r2.append(selectAudio(ru.suonoFine || '', v => { ru.suonoFine = v; salva(); }, 'risultato della ruota'), bottonePlay(() => ru.suonoFine));
+  r2.style.gridTemplateColumns = '1fr auto';
+  $('ruSuonoGiro').append(r1); $('ruSuonoFine').append(r2);
+  $('ruSuonoFine').append(bottoneVolume(() => S.volumi.ruota ?? 1, v => { S.volumi.ruota = v; }, () => ru.suonoFine || ru.suonoGiro));
+  $('ruSuonoFine').append(bottoneZoom(() => ru.zoom ?? 1, v => { ru.zoom = v; }, 'Grandezza ruota'));
+  anteprimaRuota();
+}
+let giroAnteprima = 0;
+function anteprimaRuota(){
+  const a = $('ruAnteprima');
+  if (S.ruota.img){
+    a.innerHTML = '';
+    const el = document.createElement(VIDEO_RE.test(S.ruota.img) ? 'video' : 'img');
+    if (el.tagName === 'VIDEO'){ el.muted = true; el.playsInline = true; el.autoplay = true; el.loop = true; }
+    el.src = urlFile(S.ruota.img); a.append(el);
+  } else a.innerHTML = svgRuota(S.ruota.spicchi, S.ruota.colori);
+}
+$('ruAttiva').onchange = e => { S.ruota.attiva = e.target.checked; $('ruOpzioni').style.opacity = e.target.checked ? 1 : .45; salva(); };
+$('ruNum').onchange = e => {
+  const n = Math.max(2, Math.min(24, Math.round(Number(e.target.value) || 2)));
+  if (Number(e.target.value) > 24) alert('Al massimo 24 spicchi.');
+  e.target.value = n;
+  const sp = S.ruota.spicchi;
+  if (n === sp.length) return;          // niente da cambiare: non ridisegno (non perdo quello che stai scrivendo)
+  while (sp.length < n) sp.push('Premio ' + (sp.length + 1));
+  sp.length = n;
+  ['colori', 'suoniSpicchi', 'animSpicchi'].forEach(k => { if (S.ruota[k].length > n) S.ruota[k].length = n; });
+  disegnaRuota(); salva();
+};
+$('ruProva').onclick = () => {
+  const n = S.ruota.spicchi.length, i = casuale(n), passo = 360 / n;
+  const salto = (passo * .8) * (Math.random() - .5);
+  giroAnteprima += 360 * 4 + (360 - ((giroAnteprima % 360) + (i + .5) * passo) % 360) + salto;
+  $('ruEsito').textContent = '';
+  $('ruAnteprima').style.transform = `rotate(${giroAnteprima}deg)`;
+  clearTimeout($('ruProva')._t);
+  $('ruProva')._t = setTimeout(() => { $('ruEsito').textContent = '➡️ È uscito: ' + (S.ruota.spicchi[i] || '—'); }, 4100);
+};
+$('ruCmd').value = S.ruota.comando || '';
+$('ruCmd').oninput = e => { S.ruota.comando = e.target.value; salva(); };
+$('ruCmd').onblur = e => { S.ruota.comando = normCmd(e.target.value); e.target.value = S.ruota.comando; salva(); };
+$('ruChi').replaceWith(Object.assign(selectChi(S.ruota.chi, v => { S.ruota.chi = v; salva(); }), { id: 'ruChi' }));
+$('ruCd').value = S.ruota.cd;
+$('ruCd').oninput = e => { S.ruota.cd = Math.max(0, Number(e.target.value) || 0); salva(); };
+$('ruCmdPremi').value = S.ruota.cmdPremi || '';
+$('ruCmdPremi').oninput = e => { S.ruota.cmdPremi = e.target.value; salva(); };
+$('ruCmdPremi').onblur = e => { S.ruota.cmdPremi = normCmd(e.target.value); e.target.value = S.ruota.cmdPremi; salva(); };
+$('ruChiPremi').replaceWith(Object.assign(selectChi(S.ruota.chiPremi, v => { S.ruota.chiPremi = v; salva(); }), { id: 'ruChiPremi' }));
+$('ruPremio').value = S.ruota.premio || '';
+$('ruPremio').oninput = e => { S.ruota.premio = e.target.value; salva(); };
+$('ruDurata').value = S.ruota.durata; $('ruDurataV').textContent = S.ruota.durata;
+$('ruDurata').oninput = e => { S.ruota.durata = Number(e.target.value); $('ruDurataV').textContent = e.target.value; salva(); };
+$('ruResta').value = S.ruota.resta; $('ruRestaV').textContent = S.ruota.resta;
+$('ruResta').oninput = e => { S.ruota.resta = Number(e.target.value); $('ruRestaV').textContent = e.target.value; salva(); };
+$('ruVoce').checked = !!S.ruota.voce;
+$('ruVoce').onchange = e => { S.ruota.voce = e.target.checked; salva(); };
+function aggChatRuota(){
+  $('ruChat').checked = S.ruota.chat !== false;
+  $('ruChatOpz').style.display = S.ruota.chat !== false ? '' : 'none';
+}
+$('ruChat').onchange = e => { S.ruota.chat = e.target.checked; aggChatRuota(); salva(); };
+$('ruMsg').value = S.ruota.msgChat || PREDEFINITE.ruota.msgChat;
+$('ruMsg').oninput = e => { S.ruota.msgChat = e.target.value; salva(); };
+aggChatRuota(); aggChatCmd();
+
+// ---------- ALERT FISSI ----------
+function disegnaFissi(){
+  const box = $('listaFissi'); box.innerHTML = '';
+  Object.keys(NOMI).forEach(k => {
+    const blocco = document.createElement('div'); blocco.className = 'alertBox';
+    const lab = document.createElement('div'); lab.className = 'titoloAlert'; lab.textContent = NOMI[k];
+    const riga = document.createElement('div'); riga.className = 'riga2';
+    riga.append(selectAudio(S.suoni[k], v => { S.suoni[k] = v; salva(); }, NOMI[k]), bottonePlay(() => S.suoni[k]));
+    const riga2 = document.createElement('div'); riga2.className = 'riga2';
+    const anim = selectAudio(S.immagini[k], v => { S.immagini[k] = v; salva(); }, NOMI[k], 'anim');
+    anim.style.gridColumn = '1 / -1';
+    riga2.append(anim);
+    const vol = bottoneVolume(() => S.volumi[k] ?? 1, v => { S.volumi[k] = v; }, () => S.suoni[k] || (VIDEO_RE.test(S.immagini[k] || '') ? S.immagini[k] : ''));
+    const zoom = bottoneZoom(() => S.zoomAnim[k] ?? 1, v => { S.zoomAnim[k] = v; });
+    const scr = document.createElement('label'); scr.className = 'toggle ttsRisc';
+    const ck = document.createElement('input'); ck.type = 'checkbox'; ck.checked = S.alertScritta[k] !== false;
+    ck.onchange = () => { S.alertScritta[k] = ck.checked; salva(); };
+    scr.append(ck, document.createTextNode(k === 'premio' ? ' 📝 Scritta per i riscattabili senza impostazioni proprie' : ' 📝 Scritta a schermo (nome e messaggio)'));
+    blocco.append(lab, riga, riga2, vol, zoom, ...(k === 'premio' ? [] : [scr]));
+    box.appendChild(blocco);
+  });
+}
+const att = $('attivi');
+Object.keys(NOMI).forEach(k => {
+  const l = document.createElement('label');
+  l.innerHTML = `<input type="checkbox"> ${NOMI[k].replace(' (suono base)','')}`;
+  const c = l.querySelector('input'); c.checked = S.attivi[k] !== false;
+  c.onchange = () => { S.attivi[k] = c.checked; salva(); };
+  att.appendChild(l);
+});
+
+$('posizione').value = S.posizione;
+$('posizione').onchange = e => { S.posizione = e.target.value; salva(); };
+$('durata').value = S.durataAlertSecondi; $('durataV').textContent = S.durataAlertSecondi;
+$('durata').oninput = e => { S.durataAlertSecondi = Number(e.target.value); $('durataV').textContent = e.target.value; salva(); };
+$('volume').value = Math.round(S.volume*100); $('volumeV').textContent = Math.round(S.volume*100);
+$('zoomScritta').append(bottoneZoom(() => S.scrittaZoom ?? 1, v => { S.scrittaZoom = v; }, 'Grandezza della scritta'));
+$('volume').oninput = e => { S.volume = Number(e.target.value)/100; $('volumeV').textContent = e.target.value; if (player) player.volume = S.volume; salva(); };
+
+// ---------- VOCE BITS (stesse funzioni da usare in overlay.html) ----------
+// toglie emote dei bits, link, parole vietate, lettere ripetute; taglia alla lunghezza massima
+function pulisciTTS(testo, cfg){
+  let t = ' ' + (testo || '') + ' ';
+  t = t.replace(/https?:\/\/\S+|www\.\S+/gi, ' ');
+  t = t.replace(/(^|\s)[a-z]+\d+(?=\s)/gi, ' ');           // Cheer100, Kappa50, …
+  String(cfg.ttsVietate || '').split(',').map(p => p.trim()).filter(Boolean).forEach(p => {
+    t = t.replace(new RegExp(p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), ' ');
+  });
+  t = t.replace(/(.)\1{3,}/g, '$1$1$1');                   // "!!!!!!!" → "!!!"
+  t = t.replace(/\s+/g, ' ').trim();
+  const max = Number(cfg.ttsMax) || 150;
+  if (t.length > max) t = t.slice(0, max).replace(/\s\S*$/, '') + '…';
+  return t;
+}
+// costruisce la frase finale (null = non leggere)
+function fraseBits(nome, bits, messaggio, cfg){
+  if (!cfg.ttsBits || Number(bits) < (Number(cfg.ttsMin) || 1)) return null;
+  const msg = pulisciTTS(messaggio, cfg);
+  const intro = cfg.ttsNome ? `${nome || 'Anonimo'} ha mandato ${bits} bits` : '';
+  const f = [intro, msg].filter(Boolean).join(': ');
+  return f.slice(0, 200) || null;                          // Google accetta max ~200 caratteri
+}
+// parla e risolve la Promise quando ha finito (così la coda aspetta la fine della voce)
+function parla(frase, cfg){
+  return new Promise(fatto => {
+    if (!frase) return fatto();
+    let finito = false;
+    const fine = () => { if (!finito){ finito = true; fatto(); } };
+    setTimeout(fine, 30000);                                // sicurezza: mai bloccare la coda
+    let usataPhone = false;
+    const vocePhone = () => {
+      if (usataPhone || finito) return; usataPhone = true;
+      if (!('speechSynthesis' in window)) return fine();
+      setTimeout(fine, Math.max(5, frase.length / 8 / (Number(cfg.ttsVel) || 1)) * 1000);
+      const u = new SpeechSynthesisUtterance(frase);
+      u.lang = 'it-IT'; u.rate = Number(cfg.ttsVel) || 1; u.volume = cfg.volume ?? 0.8;
+      const v = speechSynthesis.getVoices().find(v => /^it/i.test(v.lang)); if (v) u.voice = v;
+      u.onend = fine; u.onerror = fine;
+      speechSynthesis.cancel(); speechSynthesis.speak(u);
+    };
+    if (cfg.ttsMotore === 'telefono') return vocePhone();
+    const a = new Audio('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=it&q=' + encodeURIComponent(frase));
+    a.volume = cfg.volume ?? 0.8;
+    a.playbackRate = Number(cfg.ttsVel) || 1;
+    a.onended = fine;
+    a.onerror = vocePhone;                                   // Google non risponde → voce del PC
+    a.play().catch(vocePhone);
+  });
+}
+
+$('ttsBits').checked = S.ttsBits !== false;
+const aggTTS = () => { $('ttsOpzioni').style.opacity = S.ttsBits ? 1 : .45; };
+$('ttsBits').onchange = e => { S.ttsBits = e.target.checked; aggTTS(); salva(); };
+aggTTS();
+$('ttsMin').value = S.ttsMin;
+$('ttsMin').oninput = e => { S.ttsMin = Math.max(1, Number(e.target.value) || 1); salva(); };
+$('ttsMotore').value = S.ttsMotore;
+$('ttsMotore').onchange = e => { S.ttsMotore = e.target.value; salva(); };
+$('ttsNome').checked = S.ttsNome !== false;
+$('ttsNome').onchange = e => { S.ttsNome = e.target.checked; salva(); };
+$('ttsRiscNome').checked = S.ttsRiscNome !== false;
+$('ttsRiscNome').onchange = e => { S.ttsRiscNome = e.target.checked; salva(); };
+$('ttsVel').value = S.ttsVel; $('ttsVelV').textContent = S.ttsVel;
+$('ttsVel').oninput = e => { S.ttsVel = Number(e.target.value); $('ttsVelV').textContent = e.target.value; salva(); };
+$('ttsMax').value = S.ttsMax; $('ttsMaxV').textContent = S.ttsMax;
+$('ttsMax').oninput = e => { S.ttsMax = Number(e.target.value); $('ttsMaxV').textContent = e.target.value; salva(); };
+$('ttsVietate').value = S.ttsVietate;
+$('ttsVietate').oninput = e => { S.ttsVietate = e.target.value; salva(); };
+$('ttsAscolta').onclick = () => {
+  fermaAscolto(); if ('speechSynthesis' in window) speechSynthesis.cancel();
+  const f = fraseBits('Mario', Math.max(100, Number(S.ttsMin) || 1), $('ttsProva').value, { ...S, ttsBits: true });
+  $('ttsLetto').textContent = f ? 'Legge: “' + f + '”' : 'Non c\'è niente da leggere.';
+  parla(f, S);
+};
+
+// ---------- CODA ----------
+$('pausaCoda').value = S.pausaCoda; $('pausaCodaV').textContent = S.pausaCoda;
+$('pausaCoda').oninput = e => { S.pausaCoda = Number(e.target.value); $('pausaCodaV').textContent = e.target.value; salva(); };
+
+// ---------- PROVA ----------
+Object.keys(NOMI).forEach(k => {
+  $('pulsantiProva').appendChild(bottone(NOMI[k].replace(' (suono base)',''), 'sec', () => $('prev').contentWindow.postMessage({ tipoTest:k }, '*')));
+});
+$('pulsantiProva').appendChild(bottone('💬 Comando', 'sec', () => {
+  const c = S.comandi.find(x => normCmd(x.c));
+  if (!c){ alert('Prima aggiungi un comando nella sezione “Comandi chat”.'); return; }
+  $('prev').contentWindow.postMessage({ chatTest: { testo: normCmd(c.c), nome: 'ViewerDiProva', livello: 'streamer' } }, '*');
+}));
+$('pulsantiProva').appendChild(bottone('🎡 Ruota', 'sec', () => $('prev').contentWindow.postMessage({ tipoTest: 'ruota' }, '*')));
+// manda 3 alert tutti insieme: con la coda attiva devono uscire uno dopo l'altro
+$('pulsantiProva').appendChild(bottone('🔁 Prova la coda (3 insieme)', '', () => {
+  ['follow','sub','raid'].forEach(k => $('prev').contentWindow.postMessage({ tipoTest:k }, '*'));
+}));
+
+// ---------- COPIA ----------
+function copia(testo, conferma){
+  const ok = () => alert(conferma || 'Copiato ✔');
+  if (navigator.clipboard && window.isSecureContext){ navigator.clipboard.writeText(testo).then(ok, () => fallback()); }
+  else fallback();
+  function fallback(){
+    const t = document.createElement('textarea'); t.value = testo; document.body.appendChild(t); t.select();
+    try { document.execCommand('copy'); ok(); } catch { prompt('Copia questo testo:', testo); }
+    t.remove();
+  }
+}
+// dalle impostazioni dell'overlay (link o impostazioni.json) a quelle della pagina
+function applicaImpostazioni(U, pagina){
+  const semplici = ['diagnostica', 'durataAlertSecondi', 'volume', 'posizione', 'riscattabiliConRiquadro',
+    'pausaCoda', 'ttsBits', 'ttsMin', 'ttsMotore', 'ttsNome', 'ttsVel', 'ttsMax', 'ttsVietate', 'comandiRiquadro', 'ttsRiscNome'];
+  semplici.forEach(k => { if (U[k] !== undefined) S[k] = U[k]; });
+  if (U.suoni) S.suoni = { ...S.suoni, ...U.suoni };
+  if (U.attivi) S.attivi = { ...S.attivi, ...U.attivi };
+  if (U.immagini) S.immagini = { ...S.immagini, ...U.immagini };
+  if (U.volumi) S.volumi = { ...PREDEFINITE.volumi, ...U.volumi };
+  if (Array.isArray(U.esclusi)) S.esclusi = [...U.esclusi];
+  if (U.esclusiPremi !== undefined) S.esclusiPremi = !!U.esclusiPremi;
+  if (U.sb) S.sb = { ...PREDEFINITE.sb, ...U.sb };
+  if (U.volFile) S.volFile = { ...U.volFile };
+  if (U.pos) S.pos = { ...U.pos };
+  if (U.zoomAnim) S.zoomAnim = { ...U.zoomAnim };
+  if (U.alertScritta) S.alertScritta = { ...U.alertScritta };
+  if (U.scrittaZoom !== undefined) S.scrittaZoom = Number(U.scrittaZoom) || 1;
+  if (U.riscattabili && typeof U.riscattabili === 'object'){
+    const img = U.riscattabiliImg || {};
+    const pt = U.riscattabiliPiatt || {};
+    const vo = U.riscattabiliVol || {}, tt = U.riscattabiliTTS || {}, sc = U.riscattabiliScritta || {}, zo = U.riscattabiliZoom || {}, az = U.riscattabiliAzione || {}, se = U.riscattabiliSec || {}, al = U.riscattabiliAltri || {}, ac = U.riscattabiliAcc || {};
+    S.riscattabili = Object.entries(U.riscattabili).map(([nome, file]) => ({ nome, file: file || '', img: img[nome] || '', piatt: pt[nome] || 'tutte',
+      vol: vo[nome] ?? 1, zoom: zo[nome] ?? 1, tts: !!tt[nome], az: az[nome] || '', sec: se[nome] || 0, altri: [...(al[nome] || [])], acc: { ...ACC_VUOTO(), ...(ac[nome] || {}) }, ...(sc[nome] !== undefined ? { scritta: !!sc[nome] } : {}) }));
+  }
+  if (Array.isArray(U.comandi)) S.comandi = U.comandi.map(x => ({ c: x.c || '', file: x.s || '', img: x.a || '', acc: { ...ACC_VUOTO(), ...(x.acc || {}) }, cd: x.cd ?? 30, r: x.r || '', v: x.v ?? 1, z: x.z ?? 1, az: x.az || '', sec: x.sec || 0 }));
+  if (U.ruota && Array.isArray(U.ruota.spicchi)) S.ruota = { ...PREDEFINITE.ruota, ...U.ruota };
+  if (U.effetti && typeof U.effetti === 'object') S.effetti = { ...U.effetti };
+}
+
+// ---------- IMPOSTAZIONI SUL SITO (impostazioni.json) ----------
+// L'overlay in OBS legge questo file ogni 20 secondi: basta premere "Salva".
+const FILE_IMPOSTAZIONI = 'impostazioni.json';
+const firmaImpostazioni = () => JSON.stringify(perOverlay());
+let salvataggioInCorso = false;
+// mette le impostazioni attuali dentro un commit
+async function mettiImpostazioni(digest, nuovi){
+  const salvato = new Date().toISOString();
+  const blob = new Blob([JSON.stringify({ versione: 1, salvato, impostazioni: perOverlay(), pagina: {} }, null, 1)], { type: 'application/json' });
+  const chiave = (await sha1(await blob.arrayBuffer())) + ':' + FILE_IMPOSTAZIONI;
+  digest['/' + FILE_IMPOSTAZIONI] = chiave; nuovi[chiave] = { path: '/' + FILE_IMPOSTAZIONI, blob };
+  return salvato;
+}
+function segnaSalvato(firma, quando){ mem.set('ultimoSalvato', firma); mem.set('salvatoIl', quando); }
+async function salvaSuSito(){
+  if (salvataggioInCorso) return;
+  if (!collegato()){ alert('Per salvare collega prima GitHub (scheda 🔗 Collegamenti).'); mostraTab('collegamenti'); return; }
+  salvataggioInCorso = true; $('salvaSito').disabled = true;
+  const msg = $('linkMsg'); msg.className = 'msg';
+  try {
+    const firma = firmaImpostazioni(); let quando;
+    await pubblica(async (digest, nuovi) => { quando = await mettiImpostazioni(digest, nuovi); }, 'Salvo le impostazioni…', msg);
+    segnaSalvato(firma, quando);
+    msg.innerHTML = '✅ Salvato! In OBS si aggiorna da solo tra circa 1 minuto.';
+  } catch (e){ msg.innerHTML = '<span class="avviso">⚠️ Non salvato: ' + esc(e.message) + '</span>'; }
+  salvataggioInCorso = false; $('salvaSito').disabled = false;
+}
+$('salvaSito').onclick = salvaSuSito;
+// Più dispositivi restano allineati: se sul sito c'è un salvataggio più nuovo e qui non ci sono modifiche in sospeso, lo carico
+async function sincronizza(){
+  try {
+    const r = await fetch(BASE + FILE_IMPOSTAZIONI + '?t=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) return;
+    const j = await r.json(); if (!j || !j.impostazioni) return;
+    const mio = mem.get('salvatoIl') || '';
+    if (!dispositivoNuovo && mio && !(j.salvato > mio)) return;
+    if (!dispositivoNuovo && mem.get('ultimoSalvato') && mem.get('ultimoSalvato') !== firmaImpostazioni()){
+      if (!confirm('Sul sito ci sono impostazioni più nuove, salvate da un altro dispositivo.\n\nLe carico? Le modifiche non salvate qui andranno perse.')) return;
+    }
+    applicaImpostazioni(j.impostazioni);
+    mem.set('impostazioni', JSON.stringify(S));
+    segnaSalvato(firmaImpostazioni(), j.salvato || new Date().toISOString());
+    location.reload();
+  } catch {}
+}
+
+// ---------- AGGIORNAMENTI ----------
+// se sul sito c'è una versione nuova (GitHub Pages può far vedere quella vecchia per qualche minuto) lo dico e la carico al tocco
+const RE_VER = new RegExp('const VERSIONE' + " = '([^']+)'");
+async function controllaAggiornamenti(){
+  const nuova = async (file) => {
+    try { const r = await fetch(file + '?controllo=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return null;
+          const m = (await r.text()).match(RE_VER); return m ? m[1] : null; } catch { return null; }
+  };
+  const vi = await nuova(BASE + 'index.html');
+  const vo = await nuova(BASE + 'overlay.html');
+  let box = $('avvisoVersione');
+  if (vi && vi !== VERSIONE){
+    if (!box){ box = document.createElement('div'); box.id = 'avvisoVersione'; box.className = 'avviso'; box.style.margin = '10px 0'; document.querySelector('main').prepend(box); }
+    box.innerHTML = `🆕 È disponibile una versione nuova di questa pagina (${esc(vi)}). <button type="button" class="piccolo">Aggiorna ora</button>`;
+    box.querySelector('button').onclick = () => LOCALE ? location.reload() : location.replace(location.pathname + '?v=' + encodeURIComponent(vi) + location.hash);
+  } else if (box) box.remove();
+  $('versioneTesto').textContent = 'Versione ' + VERSIONE + (vo && vo !== VERSIONE ? ' · overlay sul sito ' + vo : '');
+}
+
+// ---------- TRASPARENZA DEI VIDEO (stesso motore WebGL dell'overlay) ----------
+const TRASP_VS = 'attribute vec2 p; varying vec2 v; void main(){ v = vec2((p.x + 1.0) * 0.5, 1.0 - (p.y + 1.0) * 0.5); gl_Position = vec4(p, 0.0, 1.0); }';
+const TRASP_FS = [
+  'precision mediump float; varying vec2 v; uniform sampler2D t; uniform int modo; uniform vec3 chiave; uniform float tol; uniform float morb;',
+  'vec2 cbcr(vec3 c){ float y = dot(c, vec3(0.299, 0.587, 0.114)); return vec2((c.b - y) * 0.565, (c.r - y) * 0.713); }',
+  'void main(){',
+  '  if (modo == 2){',
+  '    vec3 c = texture2D(t, vec2(v.x * 0.5, v.y)).rgb;',
+  '    float a = texture2D(t, vec2(0.5 + v.x * 0.5, v.y)).r;',
+  '    gl_FragColor = vec4(c * a, a);',
+  '  } else {',
+  '    vec3 c = texture2D(t, v).rgb;',
+  '    float a = smoothstep(tol, tol + morb, distance(cbcr(c), cbcr(chiave)));',
+  '    float m = max(c.r, c.b);',
+  '    if (chiave.g > max(chiave.r, chiave.b) && c.g > m) c.g = mix(m, c.g, a);',
+  '    gl_FragColor = vec4(c * a, a);',
+  '  }',
+  '}'].join('\n');
+function hexRgb(h){ const n = parseInt(String(h || '#00ff00').replace('#', ''), 16) || 0x00ff00; return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; }
+function creaTrasparenza(video, eff){
+  const cv = document.createElement('canvas');
+  const gl = cv.getContext('webgl', { premultipliedAlpha: true, alpha: true }) || cv.getContext('experimental-webgl');
+  if (!gl) return null;
+  const sh = (tipo, src) => { const o = gl.createShader(tipo); gl.shaderSource(o, src); gl.compileShader(o); return o; };
+  const pr = gl.createProgram();
+  gl.attachShader(pr, sh(gl.VERTEX_SHADER, TRASP_VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, TRASP_FS));
+  gl.linkProgram(pr);
+  if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return null;
+  gl.useProgram(pr);
+  const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
+  [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]
+    .forEach(([k, val]) => gl.texParameteri(gl.TEXTURE_2D, k, val));
+  const U = n => gl.getUniformLocation(pr, n);
+  cv.imposta = e => {
+    gl.uniform1i(U('modo'), e.modo === 'doppio' ? 2 : 1);
+    gl.uniform3fv(U('chiave'), hexRgb(e.colore));
+    gl.uniform1f(U('tol'), Math.max(0, Number(e.tol ?? 0.12)));
+    gl.uniform1f(U('morb'), Math.max(0.005, Number(e.morb ?? 0.08)));
+  };
+  cv.imposta(eff);
+  let attivo = true;
+  const disegna = () => {
+    if (!attivo) return;
+    if (video.readyState >= 2 && video.videoWidth){
+      const w = eff.modo === 'doppio' ? Math.round(video.videoWidth / 2) : video.videoWidth, h = video.videoHeight;
+      if (cv.width !== w || cv.height !== h){ cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); }
+      try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, video); } catch {}
+      gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    }
+    requestAnimationFrame(disegna);
+  };
+  requestAnimationFrame(disegna);
+  cv.ferma = () => { attivo = false; };
+  return cv;
+}
+let antepAperta = null;   // un'anteprima alla volta
+function disegnaEffetti(){
+  const box = $('listaEffetti'); if (!box) return;
+  if (antepAperta){ antepAperta(); antepAperta = null; }
+  box.innerHTML = '';
+  const video = audioFiles.filter(f => VIDEO_RE.test(f));
+  if (!video.length){ box.innerHTML = '<div class="vuoto">Non ci sono video sul sito. Caricali con “⬆️ Carica file”.</div>'; return; }
+  video.forEach(f => {
+    const e = S.effetti[f] || { modo: 'nessuno' };
+    const riga = document.createElement('div'); riga.className = 'effRiga';
+    const testa = document.createElement('div'); testa.className = 'effTesta';
+    const nome = document.createElement('span'); nome.className = 'effNome'; nome.textContent = '🎬 ' + nomeBello(f);
+    const sel = document.createElement('select');
+    sel.innerHTML = '<option value="nessuno">Nessuna trasparenza</option><option value="verde">🟩 Togli il verde</option><option value="doppio">🌓 Video doppio</option>';
+    sel.value = e.modo || 'nessuno';
+    testa.append(nome, sel);
+    const opz = document.createElement('div');
+    const ante = document.createElement('div');
+    riga.append(testa, dovePosto(f), opz, ante);
+    box.append(riga);
+
+    const corrente = () => S.effetti[f] || { modo: 'nessuno' };
+    const aggiorna = () => {
+      const x = corrente();
+      opz.innerHTML = '';
+      if (x.modo === 'verde'){
+        opz.innerHTML = `<div class="riga3" style="margin-top:6px">
+            <div><label style="margin-top:0">Colore da togliere</label><input type="color" class="effCol" value="${x.colore || '#00ff00'}" style="width:100%;height:2.4em;border:0;background:none"></div>
+            <div><label style="margin-top:0">Tolleranza: <span class="vTol"></span></label><input type="range" class="effTol" min="0" max="0.52" step="0.005"></div>
+          </div>
+          <label style="margin-top:4px">Morbidezza dei bordi: <span class="vMorb"></span></label><input type="range" class="effMorb" min="0.005" max="0.3" step="0.005">`;
+        const tol = opz.querySelector('.effTol'), morb = opz.querySelector('.effMorb'), col = opz.querySelector('.effCol');
+        tol.value = x.tol ?? 0.12; morb.value = x.morb ?? 0.08;
+        const testi = () => { opz.querySelector('.vTol').textContent = Math.round(tol.value / .52 * 100) + '%'; opz.querySelector('.vMorb').textContent = Math.round(morb.value * 333) + '%'; };
+        testi();
+        const cambia = () => { S.effetti[f] = { ...corrente(), colore: col.value, tol: Number(tol.value), morb: Number(morb.value) }; testi(); salva(); if (riga._cv) riga._cv.imposta(S.effetti[f]); };
+        tol.oninput = cambia; morb.oninput = cambia; col.oninput = cambia;
+        riga._col = col;
+      }
+      if (x.modo === 'verde' || x.modo === 'doppio'){
+        const b = bottone(riga._aperta ? '🙈 Chiudi anteprima' : '👁 Anteprima', 'sec piccolo', () => { riga._aperta ? chiudi() : apri(); aggiorna(); });
+        b.style.marginTop = '6px'; opz.append(b);
+      }
+    };
+    const chiudi = () => { if (riga._cv){ riga._cv.ferma(); riga._cv = null; } if (riga._v){ riga._v.pause(); riga._v = null; } ante.innerHTML = ''; riga._aperta = false; };
+    const apri = () => {
+      if (antepAperta) antepAperta();
+      const x = corrente();
+      const v = document.createElement('video');
+      v.muted = true; v.loop = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.crossOrigin = 'anonymous';
+      v.crossOrigin = 'anonymous'; v.src = urlFile(f); v.play().catch(() => {});
+      const cv = creaTrasparenza(v, x);
+      ante.innerHTML = '';
+      if (!cv){ ante.innerHTML = '<div class="avviso">Questo browser non supporta WebGL: niente anteprima.</div>'; return; }
+      const g = document.createElement('div'); g.className = 'effAnte';
+      const orig = document.createElement('canvas'); orig.className = 'orig'; orig.title = 'Tocca lo sfondo da togliere';
+      const ctx = orig.getContext('2d', { willReadFrequently: true });
+      const destra = document.createElement('div'); destra.className = 'scacchi'; destra.append(cv);
+      g.append(orig, destra); ante.append(g);
+      const nota = document.createElement('p'); nota.className = 'aiuto'; nota.style.margin = '.4em 0 0';
+      nota.textContent = x.modo === 'verde' ? 'A sinistra il video originale (tocca il verde per prenderne il colore), a destra come appare in live.' : 'A sinistra il video com\'è, a destra come appare in live.';
+      ante.append(nota);
+      const bAudio = bottone('🔇 Audio spento', 'sec piccolo', () => {
+        v.muted = !v.muted; if (!v.muted){ v.currentTime = 0; v.volume = S.volume; v.play().catch(() => {}); }
+        bAudio.textContent = v.muted ? '🔇 Audio spento' : '🔊 Audio acceso';
+      });
+      bAudio.style.marginTop = '6px'; ante.append(bAudio);
+      let vivo = true;
+      const frame = () => { if (!vivo) return; if (v.readyState >= 2 && v.videoWidth){
+          const w = x.modo === 'doppio' ? v.videoWidth : v.videoWidth, h = v.videoHeight;
+          if (orig.width !== w){ orig.width = w; orig.height = h; }
+          ctx.drawImage(v, 0, 0, w, h); }
+        requestAnimationFrame(frame); };
+      requestAnimationFrame(frame);
+      orig.onclick = ev => {
+        if (corrente().modo !== 'verde') return;
+        const r = orig.getBoundingClientRect();
+        const px = Math.floor((ev.clientX - r.left) / r.width * orig.width), py = Math.floor((ev.clientY - r.top) / r.height * orig.height);
+        let d; try { d = ctx.getImageData(px, py, 1, 1).data; } catch { return; }
+        const hex = '#' + [d[0], d[1], d[2]].map(n => n.toString(16).padStart(2, '0')).join('');
+        if (riga._col){ riga._col.value = hex; riga._col.oninput(); }
+      };
+      riga._cv = cv; riga._v = v; riga._aperta = true;
+      const ferma = () => { vivo = false; chiudi(); aggiorna(); };
+      antepAperta = ferma;
+      riga._chiudiTutto = ferma;
+    };
+    sel.onchange = () => {
+      const m = sel.value;
+      if (m === 'nessuno') delete S.effetti[f];
+      else S.effetti[f] = { ...(S.effetti[f] || {}), modo: m, colore: (S.effetti[f] || {}).colore || '#00ff00',
+                            tol: (S.effetti[f] || {}).tol ?? 0.4, morb: (S.effetti[f] || {}).morb ?? 0.08 };
+      if (riga._aperta){ if (antepAperta) antepAperta(); }
+      salva(); aggiorna();
+      if (m !== 'nessuno') { apri(); aggiorna(); }
+    };
+    aggiorna();
+  });
+}
+
+// ---------- AVVISI SUI RISCATTABILI (nomi vuoti, doppi, solo emoji) ----------
+function controllaRiscattabili(){
+  const box = $('listaRisc'); if (!box) return;
+  let av = $('avvisiRisc');
+  if (!av){ av = document.createElement('div'); av.id = 'avvisiRisc'; box.parentNode.insertBefore(av, box); }
+  const norm = x => String(x || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const msg = [];
+  const visti = {};
+  S.riscattabili.forEach(r => {
+    const n = (r.nome || '').trim();
+    if (!n) { msg.push('C\'è una riga senza nome: non funzionerà finché non scrivi il nome del premio.'); return; }
+    if (!norm(n)) msg.push('“' + n + '” è fatto solo di emoji o simboli: deve essere scritto <b>identico</b> a Twitch/Kick, meglio aggiungere anche una parola.');
+    const k = norm(n) + '|' + (r.piatt || 'tutte');
+    if (norm(n) && visti[k]) msg.push('“' + n + '” c\'è due volte: viene usata solo l\'ultima riga.');
+    visti[k] = 1;
+  });
+  av.innerHTML = msg.length ? '<div class="avviso" style="margin:6px 0">⚠️ ' + [...new Set(msg)].map(esc).join('<br>⚠️ ').replace(/&lt;b&gt;|&lt;\/b&gt;/g, '') + '</div>' : '';
+}
+
+// ---------- SCHEDE ----------
+function mostraTab(t){
+  if (!document.querySelector(`.schede [data-tab="${t}"]`)) t = 'rapido';
+  document.querySelectorAll('.card[data-tab]').forEach(c => { c.style.display = c.dataset.tab === t ? '' : 'none'; });
+  document.querySelectorAll('.schede button').forEach(b => b.classList.toggle('attiva', b.dataset.tab === t));
+  const btn = document.querySelector(`.schede [data-tab="${t}"]`);
+  const nav = $('schede'); nav.scrollTo({ left: btn.offsetLeft - nav.clientWidth / 2 + btn.clientWidth / 2, behavior: 'smooth' });
+  mem.set('tab', t);
+  if (t === 'accessi') disegnaEsclusi();
+  window.scrollTo({ top: 0 });
+}
+document.querySelectorAll('.schede button').forEach(b => { b.onclick = () => mostraTab(b.dataset.tab); });
+document.addEventListener('click', e => { const a = e.target.closest('[data-vai]'); if (a){ e.preventDefault(); mostraTab(a.dataset.vai); } });
+
+// ---------- RIEPILOGO COLLEGAMENTI ----------
+function aggiornaRiepilogo(){
+  if (!$('riepilogo')) return;
+  const gh = collegato();
+  const voci = [
+    ['cardGitHub', '🐙', 'GitHub', gh, 'collegato', 'non collegato · serve per caricare e salvare', 'chipGitHub'],
+    ['cardSb', '🤖', 'Streamer.bot', sb.ok, 'collegato' + (sb.versione ? ' · v' + esc(sb.versione) : ''), LOCALE ? 'non raggiunto' : 'si vede solo aprendo il file sul PC', 'chipSb']
+  ];
+  $('riepilogo').innerHTML = voci.map(v => `<div class="rRiga ${v[3] ? 'ok' : 'ko'}" data-card="${v[0]}">${v[1]} <b>${v[2]}</b><span>${v[3] ? '✔ ' + v[4] : '✖ ' + v[5]}</span></div>`).join('');
+  $('riepilogo').querySelectorAll('.rRiga').forEach(r => { r.onclick = () => $(r.dataset.card).scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  voci.forEach(v => { const c = $(v[6]); c.className = 'statoChip ' + (v[3] ? 'ok' : 'ko'); c.textContent = v[3] ? '✔ collegato' : 'da collegare'; });
+  $('palCollegamenti').style.display = gh ? 'none' : '';
+}
+
+// ---------- ⚡ RAPIDO ----------
+const rap = { acc: ACC_VUOTO(), modo: 'comando', file: [], suono: '', anim: '' };
+$('rapTipo').innerHTML = Object.entries(NOMI).filter(([k]) => k !== 'premio').map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+$('rapNoti').innerHTML = '';
+function rapModo(m){
+  rap.modo = m;
+  document.querySelectorAll('#rapModi button').forEach(b => b.classList.toggle('attiva', b.dataset.modo === m));
+  const vedi = (id, si) => { $(id).style.display = si ? '' : 'none'; };
+  vedi('rapBoxNome', m !== 'alert'); vedi('rapBoxAlert', m === 'alert'); vedi('rapBoxPiatt', m === 'premio'); vedi('rapBoxCmd', m === 'comando'); vedi('rapTtsBox', m === 'premio'); vedi('rapAzBox', m !== 'alert');
+  $('rapNomeEt').textContent = m === 'premio' ? 'Nome del premio (uguale a Twitch o Kick)' : 'Comando';
+  $('rapNome').placeholder = m === 'premio' ? 'es. Bevi' : 'es. !sirena';
+  $('rapNoti').innerHTML = m === 'premio' ? PREMI_NOTI.map(x => `<option value="${esc(x)}">`).join('') : '';
+  vedi('rapAccesso', m !== 'alert'); $('rapAccesso').replaceChildren(campoAccesso(rap, m === 'comando', () => {}));
+  rapAvviso();
+}
+const rapEsiste = () => { const n = $('rapNome').value.trim();
+  return rap.modo === 'comando' ? S.comandi.find(c => normCmd(c.c) === normCmd(n)) : rap.modo === 'premio' ? S.riscattabili.find(r => normNome(r.nome) && normNome(r.nome) === normNome(n) && (r.piatt || 'tutte') === $('rapPiatt').value) : null; };
+function rapAvviso(){
+  const n = $('rapNome').value.trim(), chiave = rap.modo === 'comando' ? normCmd(n) : 'premio:' + normNome(n), gia = n && rap.modo !== 'alert' && GIA_SB[chiave];
+  $('rapGia').innerHTML = !n || rap.modo === 'alert' ? '' : rapEsiste() ? '<p class="aiuto">✏️ C\'è già in TrolloBot: lo aggiorno.</p>'
+    : gia ? '<div class="avviso" style="margin-top:6px">⚠️ In Streamer.bot lo gestisce già l\'azione <b>' + esc(gia) + '</b>. Spegnila lì, altrimenti partono tutti e due.</div>' : '';
+}
+function rapScelti(){
+  const v = document.createElement('div');
+  $('rapFileNomi').textContent = rap.file.map(f => f.name).join(' + ');
+  $('rapSuono').replaceChildren(selectAudio(rap.suono, x => { rap.suono = x; }, 'suono'));
+  $('rapAnim').replaceChildren(selectAudio(rap.anim, x => { rap.anim = x; rapScelti(); }, 'video', 'anim'));
+  $('rapVerdeBox').style.display = rap.file.some(f => /\.(mp4|mov|webm|m4v)$/i.test(f.name)) || VIDEO_RE.test(rap.anim) ? '' : 'none';
+}
+function rapFile(lista){ rap.file = [...lista]; rapScelti(); }
+document.querySelectorAll('#rapModi button').forEach(b => { b.onclick = () => rapModo(b.dataset.modo); });
+$('rapNome').oninput = rapAvviso; $('rapPiatt').onchange = rapAvviso;
+$('rapZona').onclick = () => $('rapFile').click();
+$('rapZona').onkeydown = e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); $('rapFile').click(); } };
+$('rapFile').onchange = e => { rapFile(e.target.files); e.target.value = ''; };
+['dragover', 'dragleave', 'drop'].forEach(t => document.addEventListener(t, e => { e.preventDefault(); $('rapZona').classList.toggle('sopra', t === 'dragover'); if (t === 'drop' && e.dataTransfer.files.length){ mostraTab('rapido'); rapFile(e.dataTransfer.files); } }));
+function disegnaVisti(){
+  $('cardVisti').dataset.pieno = '1';
+  if (mem.get('tab') === 'rapido') $('cardVisti').style.display = '';
+  $('premiVisti').replaceChildren(...[...premiVisti.values()].reverse().map(v => bottone((v.p === 'kick' ? '🟢 ' : '🟣 ') + v.t, 'sec piccolo', () => { rapModo('premio'); $('rapNome').value = v.t; rapAvviso(); window.scrollTo({ top: 0 }); })));
+}
+$('rapVai').onclick = async () => {
+  const st = $('rapStato'), dico = (t, c = 'ko') => { st.className = c; st.textContent = t; };
+  const m = rap.modo, nome = m === 'comando' ? normCmd($('rapNome').value) : $('rapNome').value.trim();
+  if (m !== 'alert' && !nome){ dico('Scrivi il nome.'); $('rapNome').focus(); return; }
+  if (!collegato()){ dico('Prima collega GitHub nella scheda 🔗 Collegamenti.'); return; }
+  if (salvataggioInCorso || occupatoNt) return;
+  let suono = rap.suono, anim = rap.anim; const carica = [];
+  for (const f of rap.file){
+    if (f.size > 40 * 1024 * 1024){ dico('“' + f.name + '” è troppo grande (massimo 40 MB).'); return; }
+    const soloAudio = /\.(mp4|m4v)$/i.test(f.name) ? await eSoloAudio(f) : false;
+    const n = nomeFile(f.name, soloAudio);
+    if (!n){ dico('“' + f.name + '” è in un formato che non posso usare.'); return; }
+    if (tuttiFileSito.includes(n) && !confirm('Sul sito c\'è già ' + n + '. Lo sostituisco?')) return;
+    if (AUDIO_RE.test(n)) suono = n; else anim = n;
+    carica.push({ n, f });
+  }
+  const risp = $('rapRisp').value.trim(), az = m === 'alert' ? '' : $('rapAz').value.trim();
+  if (!suono && !anim && !az && !(m === 'comando' && risp)){ dico('Scegli un file' + (m === 'comando' ? ', scrivi una risposta' : '') + (m === 'alert' ? '.' : ' o un\'azione.')); return; }
+  const copia = JSON.stringify(S), vecchio = rapEsiste();
+  if (m === 'comando'){
+    const c = { ...(vecchio || {}), c: nome, file: suono, img: anim, r: risp, acc: accPieno(rap.acc) || !vecchio ? rap.acc : vecchio.acc, cd: Math.max(0, Number($('rapCd').value) || 0), az };
+    vecchio ? Object.assign(vecchio, c) : S.comandi.unshift(c);
+  } else if (m === 'premio'){
+    const r = { vol: 1, ...(vecchio || {}), nome: vecchio ? vecchio.nome : nome, file: suono, img: anim, piatt: $('rapPiatt').value, tts: $('rapTts').checked, az, acc: accPieno(rap.acc) || !vecchio ? { ...rap.acc, gr: [] } : vecchio.acc, scritta: vecchio ? vecchio.scritta : false };
+    vecchio ? Object.assign(vecchio, r) : S.riscattabili.unshift(r);
+  } else { const t = $('rapTipo').value; if (suono) S.suoni[t] = suono; if (anim) S.immagini[t] = anim; S.attivi[t] = true; }
+  if (anim && VIDEO_RE.test(anim)){ if ($('rapVerde').checked) S.effetti[anim] = { modo: 'verde', colore: '#00ff00', tol: .4, morb: .08 }; }
+  // file e impostazioni in un colpo solo: quando il comando arriva in OBS, il file c'è già
+  salvataggioInCorso = true; $('rapVai').disabled = true;
+  try {
+    const firma = firmaImpostazioni(); let quando;
+    await pubblica(async (digest, nuovi) => {
+      for (const { n, f } of carica){ const buf = await f.arrayBuffer(), k = (await sha1(buf)) + ':' + n; digest['/' + n] = k; nuovi[k] = { path: '/' + n, blob: new Blob([buf]) }; }
+      quando = await mettiImpostazioni(digest, nuovi);
+    }, 'Carico…', st);
+    segnaSalvato(firma, quando); salvataggioInCorso = false;
+    const cosa = m === 'alert' ? 'Alert ' + NOMI[$('rapTipo').value] : nome;
+    dico('✅ ' + cosa + ' aggiunto! Sarà attivo in OBS tra circa un minuto…', 'ok');
+    if (carica[0]) aspettaPubblicazione(carica[0].n, ok => { if (ok) dico('✅ ' + cosa + ': pubblicato, OBS lo prende entro 20 secondi.', 'ok'); });
+    rap.file = []; rap.suono = rap.anim = ''; rap.acc = ACC_VUOTO(); rapModo(m); ['rapNome', 'rapRisp', 'rapAz'].forEach(i => { $(i).value = ''; }); $('rapVerde').checked = $('rapTts').checked = false;
+    att.querySelectorAll('input').forEach((c, i) => { c.checked = S.attivi[Object.keys(NOMI)[i]] !== false; });
+    salva(); rapScelti(); rapAvviso(); await caricaElencoAudio();
+  } catch (e){
+    S = JSON.parse(copia); salvataggioInCorso = false; salva();
+    disegnaRisc(); disegnaFissi(); disegnaCmd(); disegnaRuota(); disegnaEffetti();
+    dico('⚠️ Non riuscito: ' + e.message);
+  }
+  $('rapVai').disabled = false;
+};
+rapModo('comando'); rapScelti(); riempiAzioni();
+
+// ---------- AVVIO ----------
+disegnaRisc(); disegnaFissi(); disegnaCmd(); disegnaRuota(); salva();
+mostraTab(mem.get('tab') || 'rapido');
+sincronizza();
+avviaGitHub();
+sbCollega();
+controllaAggiornamenti();
+setInterval(controllaAggiornamenti, 2 * 60 * 1000);
+</script>
+</body>
+</html>
