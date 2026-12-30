@@ -1,6 +1,6 @@
 {
  "versione": 1,
- "salvato": "2026-12-30T16:22:31.000Z",
+ "salvato": "2026-12-30T16:34:48.452Z",
  "impostazioni": {
   "sb": {
    "host": "192.168.0.2",
@@ -579,7 +579,7 @@
    "premio": "Richiedi Canzone",
    "premioSkip": "SKIP",
    "bits": 0,
-   "maxMinuti": 6,
+   "maxMinuti": 10,
    "noEsplicite": true,
    "vietate": "",
    "skip": "!skip",
