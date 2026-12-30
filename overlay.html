@@ -131,7 +131,7 @@
 })();
 </script>
 <script>
-const VERSIONE = '2026-12-30a';
+const VERSIONE = '2026-12-30c';
 // Cartella del sito. Aperta dal file sul PC (TrolloBot-pannello / TrolloBot-OBS) la dice il file stesso.
 const BASE = window.TROLLO_BASE || (location.origin + location.pathname.replace(/[^/]*$/, ''));
 const LOCALE = !!window.TROLLO_BASE;   // aperta dal PC: può parlare con Streamer.bot sulla rete di casa
@@ -493,10 +493,10 @@ const urlFile = f => /^(https?|blob):/.test(f) ? f : BASE + encodeURIComponent(f
 
   // ---------------- VOCE BITS (TTS) ----------------
   // toglie emote dei bits (Cheer100…), link, parole vietate, lettere ripetute; taglia alla lunghezza massima
-  function pulisciTTS(testo, cfg){
+  function pulisciTTS(testo, cfg, bit){
     let t = ' ' + (testo || '') + ' ';
     t = t.replace(/https?:\/\/\S+|www\.\S+/gi, ' ');
-    t = t.replace(/(^|\s)[a-z]+\d+(?=\s)/gi, ' ');
+    if (bit) t = t.replace(/(^|\s)[a-z]+\d+(?=\s)/gi, ' ');
     String(cfg.ttsVietate || '').split(',').map(p => p.trim()).filter(Boolean).forEach(p => {
       t = t.replace(new RegExp(p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), ' ');
     });
@@ -508,15 +508,15 @@ const urlFile = f => /^(https?|blob):/.test(f) ? f : BASE + encodeURIComponent(f
   }
   function fraseBits(nome, bits, messaggio, cfg){
     if (!cfg.ttsBits || Number(bits) < (Number(cfg.ttsMin) || 1)) return null;
-    const msg = pulisciTTS(messaggio, cfg);
+    const msg = pulisciTTS(messaggio, cfg, true);
     const intro = cfg.ttsNome ? `${nome || 'Anonimo'} ha mandato ${bits} bits` : '';
     const f = [intro, msg].filter(Boolean).join(': ');
     return f.slice(0, 200) || null;
   }
-  // riscattabile con "leggi il messaggio" acceso: legge quello che ha scritto lo spettatore
+  // riscattabile o comando con "leggi il messaggio" acceso: legge quello che ha scritto lo spettatore
   function frasePremio(a, cfg){
     if (!a.input) return null;
-    if (!perPremio(perPiattaforma(cfg.riscattabiliTTS, a.piattaforma), a.premio)) return null;
+    if (a.tipo === 'comando' ? !(a.comando && a.comando.tts) : !perPremio(perPiattaforma(cfg.riscattabiliTTS, a.piattaforma), a.premio)) return null;
     const msg = pulisciTTS(a.input, cfg);
     if (!msg) return null;
     const intro = cfg.ttsRiscNome !== false ? `${a.nome || 'Qualcuno'} dice` : '';
@@ -597,7 +597,7 @@ const urlFile = f => /^(https?|blob):/.test(f) ? f : BASE + encodeURIComponent(f
     stage.appendChild(blocco);
     const durataAudio = await audio.durata;
     const base = (C.durataAlertSecondi || 6);
-    const frase = a.tipo === 'bits' ? fraseBits(a.nome, a.bits, a.messaggio, C) : a.tipo === 'premio' ? frasePremio(a, C) : null;
+    const frase = a.tipo === 'bits' ? fraseBits(a.nome, a.bits, a.messaggio, C) : a.tipo === 'premio' || a.tipo === 'comando' ? frasePremio(a, C) : null;
     // stima per la barra: suono + voce (circa 14 caratteri al secondo)
     const stimaVoce = frase ? frase.length / 14 / (Number(C.ttsVel) || 1) + .5 : 0;
     const durata = Math.max(base, Math.min(durataAudio + .5 + stimaVoce, 45));
@@ -832,6 +832,7 @@ const urlFile = f => /^(https?|blob):/.test(f) ? f : BASE + encodeURIComponent(f
     const cmd = (C.comandi || []).find(c => normCmd(c.c) === parola);
     if (!cmd) return;
     if (!haAccesso(cmd.acc, chi, badge || {})){ log('Comando ' + parola + ': ' + nome + ' non ha accesso'); return; }
+    if (cmd.tts && !cmd.s && !cmd.a && !cmd.r && !cmd.az && !/\S\s+\S/.test(String(testo).trim())){ log('Voce ' + parola + ': ' + nome + ' non ha scritto niente da leggere'); return; }
     if (!puoi(parola, cmd.cd, lv)) return;
     const risposta = String(cmd.r || '').trim();
     if (risposta){
@@ -841,8 +842,8 @@ const urlFile = f => /^(https?|blob):/.test(f) ? f : BASE + encodeURIComponent(f
       else spezza(frase).forEach((p, i) => setTimeout(() => scriviInChat(p, piattaforma, 'cmd-' + id + '-' + i), i * 1300));
     }
     // senza suono né animazione (ma con la risposta) non serve l'alert a schermo
-    if (cmd.az && !cmd.s && !cmd.a){ lanciaAzione(cmd.az, { nome, piattaforma, input: String(testo).trim().split(/\s+/).slice(1).join(' ') }); return; }
-    if (!cmd.s && !cmd.a) return;
+    if (cmd.az && !cmd.s && !cmd.a && !cmd.tts){ lanciaAzione(cmd.az, { nome, piattaforma, input: String(testo).trim().split(/\s+/).slice(1).join(' ') }); return; }
+    if (!cmd.s && !cmd.a && !cmd.tts) return;
     accoda({ id: 'cmd-' + id, tipo: 'comando', titolo: 'Comando', nome, dettaglio: parola, comando: cmd, piattaforma, input: String(testo).trim().split(/\s+/).slice(1).join(' ') });
   }
 // {comandi} nelle risposte: l'elenco si scrive da solo, sempre aggiornato. {comandi:minchia, altro} aggiunge anche comandi che stanno fuori da TrolloBot
@@ -1164,7 +1165,7 @@ function creaMusica(manda){
       return accoda({ id, tipo: 'gift', titolo: 'Sub regalate', nome: anon ? 'Anonimo' : nome, dettaglio: 'ha regalato ' + n + ' sub', piattaforma: P });
     }
     if (tipo === 'Cheer'){
-      const bits = Number(prima(d.bits, g.bits) ?? 0), pulito = pulisciTTS(testo, C);
+      const bits = Number(prima(d.bits, g.bits) ?? 0), pulito = pulisciTTS(testo, C, true);
       if (musicaAttiva() && Number(C.musica.bits) > 0 && bits >= Number(C.musica.bits)){
         const canzone = (' ' + testo + ' ').replace(/\s(?:[a-z]*cheer|kappa|kreygasm|swiftrage|4head|pjsalt|mrdestructoid|trihard|notlikethis|failfish|vohiyo|bday|ripcheer|shamrock|streamlabs|muxy|bitboss|doodlecheer|corgo|uni|showlove|party|seemsgood|pride|heyguys|frankerz|dansgame|elegiggle|biblethump|holidaycheer|goal|anon|charity)\d+(?=\s)/gi, ' ').trim();
         if (canzone && !(!anon && escluso(C.esclusi, { nome, login: prima(d.user_login, d.userLogin, g.username), piattaforma: P }))) chiediCanzone(canzone, anon ? 'Anonimo' : nome, P, id, 'bits');
