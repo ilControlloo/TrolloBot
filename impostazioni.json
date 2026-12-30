@@ -1,6 +1,6 @@
 {
  "versione": 1,
- "salvato": "2026-12-30T16:35:14.142Z",
+ "salvato": "2026-12-30T16:35:36.151Z",
  "impostazioni": {
   "sb": {
    "host": "192.168.0.2",
@@ -186,7 +186,7 @@
   "durataAlertSecondi": 6,
   "volume": 1,
   "posizione": "alto",
-  "riscattabiliConRiquadro": true,
+  "riscattabiliConRiquadro": false,
   "suoni": {
    "follow": "",
    "sub": "",
