@@ -1,6 +1,6 @@
 {
  "versione": 1,
- "salvato": "2026-12-30T14:10:37.544Z",
+ "salvato": "2026-12-30T14:12:51.437Z",
  "impostazioni": {
   "sb": {
    "host": "192.168.0.2",
@@ -560,7 +560,7 @@
     "skip": "⏭️ Canzone saltata da {utente}"
    },
    "widget": {
-    "stile": "copertina",
+    "stile": "trollo",
     "sfondo": "copertina",
     "font": "Chakra Petch",
     "auto": true,
