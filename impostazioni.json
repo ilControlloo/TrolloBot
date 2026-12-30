@@ -1,6 +1,6 @@
 {
  "versione": 1,
- "salvato": "2026-12-30T14:05:26.809Z",
+ "salvato": "2026-12-30T14:10:37.544Z",
  "impostazioni": {
   "sb": {
    "host": "192.168.0.2",
@@ -561,7 +561,7 @@
    },
    "widget": {
     "stile": "copertina",
-    "sfondo": "trasparente",
+    "sfondo": "copertina",
     "font": "Chakra Petch",
     "auto": true,
     "colore": "#e5132b",
