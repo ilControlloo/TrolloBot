@@ -2,6 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
+<meta name="referrer" content="no-referrer"><!-- senza questo Google rifiuta di leggere la voce -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TrolloBot overlay</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -131,7 +132,7 @@
 })();
 </script>
 <script>
-const VERSIONE = '2026-12-30e';
+const VERSIONE = '2026-12-30f';
 // Cartella del sito. Aperta dal file sul PC (TrolloBot-pannello / TrolloBot-OBS) la dice il file stesso.
 const BASE = window.TROLLO_BASE || (location.origin + location.pathname.replace(/[^/]*$/, ''));
 const LOCALE = !!window.TROLLO_BASE;   // aperta dal PC: può parlare con Streamer.bot sulla rete di casa
@@ -583,12 +584,17 @@ const nomeVoce = (n, cfg) => n && !togliVietate(n, cfg.ttsVietate).trovate ? n :
       };
       log('Voce:', frase);
       if (cfg.ttsMotore === 'telefono') return vocePhone();
-      const a = new Audio('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=it&q=' + encodeURIComponent(frase));
-      a.volume = Math.max(0, Math.min(1, cfg.volume ?? .8));
-      a.playbackRate = Number(cfg.ttsVel) || 1;
-      a.onended = fine;
-      a.onerror = vocePhone;            // Google non risponde → voce del PC
-      a.play().catch(vocePhone);
+      // due indirizzi di Google; se non risponde nessuno dei due → voce del PC
+      const indirizzi = ['https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=it&q=', 'https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=it&q='];
+      const leggi = n => {
+        if (n >= indirizzi.length) return vocePhone();
+        let passato = false; const dopo = e => { if (passato) return; passato = true; log('Voce: Google non risponde (' + (n + 1) + ') ' + ((e && e.message) || '')); leggi(n + 1); };
+        const a = new Audio(indirizzi[n] + encodeURIComponent(frase));
+        a.volume = Math.max(0, Math.min(1, cfg.volume ?? .8));
+        a.playbackRate = Number(cfg.ttsVel) || 1;
+        a.onended = fine; a.onerror = () => dopo(); a.play().catch(dopo);
+      };
+      leggi(0);
     });
   }
 

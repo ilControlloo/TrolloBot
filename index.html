@@ -2,6 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
+<meta name="referrer" content="no-referrer"><!-- senza questo Google rifiuta di leggere la voce -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>TrolloBot</title>
 <link rel="icon" type="image/png" href="icona-app.png">
@@ -666,7 +667,7 @@
 </div>
 
 <script>
-const VERSIONE = '2026-12-30d';
+const VERSIONE = '2026-12-30f';
 // Cartella del sito. Aperta dal file sul PC (TrolloBot-pannello / TrolloBot-OBS) la dice il file stesso.
 const BASE = window.TROLLO_BASE || (location.origin + location.pathname.replace(/[^/]*$/, ''));
 const LOCALE = !!window.TROLLO_BASE;   // aperta dal PC: può parlare con Streamer.bot sulla rete di casa
