@@ -1,6 +1,6 @@
 {
  "versione": 1,
- "salvato": "2026-12-30T16:15:28.000Z",
+ "salvato": "2026-12-30T16:22:31.000Z",
  "impostazioni": {
   "sb": {
    "host": "192.168.0.2",
@@ -562,7 +562,8 @@
   "ttsNome": false,
   "ttsVel": 1,
   "ttsMax": 190,
-  "ttsVietate": "",
+  "ttsVietate": "negro, negra, negri, negre, negretto, negraccio, nigger*, nigga*, niqqa*, nibba, neger, niglet*, zingaraccio, zingaracci, terron*, muso giallo, musi gialli, sporco ebreo, sporchi ebrei, ebreo di merda, marocchino di merda, heil hitler, sieg heil, viva hitler, white power, ku klux klan, *froci*, *ricchion*, recchion*, *culatton*, checca, checche, finocchio di merda, lesbicona, lesbica di merda, travone, travoni, trannie, tranny, faggot*, fag, fags, dyke, *mongoloid*, ritardato, ritardata, ritardati, ritardate, retard, retards, retarded, handicappato, handicappata, handicappati, handicappate, cerebroles*, spastico, spastica, spastici, down di merda, autistico di merda, stupr*, violentarti, violentarla, violentarlo, violentata, raped, rapist, *pedofil*, pedoporn*, pedo, necrofil*, ammazzarti, ammazzatevi, ucciditi, uccidetevi, suicidati, suicidatevi, impiccarti, impiccatevi, tagliati le vene, devi morire, devi crepare, muori male, kys, kill yourself, *porco dio*, dio porco, dio cane, iddiocane, dio can, dio bestia, dio merda, dio boia, dio maiale, dio ladro, dio bastardo, orco dio, porco gesu, porco cristo, cristo porco, *porca madonna*, madonna porca, madonna puttana, madonna troia, madonna maiala, gesu porco, *puttan*, putana, putane, troia, troie, troione, zoccola, zoccole, zoccolona, mignott*, bagasc*, baldracc*, figlio di troia",
+  "ttsSalta": true,
   "musica": {
    "attiva": true,
    "comando": "!sr",

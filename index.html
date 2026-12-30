@@ -627,8 +627,10 @@
       <input id="ttsVel" type="range" min="0.6" max="1.6" step="0.1">
       <label for="ttsMax">Lunghezza massima: <span id="ttsMaxV"></span> caratteri</label>
       <input id="ttsMax" type="range" min="50" max="200" step="10">
-      <label for="ttsVietate">Parole da non leggere mai (separate da virgola)</label>
-      <input id="ttsVietate" type="text" placeholder="es. parolaccia1, parolaccia2" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <label for="ttsVietate">🚫 Parole da non leggere mai (separate da virgola)</label>
+      <textarea id="ttsVietate" rows="9" placeholder="es. parolaccia1, parolaccia2" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+      <p class="aiuto">Vale per riscattabili, comandi e Bits. Blocca le parole intere in base a <b>come suonano</b>, quindi anche le varianti scritte con numeri, punti, asterischi o lettere ripetute.<br><code>parola*</code> blocca tutto quello che inizia così, <code>*parola*</code> anche quando è in mezzo ad altre lettere. Se è il nome di un utente a suonare male, la voce non lo pronuncia.</p>
+      <label class="toggle"><input type="checkbox" id="ttsSalta"> Se ce n'è una, non leggere proprio il messaggio (spento = salta solo la parola)</label>
       <label for="ttsProva">Prova la voce</label>
       <input id="ttsProva" type="text" value="Cheer100 Ciao Controllo, che bella live!! https://esempio.it">
       <button id="ttsAscolta" type="button">🗣️ Ascolta</button>
@@ -664,7 +666,7 @@
 </div>
 
 <script>
-const VERSIONE = '2026-12-30c';
+const VERSIONE = '2026-12-30d';
 // Cartella del sito. Aperta dal file sul PC (TrolloBot-pannello / TrolloBot-OBS) la dice il file stesso.
 const BASE = window.TROLLO_BASE || (location.origin + location.pathname.replace(/[^/]*$/, ''));
 const LOCALE = !!window.TROLLO_BASE;   // aperta dal PC: può parlare con Streamer.bot sulla rete di casa
@@ -678,7 +680,7 @@ const PREDEFINITE = {
   sb: { host: '192.168.0.2', porta: 9080 }, volFile: {}, pos: {}, diagnostica: false,
   durataAlertSecondi: 6, volume: 1, posizione: 'alto', riscattabiliConRiquadro: true,
   pausaCoda: 1,
-  ttsBits: true, ttsMin: 1, ttsMotore: 'google', ttsNome: true, ttsVel: 1, ttsMax: 150, ttsVietate: '',
+  ttsBits: true, ttsMin: 1, ttsMotore: 'google', ttsNome: true, ttsVel: 1, ttsMax: 150, ttsVietate: '', ttsSalta: true,
   suoni: { follow:'', sub:'', resub:'', gift:'', bits:'', kicks:'', raid:'', premio:'' },
   attivi: { follow:false, sub:false, resub:false, gift:false, bits:false, kicks:false, raid:false, premio:true },
   immagini: { follow:'', sub:'', resub:'', gift:'', bits:'', kicks:'', raid:'', premio:'' },
@@ -775,7 +777,7 @@ function perOverlay(){
              suoniSpicchi: S.ruota.spicchi.map((x, i) => S.ruota.suoniSpicchi[i] || ''),
              animSpicchi: S.ruota.spicchi.map((x, i) => S.ruota.animSpicchi[i] || '') },
     ttsBits: S.ttsBits, ttsMin: Number(S.ttsMin) || 1, ttsMotore: S.ttsMotore, ttsNome: S.ttsNome,
-    ttsVel: S.ttsVel, ttsMax: S.ttsMax, ttsVietate: S.ttsVietate,
+    ttsVel: S.ttsVel, ttsMax: S.ttsMax, ttsVietate: S.ttsVietate, ttsSalta: S.ttsSalta !== false,
     musica: { ...S.musica, comando: normCmd(S.musica.comando), skip: normCmd(S.musica.skip), song: normCmd(S.musica.song) }
   };
 }
@@ -1899,13 +1901,52 @@ $('volume').oninput = e => { S.volume = Number(e.target.value)/100; $('volumeV')
 
 // ---------- VOCE BITS (stesse funzioni da usare in overlay.html) ----------
 // toglie emote dei bits, link, parole vietate, lettere ripetute; taglia alla lunghezza massima
+// ---------- PAROLE VIETATE ALLA VOCE (uguale in index.html e overlay.html) ----------
+// Confronta come SUONANO: n3gr0, neeegro, n.e.g.r.o, n*gro, diokane… Valgono le parole intere ("negroni" e "Nigeria" si salvano).
+// parola* = tutto quello che inizia così · *parola* = anche in mezzo ad altre lettere (afro_chan si legge "a-froci-an")
+function suonoDi(x, morbida){
+  let t = String(x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); if (!/[a-z]/.test(t)) return '';
+  t = t.replace(/[!|](?=[a-z0-9@$*])/g, 'i').replace(/[@4]/g, 'a').replace(/[$5]/g, 's').replace(/0/g, 'o').replace(/1/g, 'i').replace(/3/g, 'e').replace(/7/g, 't').replace(/8/g, 'b').replace(/9/g, 'g').replace(/[#%]/g, '*').replace(/[^a-z*]/g, '').replace(/^\*+/, '').replace(/ph/g, 'f');
+  if (t.replace(/\*/g, '').length < 3) t = t.replace(/\*/g, '');
+  if (morbida) t = t.replace(/[jy]/g, 'i').replace(/c+h/g, m => 'c'.repeat(m.length - 1) + 'i');
+  else t = t.replace(/c+h/g, m => 'k'.repeat(m.length - 1));
+  return t.replace(/c+(?![cei])/g, (m, i) => morbida && t[i + m.length] === '*' ? m : 'k'.repeat(m.length)).replace(/q/g, 'k');
+}
+// t = quello che c'è scritto, v = la parola vietata: le lettere ripetute e gli asterischi non la nascondono
+function suonaCome(t, v, inizio, fine){
+  const visti = new Set(), va = (i, j) => {   // visti: strade già provate senza successo
+    const k = i * 200 + j; if (visti.has(k)) return false; visti.add(k);
+    if (j === v.length) return fine || i === t.length || ((t[i] === '*' || t[i] === t[i - 1]) && va(i + 1, j));
+    if (i >= t.length) return false;
+    if (t[i] === '*') return va(i + 1, j) || va(i + 1, j + 1);
+    return (t[i] === v[j] && va(i + 1, j + 1)) || (j > 0 && t[i] === v[j - 1] && va(i + 1, j));
+  };
+  for (let i = 0; i < (inizio ? t.length : 1); i++) if (va(i, 0)) return true;
+  return false;
+}
+function togliVietate(testo, elenco){
+  const pezzi = []; let trovate = 0;
+  String(testo).split(/[\s'’]+/).filter(Boolean).forEach(o => { const sola = suonoDi(o).length === 1, u = pezzi[pezzi.length - 1];
+    if (sola && u && u.sola){ u.o += ' ' + o; u.x += o; } else pezzi.push({ o, x: o, sola }); });
+  pezzi.forEach(p => { p.s = [suonoDi(p.x), suonoDi(p.x, true)]; });
+  String(elenco || '').split(/[,\n]+/).forEach(v => {
+    v = v.trim(); const inizio = v.startsWith('*'), fine = v.endsWith('*'), parole = v.replace(/^\*|\*$/g, '').split(/\s+/).map(p => suonoDi(p)).filter(Boolean); if (!parole.length) return;
+    const ce = (p, w, a, b) => !!p && p.s.some(s => s && suonaCome(s, w, a, b)), n = parole.length;
+    for (let i = 0; i < pezzi.length; i++){
+      const k = ce(pezzi[i], suonoDi(v.replace(/[*\s]/g, '')), inizio, fine) ? 1   // anche tutta attaccata
+        : n > 1 && parole.every((w, j) => ce(pezzi[i + j], w, inizio && !j, fine && j === n - 1)) ? n : 0;
+      if (k){ trovate++; pezzi.splice(i, k); i--; }
+    }
+  });
+  return { testo: trovate ? pezzi.map(p => p.o).join(' ') : String(testo), trovate };
+}
+// il nome di chi scrive: se suona male non si legge
+const nomeVoce = (n, cfg) => n && !togliVietate(n, cfg.ttsVietate).trovate ? n : '';
 function pulisciTTS(testo, cfg, bit){
   let t = ' ' + (testo || '') + ' ';
   t = t.replace(/https?:\/\/\S+|www\.\S+/gi, ' ');
   if (bit) t = t.replace(/(^|\s)[a-z]+\d+(?=\s)/gi, ' ');           // Cheer100, Kappa50, …
-  String(cfg.ttsVietate || '').split(',').map(p => p.trim()).filter(Boolean).forEach(p => {
-    t = t.replace(new RegExp(p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), ' ');
-  });
+  { const v = togliVietate(t, cfg.ttsVietate); if (v.trovate && cfg.ttsSalta !== false){ console.log('Voce: messaggio non letto, contiene una parola vietata'); return ''; } t = v.testo; }
   t = t.replace(/(.)\1{3,}/g, '$1$1$1');                   // "!!!!!!!" → "!!!"
   t = t.replace(/\s+/g, ' ').trim();
   const max = Number(cfg.ttsMax) || 150;
@@ -1916,7 +1957,7 @@ function pulisciTTS(testo, cfg, bit){
 function fraseBits(nome, bits, messaggio, cfg){
   if (!cfg.ttsBits || Number(bits) < (Number(cfg.ttsMin) || 1)) return null;
   const msg = pulisciTTS(messaggio, cfg, true);
-  const intro = cfg.ttsNome ? `${nome || 'Anonimo'} ha mandato ${bits} bits` : '';
+  const intro = cfg.ttsNome ? `${nomeVoce(nome, cfg) || 'Anonimo'} ha mandato ${bits} bits` : '';
   const f = [intro, msg].filter(Boolean).join(': ');
   return f.slice(0, 200) || null;                          // Google accetta max ~200 caratteri
 }
@@ -1965,6 +2006,8 @@ $('ttsVel').oninput = e => { S.ttsVel = Number(e.target.value); $('ttsVelV').tex
 $('ttsMax').value = S.ttsMax; $('ttsMaxV').textContent = S.ttsMax;
 $('ttsMax').oninput = e => { S.ttsMax = Number(e.target.value); $('ttsMaxV').textContent = e.target.value; salva(); };
 $('ttsVietate').value = S.ttsVietate;
+$('ttsSalta').checked = S.ttsSalta !== false;
+$('ttsSalta').onchange = e => { S.ttsSalta = e.target.checked; salva(); };
 $('ttsVietate').oninput = e => { S.ttsVietate = e.target.value; salva(); };
 $('ttsAscolta').onclick = () => {
   fermaAscolto(); if ('speechSynthesis' in window) speechSynthesis.cancel();
@@ -2006,7 +2049,7 @@ function copia(testo, conferma){
 // dalle impostazioni dell'overlay (link o impostazioni.json) a quelle della pagina
 function applicaImpostazioni(U, pagina){
   const semplici = ['diagnostica', 'durataAlertSecondi', 'volume', 'posizione', 'riscattabiliConRiquadro',
-    'pausaCoda', 'ttsBits', 'ttsMin', 'ttsMotore', 'ttsNome', 'ttsVel', 'ttsMax', 'ttsVietate', 'comandiRiquadro', 'ttsRiscNome'];
+    'pausaCoda', 'ttsBits', 'ttsMin', 'ttsMotore', 'ttsNome', 'ttsVel', 'ttsMax', 'ttsVietate', 'ttsSalta', 'comandiRiquadro', 'ttsRiscNome'];
   semplici.forEach(k => { if (U[k] !== undefined) S[k] = U[k]; });
   if (U.suoni) S.suoni = { ...S.suoni, ...U.suoni };
   if (U.attivi) S.attivi = { ...S.attivi, ...U.attivi };
