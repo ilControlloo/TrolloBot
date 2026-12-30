@@ -10,6 +10,8 @@
   :root{--lilla:#efe9dc;--ametista:#e5132b;--bordo:#3a3733;--card:#191817;--fondo:#0e0e0e}
   *{box-sizing:border-box}
   body{margin:0;font-family:"Chakra Petch",system-ui,sans-serif;background:var(--fondo);color:#efe9dc;font-size:16px}
+  [hidden]{display:none!important}
+  #cardMusica .toggle,#cardWidget .toggle{margin-top:8px}#cardMusica code{white-space:nowrap}#cardMusica h3{margin:22px 0 0}#cardMusica h3+.riga3{margin-top:-6px}#cardMusica .serverBox h3{margin:0 0 4px}
   main{max-width:720px;margin:0 auto;padding:8px 16px 140px}
   /* testata fissa con le schede */
   .testata{position:sticky;top:0;z-index:20;background:rgba(14,14,14,.97);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
@@ -171,6 +173,7 @@
     <button type="button" data-tab="riscattabili">🎁 Riscattabili</button>
     <button type="button" data-tab="comandi">💬 Comandi</button>
     <button type="button" data-tab="accessi">👥 Accessi</button>
+    <button type="button" data-tab="musica">🎶 Musica</button>
     <button type="button" data-tab="ruota">🎡 Ruota</button>
     <button type="button" data-tab="voce">🗣️ Voce</button>
     <button type="button" data-tab="file">🎵 File</button>
@@ -367,6 +370,97 @@
     <div id="riepilogoAccessi" class="aiuto"></div>
   </div>
 
+  <!-- ================= MUSICA ================= -->
+  <div class="card" data-tab="musica" id="cardMusica">
+    <h2>🎶 Song request</h2>
+    <p class="aiuto">Gli spettatori chiedono una canzone con un comando, un riscattabile o i bit, e TrolloBot la mette <b>nella coda del tuo Spotify</b>.
+      Passa tutto dal tuo Streamer.bot: serve Spotify Premium e Spotify già in riproduzione sul PC.</p>
+    <div class="serverBox">
+      <h3>🎧 Spotify</h3>
+      <div id="muStato" class="vuoto">controllo…</div>
+      <details class="come" id="muCome"><summary>Preparazione (una volta sola)</summary>
+        <ol class="aiuto">
+          <li><b>Importa le azioni in Streamer.bot.</b> <button type="button" id="muImporta" class="sec piccolo">📋 Copia il codice</button><br>In Streamer.bot premi <b>Import</b> in alto, incolla nel campo in alto e conferma con <b>Import</b>.</li>
+          <li><b>Crea l'app su Spotify.</b> Apri <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">developer.spotify.com/dashboard</a>, premi <b>Create app</b>, nome <code>TrolloBot</code>. In <b>Redirect URIs</b> metti:<br>
+            <code>http://127.0.0.1:47813/callback</code> <button type="button" id="muRitorno" class="sec piccolo">📋 Copia</button><br>Spunta <b>Web API</b> e salva.</li>
+          <li><b>Copia il Client ID</b> dell'app qui sotto e premi Collega. Il Client secret non serve: non copiarlo da nessuna parte.</li>
+        </ol>
+      </details>
+      <div id="muCollegaBox">
+        <label for="muClient">Client ID</label>
+        <input id="muClient" type="text" placeholder="32 lettere e numeri" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <button type="button" id="muCollega">🎧 Collega Spotify</button>
+      </div>
+      <button type="button" id="muScollega" class="sec piccolo" hidden>Scollega Spotify</button>
+    </div>
+    <label class="toggle"><input type="checkbox" id="muAttiva"> Song request attivo</label>
+    <div id="muCorpo">
+      <h3>💬 Comando</h3>
+      <div class="riga3"><div><label for="muComando">Per chiedere una canzone</label><input id="muComando" type="text" placeholder="!sr" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+        <div><label for="muAttesa">Attesa per persona (secondi)</label><input id="muAttesa" type="number" inputmode="numeric" min="0" step="5"></div></div>
+      <div id="muAcc"></div>
+      <p class="aiuto">I mod non hanno attesa. Gli utenti esclusi nella scheda 👥 Accessi restano esclusi anche qui.</p>
+
+      <h3>🎁 Riscattabili</h3>
+      <div class="riga3"><div><label for="muPremio">Per chiedere una canzone</label><input id="muPremio" type="text" list="muPremi" placeholder="es. Richiedi Canzone" autocomplete="off"></div>
+        <div><label for="muPremioSkip">Per saltare la canzone</label><input id="muPremioSkip" type="text" list="muPremi" placeholder="es. SKIP" autocomplete="off"></div></div>
+      <datalist id="muPremi"></datalist>
+      <p class="aiuto">Il primo su Twitch e Kick deve chiedere un testo allo spettatore: lì scrive il titolo o il link. Vuoto = nessun riscattabile.</p>
+
+      <h3>💎 Bit</h3>
+      <label for="muBits">Bit minimi per chiedere una canzone (0 = spento)</label>
+      <input id="muBits" type="number" inputmode="numeric" min="0" step="50">
+
+      <h3>🚦 Limiti</h3>
+      <label for="muMax">Durata massima (minuti, 0 = nessun limite)</label>
+      <input id="muMax" type="number" inputmode="numeric" min="0" max="60">
+      <label class="toggle"><input type="checkbox" id="muEsplicite"> Niente canzoni esplicite</label>
+      <label for="muVietate">Canzoni o artisti vietati (separati da virgola)</label>
+      <input id="muVietate" type="text" autocomplete="off">
+
+      <h3>⏭️ Altri comandi</h3>
+      <div class="riga3"><div><label for="muSkip">Salta la canzone</label><input id="muSkip" type="text" placeholder="!skip" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+        <div><label for="muSong">Che canzone è?</label><input id="muSong" type="text" placeholder="!song" autocomplete="off" autocapitalize="off" spellcheck="false"></div></div>
+      <p class="aiuto">Chi può saltare la canzone:</p><div id="muSkipAcc"></div>
+
+      <h3>🗨️ Risposte in chat</h3>
+      <label class="toggle"><input type="checkbox" id="muRispondi"> TrolloBot risponde in chat</label>
+      <label for="muROk">Canzone in coda</label><input id="muROk" type="text" maxlength="400">
+      <label for="muRErrore">Quando non si può</label><input id="muRErrore" type="text" maxlength="400">
+      <label for="muRSong">Risposta a “che canzone è?”</label><input id="muRSong" type="text" maxlength="400">
+      <label for="muRSkip">Canzone saltata</label><input id="muRSkip" type="text" maxlength="400">
+      <p class="aiuto"><code>{titolo}</code> <code>{artista}</code> <code>{utente}</code> · <code>{errore}</code> il motivo · <code>{chiesta}</code> “(chiesta da …)” · <code>{link}</code> il link di Spotify.</p>
+
+      <h3>🧪 Prova dal vivo</h3>
+      <p class="aiuto">Mette davvero la canzone nella coda di Spotify.</p>
+      <input id="muProvaTesto" type="text" placeholder="titolo o link" autocomplete="off">
+      <button type="button" id="muProva">➕ Metti in coda</button> <button type="button" id="muProvaSkip" class="sec">⏭️ Salta quella che suona</button>
+      <div id="muEsito" class="aiuto" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <div class="card" data-tab="musica" id="cardWidget">
+    <h2>📺 Widget “In riproduzione”</h2>
+    <p class="aiuto">Mostra in OBS la canzone che suona, con la copertina e chi l'ha chiesta. Funziona anche con il song request spento. Dopo ogni modifica premi 💾 Salva: OBS si aggiorna da solo.</p>
+    <div id="wiCornice" style="overflow:hidden;border-radius:12px;background:repeating-conic-gradient(#3a3733 0 25%,#2a2826 0 50%) 0 0/24px 24px"><iframe id="wiFrame" title="Anteprima del widget" scrolling="no" style="border:0;display:block;transform-origin:0 0"></iframe></div>
+    <label for="wiStile">Stile</label>
+    <select id="wiStile"><option value="trollo">⚙️ Trollo: targa nera e rossa</option><option value="vinile">💿 Vinile: il disco gira</option><option value="copertina">🎨 Copertina sfocata</option><option value="barra">➖ Barra sottile</option><option value="verticale">🖼️ Verticale: copertina grande</option></select>
+    <div class="riga3"><div><label for="wiSfondo">Sfondo</label><select id="wiSfondo"><option value="scuro">Scuro</option><option value="copertina">Copertina sfocata</option><option value="colore">Colore</option><option value="trasparente">Trasparente</option></select></div>
+      <div><label for="wiFont">Scritte</label><select id="wiFont"><option>Chakra Petch</option><option>Oswald</option><option>Poppins</option><option>Inter</option></select></div></div>
+    <label class="toggle"><input type="checkbox" id="wiAuto"> Colore preso dalla copertina</label>
+    <div id="wiColoreBox"><label for="wiColore">Colore</label><input id="wiColore" type="color"></div>
+    <label for="wiDim">Grandezza <span id="wiDimV"></span></label><input id="wiDim" type="range" min="50" max="250" step="5">
+    <label for="wiPos">Allineato a</label><select id="wiPos"><option value="sinistra">Sinistra</option><option value="centro">Centro</option><option value="destra">Destra</option></select>
+    <label class="toggle"><input type="checkbox" id="wiChiesta"> Chi l'ha chiesta</label>
+    <label class="toggle"><input type="checkbox" id="wiTempo"> Barra del tempo</label>
+    <label class="toggle"><input type="checkbox" id="wiProssima"> Prossima canzone</label>
+    <label class="toggle"><input type="checkbox" id="wiAlbum"> Nome dell'album</label>
+    <label for="wiEtichetta">Scritta sopra il titolo (vuota = niente)</label><input id="wiEtichetta" type="text" maxlength="40" autocomplete="off">
+    <label for="wiPausa">Quando Spotify è in pausa</label><select id="wiPausa"><option value="nascondi">Il widget sparisce</option><option value="mostra">Resta con la canzone ferma</option></select>
+    <div class="serverBox"><h3>➕ Metterlo in OBS</h3>
+      <p class="aiuto">Fonti → + → <b>Browser</b>, spunta <b>File locale</b> e scegli <code>TrolloBot-musica.html</code> nella cartella Download → TrolloBot. <b id="wiMisure"></b></p></div>
+  </div>
+
   <!-- RUOTA DELLA FORTUNA -->
   <div class="card" data-tab="ruota">
     <h2>🎡 Ruota della fortuna</h2>
@@ -527,7 +621,7 @@
 </div>
 
 <script>
-const VERSIONE = '2026-12-29f';
+const VERSIONE = '2026-12-30a';
 // Cartella del sito. Aperta dal file sul PC (TrolloBot-pannello / TrolloBot-OBS) la dice il file stesso.
 const BASE = window.TROLLO_BASE || (location.origin + location.pathname.replace(/[^/]*$/, ''));
 const LOCALE = !!window.TROLLO_BASE;   // aperta dal PC: può parlare con Streamer.bot sulla rete di casa
@@ -556,8 +650,13 @@ const PREDEFINITE = {
   ruota: { attiva: false, spicchi: ['Premio 1','Premio 2','Premio 3','Premio 4','Premio 5','Premio 6'], img: '',
            colori: [], suoniSpicchi: [], animSpicchi: [], comando: '!ruota', chi: 'mod', cd: 10, cmdPremi: '!premi', chiPremi: 'mod',
            premio: '', suonoGiro: '', suonoFine: '', durata: 7, resta: 6, voce: false,
-           chat: true, msgChat: '🎡 La ruota ha deciso! {utente} ha vinto: {premio}' }
+           chat: true, msgChat: '🎡 La ruota ha deciso! {utente} ha vinto: {premio}' },
+  musica: { attiva: false, comando: '!sr', acc: { gr: [], si: [], no: [] }, attesa: 60, premio: '', premioSkip: '', bits: 0, maxMinuti: 10, noEsplicite: false, vietate: '',
+            skip: '!skip', skipAcc: { gr: ['mod'], si: [], no: [] }, song: '!song', rispondi: true,
+            risposte: { ok: '🎵 {titolo} di {artista} è in coda! (chiesta da {utente})', errore: '⚠️ {utente}: {errore}', song: '🎶 Ora suona: {titolo} di {artista}{chiesta}', skip: '⏭️ Canzone saltata da {utente}' },
+            widget: { stile: 'trollo', sfondo: 'scuro', font: 'Chakra Petch', auto: false, colore: '#e5132b', dim: 100, pos: 'sinistra', chiesta: true, tempo: true, prossima: false, album: false, etichetta: 'In riproduzione', pausa: 'nascondi' } }
 };
+const unisciMusica = m => { const b = JSON.parse(JSON.stringify(PREDEFINITE.musica)); m = m || {}; return { ...b, ...m, acc: { ...b.acc, ...m.acc }, skipAcc: { ...b.skipAcc, ...m.skipAcc }, risposte: { ...b.risposte, ...m.risposte }, widget: { ...b.widget, ...m.widget } }; };
 const mem = {
   get(k){ try { return localStorage.getItem('trollo:' + k); } catch { return null; } },
   set(k,v){ try { localStorage.setItem('trollo:' + k,v); } catch {} },
@@ -570,6 +669,7 @@ try { S = JSON.parse(mem.get('impostazioni')) || {}; } catch { S = {}; }
 S = { ...PREDEFINITE, ...S, sb:{...PREDEFINITE.sb, ...(S.sb||{})}, volFile:{...(S.volFile||{})}, pos:{...(S.pos||{})}, zoomAnim:{...(S.zoomAnim||{})}, alertIntero:{...(S.alertIntero||{})}, alertScritta:{...(S.alertScritta||{})}, emote:{...PREDEFINITE.emote, ...(S.emote||{})}, volumi:{...PREDEFINITE.volumi, ...(S.volumi||{})}, suoni:{...PREDEFINITE.suoni, ...(S.suoni||{})}, attivi:{...PREDEFINITE.attivi, ...(S.attivi||{})},
       immagini:{...PREDEFINITE.immagini, ...(S.immagini||{})} };
 if (!Array.isArray(S.riscattabili)) S.riscattabili = [];
+S.musica = unisciMusica(S.musica);
 if (!Array.isArray(S.comandi)) S.comandi = [];
 if (!S.effetti || typeof S.effetti !== 'object') S.effetti = {};
 S.ruota = { ...PREDEFINITE.ruota, ...(S.ruota || {}) };
@@ -632,7 +732,8 @@ function perOverlay(){
              suoniSpicchi: S.ruota.spicchi.map((x, i) => S.ruota.suoniSpicchi[i] || ''),
              animSpicchi: S.ruota.spicchi.map((x, i) => S.ruota.animSpicchi[i] || '') },
     ttsBits: S.ttsBits, ttsMin: Number(S.ttsMin) || 1, ttsMotore: S.ttsMotore, ttsNome: S.ttsNome,
-    ttsVel: S.ttsVel, ttsMax: S.ttsMax, ttsVietate: S.ttsVietate
+    ttsVel: S.ttsVel, ttsMax: S.ttsMax, ttsVietate: S.ttsVietate,
+    musica: { ...S.musica, comando: normCmd(S.musica.comando), skip: normCmd(S.musica.skip), song: normCmd(S.musica.song) }
   };
 }
 let timerAnteprima;
@@ -683,15 +784,16 @@ function sbCollega(){
   ws.onclose = riprova; ws.onerror = () => {};
   ws.onmessage = ev => {
     let m; try { m = JSON.parse(ev.data); } catch { return; }
+    if (musica.ricevi(m)) return;
     if (m.id === 'GetInfo'){ sb.versione = (m.info && m.info.version) || ''; mostraSb(); }
     else if (m.id === 'GetActions'){
       azioniSb = (m.actions || []).filter(a => a.enabled !== false).map(a => a.name).sort((a, b) => a.localeCompare(b));
-      mem.set('azioniSb', JSON.stringify(azioniSb)); riempiAzioni(); mostraSb();
+      mem.set('azioniSb', JSON.stringify(azioniSb)); riempiAzioni(); mostraSb(); muMostra();
     } else if (m.id === 'GetEvents'){
       const E = m.events || {}, prendi = n => (E[n] || E[n.toLowerCase()] || []).filter(x => /Reward.*Redemption|Redemption.*Reward|RewardRedeem/i.test(x) && !/Updated/i.test(x));
       const ev2 = { Twitch: prendi('Twitch'), Kick: prendi('Kick') };
       Object.keys(ev2).forEach(k => { if (!ev2[k].length) delete ev2[k]; });
-      if (Object.keys(ev2).length) ws.send(JSON.stringify({ request: 'Subscribe', id: 'iscrivi', events: ev2 }));
+      ws.send(JSON.stringify({ request: 'Subscribe', id: 'iscrivi', events: { ...ev2, General: ['Custom'] } })); muControlla();
     } else if (m.event && /Reward/i.test(m.event.type || '')){
       const d = m.data || {}, r = d.reward && typeof d.reward === 'object' ? d.reward : {};
       const t = r.title || r.name || d.rewardTitle || d.reward_title || d.rewardName || d.title;
@@ -715,7 +817,7 @@ const MEDIA_RE = /\.(mp3|wav|ogg|m4a|aac|gif|webp|png|apng|webm|mp4|mov)$/i;
 const fileAudio = () => audioFiles.filter(f => AUDIO_RE.test(f) || /\.(mp4|mov)$/i.test(f));
 const fileAnim = () => audioFiles.filter(f => ANIM_RE.test(f));
 // file del sito che non sono suoni/animazioni da scegliere (l'icona dell'app è un png ma non è un'animazione)
-const PAGINE_SITO = ['index.html', 'overlay.html', 'impostazioni.json'];
+const PAGINE_SITO = ['index.html', 'overlay.html', 'musica.html', 'trollobot-musica.sb', 'impostazioni.json'];
 const NON_MEDIA = ['icona-app.png'];
 const eMedia = f => MEDIA_RE.test(f) && !NON_MEDIA.includes(f.toLowerCase());
 let altriFiles = [];      // altri file nella cartella principale del sito (eliminabili)
@@ -1405,7 +1507,7 @@ function componiRisposta(modello, utente, resto, piattaforma){
     const u = new Uint32Array(1); crypto.getRandomValues(u); return a + (u[0] % (b - a + 1)); };
   const bersaglio = (String(resto || '').split(/\s+/)[0] || '').replace(/^@+/, '') || utente;
   return String(modello)
-    .replace(/\{comandi(?::([^}]*))?\}/gi, (_, e) => elencoComandi(S.comandi, e))
+    .replace(/\{comandi(?::([^}]*))?\}/gi, (_, e) => elencoComandi(S.comandi, [e, S.musica.attiva && !accPieno(S.musica.acc) ? S.musica.comando : '', S.musica.attiva ? S.musica.song : ''].filter(Boolean).join(' ')))
     .replace(/\{numero(?::\s*(-?\d+)\s*-\s*(-?\d+))?\}/gi, (_, a, b) => String(a !== undefined ? casuale(Number(a), Number(b)) : casuale(1, 100)))
     .replace(/\{scegli:([^}]*)\}/gi, (_, l) => { const v = l.split('|').map(x => x.trim()).filter(Boolean); return v.length ? v[casuale(0, v.length - 1)] : ''; })
     .replace(/\{utente\}/gi, utente || '')
@@ -1844,6 +1946,7 @@ function applicaImpostazioni(U, pagina){
   if (Array.isArray(U.comandi)) S.comandi = U.comandi.map(x => ({ c: x.c || '', file: x.s || '', img: x.a || '', acc: { ...ACC_VUOTO(), ...(x.acc || {}) }, cd: x.cd ?? 30, r: x.r || '', v: x.v ?? 1, z: x.z ?? 1, az: x.az || '', sec: x.sec || 0, intero: !!x.intero, ...(x.lista !== undefined ? { lista: !!x.lista } : {}) }));
   if (U.ruota && Array.isArray(U.ruota.spicchi)) S.ruota = { ...PREDEFINITE.ruota, ...U.ruota };
   if (U.effetti && typeof U.effetti === 'object') S.effetti = { ...U.effetti };
+  if (U.musica) S.musica = unisciMusica(U.musica);
 }
 
 // ---------- IMPOSTAZIONI SUL SITO (impostazioni.json) ----------
@@ -2119,6 +2222,167 @@ function controllaRiscattabili(){
   av.innerHTML = msg.length ? '<div class="avviso" style="margin:6px 0">⚠️ ' + [...new Set(msg)].map(esc).join('<br>⚠️ ').replace(/&lt;b&gt;|&lt;\/b&gt;/g, '') + '</div>' : '';
 }
 
+// ---------- MUSICA: parla con Spotify passando dalle azioni di Streamer.bot (uguale in index.html, overlay.html e musica.html) ----------
+function creaMusica(manda){
+  const AZIONE = 'TrolloBot Musica', LOGIN = 'TrolloBot Collega Spotify', attese = new Map(), chieste = new Map();
+  try { JSON.parse(localStorage.getItem('trollo:chieste') || '[]').forEach(([k, v]) => { if (Date.now() - v.t < 12 * 3600e3) chieste.set(k, v); }); } catch {}
+  const semplice = x => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const trova = m => { for (let x = m, i = 0; x && i < 5; i++, x = x.data){ if (typeof x === 'string'){ try { x = JSON.parse(x); } catch { return null; } } if (x && x.trolloMusica) return x.trolloMusica; } return null; };
+  function azione(args, ms = 15000, nome = AZIONE){
+    const id = 'mus-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    return new Promise(ok => {
+      const fine = x => { if (attese.delete(id)){ clearTimeout(t); ok(x); } };
+      const t = setTimeout(() => fine({ stato: -2 }), ms); attese.set(id, fine);
+      if (!manda({ request: 'DoAction', id, action: { name: nome }, args: { id, ...args } })) fine({ stato: -1 });
+    });
+  }
+  // da chiamare per ogni messaggio di Streamer.bot: true se era roba della musica
+  function ricevi(m){
+    if (m && typeof m.id === 'string' && m.id.startsWith('mus-')){ if (m.status === 'error') attese.get(m.id)?.({ stato: -3 }); return true; }
+    const t = trova(m); if (!t) return false;
+    if (t.login){ api.quandoLogin?.(t.login); return true; }
+    if (t.collegamento) api.quandoStato?.(t.collegamento);
+    // una canzone messa in coda da qualsiasi copia di TrolloBot: ricordo chi l'ha chiesta
+    if (t.metodo === 'POST' && /queue/.test(t.via || '') && t.stato >= 200 && t.stato < 300 && t.nota) try {
+      const n = JSON.parse(t.nota); n.t = Date.now(); chieste.set(n.uri, n); while (chieste.size > 80) chieste.delete(chieste.keys().next().value);
+      localStorage.setItem('trollo:chieste', JSON.stringify([...chieste])); } catch {}
+    attese.get(t.id)?.(t); return true;
+  }
+  const chiama = (metodo, via, nota) => azione({ azione: 'chiama', metodo, via, nota: nota ? JSON.stringify(nota) : '' });
+  const bene = r => r.stato >= 200 && r.stato < 300;
+  function errore(r){
+    const e = (r.corpo && r.corpo.error) || {}, m = String(e.message || ''), perche = String(e.reason || '');
+    if (r.stato === -1) return { errore: 'Streamer.bot non è collegato', tecnico: true };
+    if (r.stato === -3) return { errore: 'in Streamer.bot manca l\'azione “' + AZIONE + '”: importala dalla scheda 🎶 Musica', tecnico: true };
+    if (r.stato === -2 || r.stato === 0 || r.stato >= 500) return { errore: 'Spotify non risponde, riprova tra poco' };
+    if (r.stato === 401) return { errore: 'Spotify non è collegato: collegalo dalla scheda 🎶 Musica', tecnico: true };
+    if (perche === 'NO_ACTIVE_DEVICE' || (r.stato === 404 && /device|player/i.test(m))) return { errore: 'Spotify non sta suonando niente' };
+    if (r.stato === 403) return { errore: /premium/i.test(m + perche) ? 'serve Spotify Premium' : 'Spotify non lo permette' + (m ? ' (' + m + ')' : ''), tecnico: true };
+    if (r.stato === 429) return { errore: 'troppe richieste tutte insieme, riprova tra poco' };
+    return { errore: m || 'errore ' + r.stato };
+  }
+  function brano(t){
+    if (!t) return null;
+    const img = [...((t.album || t.show || {}).images || t.images || [])].sort((a, b) => (b.width || 0) - (a.width || 0));
+    return { uri: t.uri, uri2: (t.linked_from || {}).uri || '', titolo: t.name || '', artista: t.artists ? t.artists.map(a => a.name).join(', ') : (t.show || {}).name || '', album: (t.album || {}).name || '',
+      copertina: (img.find(i => i.width && i.width <= 320) || img[0] || {}).url || '', durata: t.duration_ms || 0, esplicita: !!t.explicit, link: (t.external_urls || {}).spotify || '' };
+  }
+  const chi = b => { const n = chieste.get(b.uri) || chieste.get(b.uri2) || [...chieste.values()].find(x => x.titolo && semplice(x.titolo) === semplice(b.titolo) && semplice(x.artista) === semplice(b.artista)); return n ? n.utente : ''; };
+  const api = {
+    AZIONE, LOGIN, azione, ricevi, quandoLogin: null, quandoStato: null,
+    async ora(){
+      const r = await chiama('GET', '/me/player/currently-playing?additional_types=track,episode');
+      if (!bene(r)) return { ...errore(r), stato: r.stato };
+      if (!r.corpo || !r.corpo.item) return { suona: false };
+      const b = brano(r.corpo.item); return { ...b, suona: !!r.corpo.is_playing, progresso: r.corpo.progress_ms || 0, chiesta: chi(b) };
+    },
+    async prossima(){ const r = await chiama('GET', '/me/player/queue'); const b = bene(r) && r.corpo ? brano((r.corpo.queue || [])[0]) : null; return b ? { ...b, chiesta: chi(b) } : null; },
+    async salta(){ const r = await chiama('POST', '/me/player/next'); return bene(r) ? { ok: true } : errore(r); },
+    // cerca la canzone, controlla i limiti e la mette in coda
+    async richiedi(testo, utente, piattaforma, m){
+      testo = String(testo || '').trim().slice(0, 200);
+      const id = (testo.match(/(?:open\.spotify\.com\/(?:intl-[a-z-]+\/)?track\/|spotify:track:)([A-Za-z0-9]{22})/) || [])[1];
+      let t;
+      if (id){
+        const r = await chiama('GET', '/tracks/' + id);
+        if (!bene(r)) return r.stato === 404 || r.stato === 400 ? { errore: 'quel link di Spotify non è valido' } : errore(r);
+        t = r.corpo;
+      } else if (/https?:\/\/|www\./i.test(testo)) return { errore: 'va bene solo il link di una canzone di Spotify, oppure il titolo' };
+      else {
+        const r = await chiama('GET', '/search?type=track&limit=5&q=' + encodeURIComponent(testo));
+        if (!bene(r)) return errore(r);
+        const l = ((r.corpo || {}).tracks || {}).items || [];
+        t = m.noEsplicite ? l.find(x => !x.explicit) : l[0];
+        if (!t) return { errore: l.length ? 'ho trovato solo versioni esplicite' : 'non ho trovato “' + testo + '”' };
+      }
+      const b = brano(t), max = Number(m.maxMinuti) || 0, dove = (b.titolo + ' ' + b.artista).toLowerCase();
+      if (m.noEsplicite && b.esplicita) return { errore: '“' + b.titolo + '” è esplicita, non si può chiedere' };
+      if (max > 0 && b.durata > max * 60000) return { errore: '“' + b.titolo + '” è troppo lunga (massimo ' + max + ' minuti)' };
+      if (String(m.vietate || '').toLowerCase().split(/[,\n]+/).map(x => x.trim()).filter(Boolean).some(v => dove.includes(v))) return { errore: '“' + b.titolo + '” non si può chiedere' };
+      const q = await chiama('POST', '/me/player/queue?uri=' + encodeURIComponent(b.uri), { uri: b.uri, titolo: b.titolo, artista: b.artista, utente, piattaforma });
+      return bene(q) ? { ok: true, brano: b } : errore(q);
+    }
+  };
+  return api;
+}
+
+// ---------- 🎶 MUSICA ----------
+const musica = creaMusica(o => { if (!sb.ws || sb.ws.readyState !== 1) return false; sb.ws.send(JSON.stringify(o)); return true; });
+let muColl = null, muMsg = '', muTimer = null;
+const muAzioni = () => azioniSb.includes(musica.AZIONE) && azioniSb.includes(musica.LOGIN);
+function muMostra(){
+  const st = $('muStato'), c = muColl; let t, ok = false;
+  if (!LOCALE) t = 'Il collegamento a Spotify si fa e si controlla dal PC, aprendo TrolloBot-pannello.html. Tutto il resto lo cambi anche da qui.';
+  else if (!sb.ok) t = 'Streamer.bot non è collegato.';
+  else if (!muAzioni()) t = 'Mancano le azioni in Streamer.bot: importale con il primo punto della preparazione.';
+  else if (!c) t = 'controllo…';
+  else if (c.collegato){ ok = true; t = '✔ Collegato' + (c.nome ? ' come ' + c.nome : '') + (c.giorni <= 20 ? ' · Spotify chiederà di rifare il collegamento tra ' + c.giorni + ' giorni' : ''); }
+  else t = c.errore || 'Spotify non è collegato.';
+  if (!ok && muMsg) t = muMsg;
+  st.className = ok ? 'ok' : 'vuoto'; st.textContent = t;
+  $('muCollegaBox').hidden = ok || !LOCALE; $('muScollega').hidden = !ok; $('muCollega').disabled = !muAzioni() || !sb.ok;
+  if (c && c.clientId && !$('muClient').value) $('muClient').value = c.clientId;
+}
+async function muControlla(){
+  clearTimeout(muTimer); if (mem.get('tab') !== 'musica' || !LOCALE) return muMostra();
+  if (sb.ok && !muAzioni()) sb.ws.send(JSON.stringify({ request: 'GetActions', id: 'GetActions' }));
+  else if (sb.ok && !muMsg){ const r = await musica.azione({ azione: 'stato' }); if (r.collegamento) muColl = r.collegamento; else muColl = { errore: 'Streamer.bot non risponde alla richiesta: controlla che l\'azione “' + musica.AZIONE + '” sia accesa.' }; }
+  if (!$('muCome').dataset.fatto){ $('muCome').open = !(muColl && muColl.collegato); if (muColl) $('muCome').dataset.fatto = 1; }
+  muMostra(); clearTimeout(muTimer); muTimer = setTimeout(muControlla, muColl && muColl.collegato ? 60000 : 5000);
+}
+musica.quandoStato = c => { muColl = c; muMostra(); };
+musica.quandoLogin = url => { muMsg = 'Si è aperta la pagina di Spotify: premi Accetta.'; muMostra(); const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = ' Non si è aperta? Tocca qui.'; if (/^https:\/\/accounts\.spotify\.com\//.test(url)) $('muStato').append(a); };
+$('muCollega').onclick = async () => {
+  const id = $('muClient').value.trim(); if (!/^[0-9a-f]{32}$/i.test(id)){ alert('Il Client ID sono 32 lettere e numeri: lo trovi nella pagina della tua app su Spotify.'); return; }
+  muMsg = 'Apro Spotify…'; muMostra();
+  const r = await musica.azione({ azione: 'collega', clientId: id }, 270000, musica.LOGIN);
+  muMsg = ''; if (r.collegamento) muColl = r.collegamento; muControlla(); muMostra();
+};
+$('muScollega').onclick = async () => { if (!confirm('Scollego Spotify da TrolloBot?')) return; await musica.azione({ azione: 'scollega' }); muControlla(); };
+$('muRitorno').onclick = () => copia('http://127.0.0.1:47813/callback');
+let muCodice = '';
+const muPrendiCodice = async () => { if (!muCodice) try { const r = await fetch(BASE + 'trollobot-musica.sb?t=' + Date.now(), { cache: 'no-store' }); if (r.ok) muCodice = (await r.text()).trim(); } catch {} return muCodice; };
+$('muImporta').onclick = async () => { if (await muPrendiCodice()) copia(muCodice, 'Copiato ✔ Ora in Streamer.bot premi Import e incolla.'); else alert('Non riesco a scaricare il codice, riprova tra poco.'); };
+
+const MU = { muComando: 'comando', muAttesa: 'attesa', muPremio: 'premio', muPremioSkip: 'premioSkip', muBits: 'bits', muMax: 'maxMinuti', muVietate: 'vietate', muSkip: 'skip', muSong: 'song' };
+const MU_R = { muROk: 'ok', muRErrore: 'errore', muRSong: 'song', muRSkip: 'skip' };
+const WI = { wiStile: 'stile', wiSfondo: 'sfondo', wiFont: 'font', wiColore: 'colore', wiDim: 'dim', wiPos: 'pos', wiEtichetta: 'etichetta', wiPausa: 'pausa' };
+const WI_SI = { wiAuto: 'auto', wiChiesta: 'chiesta', wiTempo: 'tempo', wiProssima: 'prossima', wiAlbum: 'album' };
+const numero = e => e.type === 'number' || e.type === 'range';
+Object.entries(MU).forEach(([i, k]) => { $(i).oninput = e => { S.musica[k] = numero(e.target) ? Math.max(0, Number(e.target.value) || 0) : e.target.value; salva(); }; });
+Object.entries(MU_R).forEach(([i, k]) => { $(i).oninput = e => { S.musica.risposte[k] = e.target.value; salva(); }; });
+$('muAttiva').onchange = e => { S.musica.attiva = e.target.checked; $('muCorpo').hidden = !e.target.checked; salva(); };
+$('muEsplicite').onchange = e => { S.musica.noEsplicite = e.target.checked; salva(); };
+$('muRispondi').onchange = e => { S.musica.rispondi = e.target.checked; salva(); };
+Object.entries(WI).forEach(([i, k]) => { $(i).oninput = e => { S.musica.widget[k] = numero(e.target) ? Number(e.target.value) : e.target.value; if (k === 'stile') S.musica.widget.sfondo = e.target.value === 'copertina' ? 'copertina' : 'scuro'; wiMostra(); salva(); }; });
+Object.entries(WI_SI).forEach(([i, k]) => { $(i).onchange = e => { S.musica.widget[k] = e.target.checked; wiMostra(); salva(); }; });
+function wiMostra(){
+  const w = S.musica.widget; Object.entries(WI).forEach(([i, k]) => { if (document.activeElement !== $(i)) $(i).value = w[k]; }); Object.entries(WI_SI).forEach(([i, k]) => { $(i).checked = !!w[k]; });
+  $('wiDimV').textContent = w.dim + '%'; $('wiColoreBox').hidden = !!w.auto;
+  $('wiFrame').contentWindow?.postMessage({ aspetto: w }, '*');
+}
+window.addEventListener('message', e => {
+  if (e.source !== $('wiFrame').contentWindow || !e.data) return;
+  if (e.data.widgetPronto) return wiMostra();
+  const m = e.data.misure; if (!m || !(m.l > 0) || !(m.a > 0)) return;
+  const f = $('wiFrame'), l = Math.ceil(m.l), a = Math.ceil(m.a), z = Math.min(1, ($('wiCornice').clientWidth || 600) / l);
+  f.style.width = l + 'px'; f.style.height = a + 'px'; f.style.transform = 'scale(' + z + ')'; $('wiCornice').style.height = Math.ceil(a * z) + 'px';
+  $('wiMisure').textContent = 'Larghezza ' + l + ', altezza ' + a + '.';
+});
+function disegnaMusica(){
+  const m = S.musica;
+  Object.entries(MU).forEach(([i, k]) => { $(i).value = m[k] ?? ''; }); Object.entries(MU_R).forEach(([i, k]) => { $(i).value = m.risposte[k] ?? ''; });
+  $('muAttiva').checked = !!m.attiva; $('muCorpo').hidden = !m.attiva; $('muEsplicite').checked = !!m.noEsplicite; $('muRispondi').checked = m.rispondi !== false;
+  $('muAcc').replaceChildren(campoAccesso({ acc: m.acc }, true)); $('muSkipAcc').replaceChildren(campoAccesso({ acc: m.skipAcc }, true));
+  $('muPremi').innerHTML = [...new Set([...PREMI_NOTI, ...[...premiVisti.values()].map(x => x.t)])].map(x => `<option value="${esc(x)}">`).join('');
+  wiMostra();
+}
+const muDi = (t, ok) => { $('muEsito').className = ok ? 'ok' : 'ko'; $('muEsito').textContent = t; };
+$('muProva').onclick = async () => { const t = $('muProvaTesto').value.trim(); if (!t) return $('muProvaTesto').focus(); if (!LOCALE) return muDi('La prova si fa dal PC, con TrolloBot-pannello.html.');
+  muDi('cerco…', 1); const j = await musica.richiedi(t, 'ilControllo', 'TWITCH', S.musica); muDi(j.ok ? '✔ In coda: ' + j.brano.titolo + ' di ' + j.brano.artista : '⚠️ ' + j.errore, j.ok); };
+$('muProvaSkip').onclick = async () => { if (!LOCALE) return muDi('La prova si fa dal PC, con TrolloBot-pannello.html.'); const j = await musica.salta(); muDi(j.ok ? '✔ Saltata' : '⚠️ ' + j.errore, j.ok); };
+$('wiFrame').src = BASE + 'musica.html?r=' + Date.now() + '#demo=1';
+
 // ---------- SCHEDE ----------
 function mostraTab(t){
   if (!document.querySelector(`.schede [data-tab="${t}"]`)) t = 'rapido';
@@ -2128,6 +2392,7 @@ function mostraTab(t){
   const nav = $('schede'); nav.scrollTo({ left: btn.offsetLeft - nav.clientWidth / 2 + btn.clientWidth / 2, behavior: 'smooth' });
   mem.set('tab', t);
   if (t === 'accessi') disegnaEsclusi();
+  if (t === 'musica'){ disegnaMusica(); muPrendiCodice(); muControlla(); }
   window.scrollTo({ top: 0 });
 }
 document.querySelectorAll('.schede button').forEach(b => { b.onclick = () => mostraTab(b.dataset.tab); });
@@ -2307,7 +2572,7 @@ $('rapVai').onclick = async () => {
     salva(); rapScelti(); rapAvviso(); await caricaElencoAudio();
   } catch (e){
     S = JSON.parse(copia); salvataggioInCorso = false; salva();
-    disegnaRisc(); disegnaFissi(); disegnaCmd(); disegnaRuota(); disegnaEffetti();
+    disegnaRisc(); disegnaFissi(); disegnaCmd(); disegnaRuota(); disegnaEffetti(); disegnaMusica();
     dico('⚠️ Non riuscito: ' + e.message);
   }
   $('rapVai').disabled = false;
@@ -2315,7 +2580,9 @@ $('rapVai').onclick = async () => {
 rapModo('comando'); rapScelti(); riempiAzioni();
 
 // ---------- AVVIO ----------
-disegnaRisc(); disegnaFissi(); disegnaCmd(); disegnaRuota(); salva();
+// le impostazioni salvate prima della scheda Musica: aggiungo quelle di partenza, così non risultano "modifiche non salvate"
+try { const u = JSON.parse(mem.get('ultimoSalvato') || 'null'); if (u && !u.musica) mem.set('ultimoSalvato', JSON.stringify({ ...u, musica: perOverlay().musica })); } catch {}
+disegnaRisc(); disegnaFissi(); disegnaCmd(); disegnaRuota(); disegnaMusica(); salva();
 mostraTab(mem.get('tab') || 'rapido');
 sincronizza();
 avviaGitHub();

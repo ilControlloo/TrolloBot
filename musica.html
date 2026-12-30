@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>TrolloBot · In riproduzione</title>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Inter:wght@500;700&family=Oswald:wght@500;700&family=Poppins:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{--c:#e5132b;--z:1;--f:"Chakra Petch"}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:transparent;overflow:hidden;color:#efe9dc;font-family:var(--f),system-ui,sans-serif;font-weight:500}
+  #w{position:absolute;top:0;left:0;padding:16px;transform:scale(var(--z));transform-origin:0 0;transition:opacity .5s}
+  body.destra #w{left:auto;right:0;transform-origin:100% 0}
+  body.centro #w{left:50%;transform:translateX(-50%) scale(var(--z));transform-origin:50% 0}
+  #w.via{opacity:0}
+  .p{position:relative;display:flex;align-items:center;gap:18px;width:560px;padding:16px 22px 16px 16px;isolation:isolate}
+  .f{position:absolute;inset:0;z-index:-1;overflow:hidden;background:#0e0e0e}
+  .f i{position:absolute;inset:-30px;background:center/cover;filter:blur(24px) brightness(.5) saturate(1.3);display:none}
+  .cop{flex:none;width:112px;height:112px;background:var(--img,none) #24211f center/cover}
+  .t{flex:1;min-width:0}
+  .et{font-size:13px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--c);margin-bottom:4px}
+  .ti,.ar,.al,.pr{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ti{font-size:27px;font-weight:700;line-height:1.2}
+  .ti.lungo{text-overflow:clip}.ti.lungo span{display:inline-block;animation:scorri var(--d) ease-in-out infinite alternate}
+  @keyframes scorri{0%,18%{transform:none}82%,100%{transform:translateX(var(--s))}}
+  .ar{font-size:18px;line-height:1.35;color:#c9c2b4}
+  .al{font-size:14px;color:#aba497}
+  .ch{font-size:15px;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ch b{color:var(--ct,#ff5a6c)}
+  .te{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:13px;color:#c9c2b4;font-variant-numeric:tabular-nums}
+  .te div{flex:1;height:5px;background:rgba(239,233,220,.22)}.te div i{display:block;height:100%;width:0;background:var(--c)}
+  .pr{font-size:14px;color:#c9c2b4;margin-top:6px}
+  [hidden]{display:none!important}
+  body.nuova .cop,body.nuova .t{animation:entra .5s ease-out}
+  @keyframes entra{from{opacity:0;transform:translateY(10px)}}
+  /* sfondi */
+  body.sf-copertina .f i{display:block}
+  body.sf-colore .f{background:color-mix(in srgb,var(--c) 38%,#0e0e0e)}
+  body.sf-trasparente .f{background:none}
+  body.sf-trasparente .t{text-shadow:0 0 4px #000,0 1px 3px #000,0 2px 8px #000}
+  /* Trollo: targa con gli angoli tagliati, come gli alert */
+  .s-trollo .p{--g:20px;clip-path:polygon(0 0,calc(100% - var(--g)) 0,100% var(--g),100% 100%,var(--g) 100%,0 calc(100% - var(--g)))}
+  .s-trollo:not(.sf-trasparente) .p::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:var(--c)}
+  .s-trollo .cop{width:118px;height:118px;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+  .s-trollo .et{display:inline-block;background:var(--c);color:var(--cs,#fff);padding:2px 9px;text-shadow:none}
+  /* Vinile */
+  .s-vinile .p{gap:26px;padding:22px 26px}.s-vinile .f{border-radius:16px}
+  .s-vinile .cop{position:relative;width:128px;height:128px;border-radius:50%;background:repeating-radial-gradient(#111 0 2px,#1d1b1a 2px 4px);animation:gira 5s linear infinite}
+  .s-vinile .cop::before{content:"";position:absolute;inset:24px;border-radius:50%;background:var(--img) center/cover}
+  .s-vinile .cop::after{content:"";position:absolute;inset:60px;border-radius:50%;background:#efe9dc}
+  body.ferma .cop{animation-play-state:paused}
+  @keyframes gira{to{transform:rotate(1turn)}}
+  /* Copertina sfocata */
+  .s-copertina .f,.s-copertina .cop{border-radius:14px}
+  /* Barra */
+  .s-barra .p{width:640px;gap:12px;padding:8px 18px 8px 8px}.s-barra .cop{width:50px;height:50px}
+  .s-barra .t{display:flex;align-items:baseline;gap:12px}.s-barra .et,.s-barra .al,.s-barra .pr{display:none}
+  .s-barra .ti{font-size:21px;flex:0 1 auto;min-width:0}.s-barra .ar{font-size:16px;flex:0 1 auto;min-width:0}.s-barra .ch{margin:0 0 0 auto;flex:0 0 auto;max-width:210px}
+  .s-barra .te{position:absolute;left:0;right:0;bottom:0;margin:0}.s-barra .te span{display:none}.s-barra .te div{height:4px}
+  /* Verticale */
+  .s-verticale .p{flex-direction:column;align-items:stretch;gap:14px;width:320px;padding:18px}.s-verticale .cop{width:284px;height:284px}
+  .s-verticale .t{flex:none;width:100%}
+</style>
+</head>
+<body class="s-trollo sf-scuro">
+<div id="w" class="via"><div class="p"><div class="f"><i id="bg"></i></div><div class="cop" id="cop"></div>
+  <div class="t"><div class="et" id="et"></div><div class="ti" id="ti"><span></span></div><div class="ar" id="ar"></div><div class="al" id="al"></div>
+    <div class="ch" id="ch">chiesta da <b></b></div><div class="te" id="te"><span id="t1"></span><div><i id="ba"></i></div><span id="t2"></span></div><div class="pr" id="pr"></div></div></div></div>
+<script>
+const VERSIONE = '2026-12-30a';
+const BASE = window.TROLLO_BASE || (location.origin + location.pathname.replace(/[^/]*$/, '')), DEMO = /(^#|&)demo=1/.test(location.hash);
+const $ = id => document.getElementById(id);
+// ---------- MUSICA: parla con Spotify passando dalle azioni di Streamer.bot (uguale in index.html, overlay.html e musica.html) ----------
+function creaMusica(manda){
+  const AZIONE = 'TrolloBot Musica', LOGIN = 'TrolloBot Collega Spotify', attese = new Map(), chieste = new Map();
+  try { JSON.parse(localStorage.getItem('trollo:chieste') || '[]').forEach(([k, v]) => { if (Date.now() - v.t < 12 * 3600e3) chieste.set(k, v); }); } catch {}
+  const semplice = x => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const trova = m => { for (let x = m, i = 0; x && i < 5; i++, x = x.data){ if (typeof x === 'string'){ try { x = JSON.parse(x); } catch { return null; } } if (x && x.trolloMusica) return x.trolloMusica; } return null; };
+  function azione(args, ms = 15000, nome = AZIONE){
+    const id = 'mus-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    return new Promise(ok => {
+      const fine = x => { if (attese.delete(id)){ clearTimeout(t); ok(x); } };
+      const t = setTimeout(() => fine({ stato: -2 }), ms); attese.set(id, fine);
+      if (!manda({ request: 'DoAction', id, action: { name: nome }, args: { id, ...args } })) fine({ stato: -1 });
+    });
+  }
+  // da chiamare per ogni messaggio di Streamer.bot: true se era roba della musica
+  function ricevi(m){
+    if (m && typeof m.id === 'string' && m.id.startsWith('mus-')){ if (m.status === 'error') attese.get(m.id)?.({ stato: -3 }); return true; }
+    const t = trova(m); if (!t) return false;
+    if (t.login){ api.quandoLogin?.(t.login); return true; }
+    if (t.collegamento) api.quandoStato?.(t.collegamento);
+    // una canzone messa in coda da qualsiasi copia di TrolloBot: ricordo chi l'ha chiesta
+    if (t.metodo === 'POST' && /queue/.test(t.via || '') && t.stato >= 200 && t.stato < 300 && t.nota) try {
+      const n = JSON.parse(t.nota); n.t = Date.now(); chieste.set(n.uri, n); while (chieste.size > 80) chieste.delete(chieste.keys().next().value);
+      localStorage.setItem('trollo:chieste', JSON.stringify([...chieste])); } catch {}
+    attese.get(t.id)?.(t); return true;
+  }
+  const chiama = (metodo, via, nota) => azione({ azione: 'chiama', metodo, via, nota: nota ? JSON.stringify(nota) : '' });
+  const bene = r => r.stato >= 200 && r.stato < 300;
+  function errore(r){
+    const e = (r.corpo && r.corpo.error) || {}, m = String(e.message || ''), perche = String(e.reason || '');
+    if (r.stato === -1) return { errore: 'Streamer.bot non è collegato', tecnico: true };
+    if (r.stato === -3) return { errore: 'in Streamer.bot manca l\'azione “' + AZIONE + '”: importala dalla scheda 🎶 Musica', tecnico: true };
+    if (r.stato === -2 || r.stato === 0 || r.stato >= 500) return { errore: 'Spotify non risponde, riprova tra poco' };
+    if (r.stato === 401) return { errore: 'Spotify non è collegato: collegalo dalla scheda 🎶 Musica', tecnico: true };
+    if (perche === 'NO_ACTIVE_DEVICE' || (r.stato === 404 && /device|player/i.test(m))) return { errore: 'Spotify non sta suonando niente' };
+    if (r.stato === 403) return { errore: /premium/i.test(m + perche) ? 'serve Spotify Premium' : 'Spotify non lo permette' + (m ? ' (' + m + ')' : ''), tecnico: true };
+    if (r.stato === 429) return { errore: 'troppe richieste tutte insieme, riprova tra poco' };
+    return { errore: m || 'errore ' + r.stato };
+  }
+  function brano(t){
+    if (!t) return null;
+    const img = [...((t.album || t.show || {}).images || t.images || [])].sort((a, b) => (b.width || 0) - (a.width || 0));
+    return { uri: t.uri, uri2: (t.linked_from || {}).uri || '', titolo: t.name || '', artista: t.artists ? t.artists.map(a => a.name).join(', ') : (t.show || {}).name || '', album: (t.album || {}).name || '',
+      copertina: (img.find(i => i.width && i.width <= 320) || img[0] || {}).url || '', durata: t.duration_ms || 0, esplicita: !!t.explicit, link: (t.external_urls || {}).spotify || '' };
+  }
+  const chi = b => { const n = chieste.get(b.uri) || chieste.get(b.uri2) || [...chieste.values()].find(x => x.titolo && semplice(x.titolo) === semplice(b.titolo) && semplice(x.artista) === semplice(b.artista)); return n ? n.utente : ''; };
+  const api = {
+    AZIONE, LOGIN, azione, ricevi, quandoLogin: null, quandoStato: null,
+    async ora(){
+      const r = await chiama('GET', '/me/player/currently-playing?additional_types=track,episode');
+      if (!bene(r)) return { ...errore(r), stato: r.stato };
+      if (!r.corpo || !r.corpo.item) return { suona: false };
+      const b = brano(r.corpo.item); return { ...b, suona: !!r.corpo.is_playing, progresso: r.corpo.progress_ms || 0, chiesta: chi(b) };
+    },
+    async prossima(){ const r = await chiama('GET', '/me/player/queue'); const b = bene(r) && r.corpo ? brano((r.corpo.queue || [])[0]) : null; return b ? { ...b, chiesta: chi(b) } : null; },
+    async salta(){ const r = await chiama('POST', '/me/player/next'); return bene(r) ? { ok: true } : errore(r); },
+    // cerca la canzone, controlla i limiti e la mette in coda
+    async richiedi(testo, utente, piattaforma, m){
+      testo = String(testo || '').trim().slice(0, 200);
+      const id = (testo.match(/(?:open\.spotify\.com\/(?:intl-[a-z-]+\/)?track\/|spotify:track:)([A-Za-z0-9]{22})/) || [])[1];
+      let t;
+      if (id){
+        const r = await chiama('GET', '/tracks/' + id);
+        if (!bene(r)) return r.stato === 404 || r.stato === 400 ? { errore: 'quel link di Spotify non è valido' } : errore(r);
+        t = r.corpo;
+      } else if (/https?:\/\/|www\./i.test(testo)) return { errore: 'va bene solo il link di una canzone di Spotify, oppure il titolo' };
+      else {
+        const r = await chiama('GET', '/search?type=track&limit=5&q=' + encodeURIComponent(testo));
+        if (!bene(r)) return errore(r);
+        const l = ((r.corpo || {}).tracks || {}).items || [];
+        t = m.noEsplicite ? l.find(x => !x.explicit) : l[0];
+        if (!t) return { errore: l.length ? 'ho trovato solo versioni esplicite' : 'non ho trovato “' + testo + '”' };
+      }
+      const b = brano(t), max = Number(m.maxMinuti) || 0, dove = (b.titolo + ' ' + b.artista).toLowerCase();
+      if (m.noEsplicite && b.esplicita) return { errore: '“' + b.titolo + '” è esplicita, non si può chiedere' };
+      if (max > 0 && b.durata > max * 60000) return { errore: '“' + b.titolo + '” è troppo lunga (massimo ' + max + ' minuti)' };
+      if (String(m.vietate || '').toLowerCase().split(/[,\n]+/).map(x => x.trim()).filter(Boolean).some(v => dove.includes(v))) return { errore: '“' + b.titolo + '” non si può chiedere' };
+      const q = await chiama('POST', '/me/player/queue?uri=' + encodeURIComponent(b.uri), { uri: b.uri, titolo: b.titolo, artista: b.artista, utente, piattaforma });
+      return bene(q) ? { ok: true, brano: b } : errore(q);
+    }
+  };
+  return api;
+}
+
+let A = { stile: 'trollo', sfondo: 'scuro', font: 'Chakra Petch', auto: false, colore: '#e5132b', dim: 100, pos: 'sinistra', chiesta: true, tempo: true, prossima: false, album: false, etichetta: 'In riproduzione', pausa: 'nascondi' };
+let ora = null, poi = null, letto = 0, coloreCop = '', uri = '';
+const lum = h => { const [r, g, b] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(x => x <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
+const chiaro = h => { let c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), x = h; for (let i = 0; i < 12 && lum(x) < .22; i++){ c = c.map(v => Math.round(v + (255 - v) * .14)); x = '#' + c.map(v => v.toString(16).padStart(2, '0')).join(''); } return x; };
+const mmss = ms => { const s = Math.max(0, Math.floor(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+
+function disegna(){
+  const b = document.body, r = document.documentElement.style, c = (A.auto && coloreCop) || (/^#[0-9a-f]{6}$/i.test(A.colore) ? A.colore : '#e5132b');
+  b.className = ['s-' + A.stile, 'sf-' + A.sfondo, A.pos, ora && !ora.suona ? 'ferma' : '', b.classList.contains('nuova') ? 'nuova' : ''].filter(Boolean).join(' ');
+  r.setProperty('--c', A.stile === 'trollo' ? c : chiaro(c)); r.setProperty('--ct', chiaro(c)); r.setProperty('--cs', lum(c) > .3 ? '#0e0e0e' : '#fff'); r.setProperty('--z', (Number(A.dim) || 100) / 100); r.setProperty('--f', '"' + String(A.font).replace(/[^\w ]/g, '') + '"');
+  $('w').classList.toggle('via', !ora || !ora.titolo || (!ora.suona && A.pausa !== 'mostra'));
+  if (!ora || !ora.titolo) return;
+  $('et').textContent = ora.suona ? A.etichetta : 'In pausa'; $('et').hidden = !A.etichetta;
+  $('ti').firstChild.textContent = ora.titolo; $('ar').textContent = ora.artista;
+  $('al').textContent = ora.album; $('al').hidden = !A.album || !ora.album;
+  $('ch').lastChild.textContent = ora.chiesta || ''; $('ch').hidden = !A.chiesta || !ora.chiesta;
+  $('te').hidden = !A.tempo || !ora.durata; $('t2').textContent = mmss(ora.durata);
+  $('pr').textContent = poi ? 'Poi: ' + poi.titolo + ' · ' + poi.artista : ''; $('pr').hidden = !A.prossima || !poi;
+  tempo(); misura();
+}
+function misura(){
+  const ti = $('ti'); ti.classList.remove('lungo'); const in_piu = ti.firstChild.offsetWidth - ti.clientWidth;
+  if (in_piu > 2){ ti.style.setProperty('--s', -in_piu + 'px'); ti.style.setProperty('--d', Math.max(5, in_piu / 28 + 4) + 's'); ti.classList.add('lungo'); }
+  if (DEMO && parent !== window){ const z = (Number(A.dim) || 100) / 100; parent.postMessage({ misure: { l: $('w').offsetWidth * z, a: $('w').offsetHeight * z } }, '*'); }
+}
+function tempo(){ if (!ora || !ora.durata) return; const p = Math.min(ora.durata, ora.progresso + (ora.suona ? Date.now() - letto : 0)); $('t1').textContent = mmss(p); $('ba').style.width = p / ora.durata * 100 + '%'; }
+setInterval(tempo, 500);
+
+// copertina e colore più vivo che c'è dentro
+function copertina(url){
+  const css = url ? 'url("' + url.replace(/["\\\n]/g, '') + '")' : 'none', v = document.documentElement.style; v.setProperty('--img', css); $('bg').style.backgroundImage = css;
+  coloreCop = ''; if (!url) return;
+  const i = new Image(); i.crossOrigin = 'anonymous';
+  i.onload = () => { try {
+    const k = document.createElement('canvas'); k.width = k.height = 24; const g = k.getContext('2d'); g.drawImage(i, 0, 0, 24, 24); const d = g.getImageData(0, 0, 24, 24).data; let m = -1, c = null;
+    for (let n = 0; n < d.length; n += 4){ const a = Math.max(d[n], d[n + 1], d[n + 2]), b = Math.min(d[n], d[n + 1], d[n + 2]), s = a ? (a - b) / a * (a / 255) : 0; if (s > m){ m = s; c = [d[n], d[n + 1], d[n + 2]]; } }
+    coloreCop = m > .15 ? '#' + c.map(x => x.toString(16).padStart(2, '0')).join('') : '#efe9dc'; if (A.auto) disegna(); } catch {} };
+  i.src = url;
+}
+function mostra(j){
+  letto = Date.now(); const cambia = (j.uri || '') !== uri; ora = j;
+  if (cambia){ uri = j.uri || ''; if (j.titolo){ copertina(j.copertina); document.body.classList.remove('nuova'); void document.body.offsetWidth; document.body.classList.add('nuova'); setTimeout(() => document.body.classList.remove('nuova'), 700); } }
+  disegna(); return cambia;
+}
+document.fonts?.ready.then(misura); document.fonts?.addEventListener?.('loadingdone', misura);
+
+if (DEMO){
+  const svg = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#1b2a4a"/><circle cx="66" cy="38" r="24" fill="#f2a33a"/><path d="M0 78 30 46l22 24 16-14 32 30v14H0z" fill="#d1495b"/></svg>');
+  poi = { titolo: 'Notte in autostrada', artista: 'I Corrieri' };
+  mostra({ uri: 'demo', titolo: 'La canzone che sta suonando', artista: 'Artista di prova', album: 'Album di prova', copertina: svg, durata: 214000, progresso: 83000, suona: true, chiesta: 'Mario' });
+  window.addEventListener('message', e => { if (e.source === parent && e.data && e.data.aspetto){ A = { ...A, ...e.data.aspetto }; disegna(); } });
+  parent.postMessage({ widgetPronto: 1 }, '*');
+} else {
+  let ws = null, giro = 0, sb = { host: '192.168.0.2', porta: 9080 }, firma = '', timer = null, inCorso = false, codaLetta = 0;
+  const musica = creaMusica(o => { if (!ws || ws.readyState !== 1) return false; ws.send(JSON.stringify(o)); return true; });
+  const collega = () => {
+    const l = [...new Set([sb.host, '192.168.0.2', '127.0.0.1'].filter(Boolean))]; let s, aperto = false;
+    const ancora = () => { if (ws !== s) return; ws = null; if (!aperto) giro++; setTimeout(collega, aperto || giro % l.length === 0 ? 4000 : 300); };
+    try { s = new WebSocket('ws://' + l[giro % l.length] + ':' + (Number(sb.porta) || 9080) + '/'); } catch { giro++; return setTimeout(collega, 4000); }
+    ws = s; setTimeout(() => { if (!aperto) try { s.close(); } catch {} }, 4000);
+    s.onopen = () => { aperto = true; s.send(JSON.stringify({ request: 'Subscribe', id: 'iscrivi', events: { General: ['Custom'] } })); chiedi(); };
+    s.onmessage = e => { try { musica.ricevi(JSON.parse(e.data)); } catch {} }; s.onclose = ancora; s.onerror = () => {};
+  };
+  // chiede la canzone ogni 4 secondi; se qualcosa non va aspetta di più
+  async function chiedi(){
+    clearTimeout(timer); if (inCorso) return; let tra = 4000;
+    if (!document.hidden){
+      inCorso = true;
+      try {
+        const j = await musica.ora();
+        if (j.errore){ tra = j.stato === 429 ? 30000 : j.stato === -1 ? 3000 : 8000; if ([401, -3].includes(j.stato)) mostra({}); else if (Date.now() - letto > 60000) mostra({}); }
+        else { const cambia = mostra(j); if (!j.titolo) tra = 6000; else if (j.suona && j.durata) tra = Math.min(tra, Math.max(1200, j.durata - j.progresso + 700));
+          if (A.prossima && j.titolo && (cambia || Date.now() - codaLetta > 20000)){ codaLetta = Date.now(); poi = await musica.prossima(); disegna(); } }
+      } catch {}
+      inCorso = false;
+    }
+    timer = setTimeout(chiedi, tra);
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) chiedi(); });
+  async function impostazioni(){
+    try { const r = await fetch(BASE + 'impostazioni.json?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return; const i = (await r.json()).impostazioni || {};
+      const w = (i.musica || {}).widget || {}, f = JSON.stringify([w, i.sb]); if (f === firma) return; const prima = JSON.stringify(sb); firma = f; A = { ...A, ...w }; if (i.sb) sb = { ...sb, ...i.sb }; disegna();
+      if (ws && JSON.stringify(sb) !== prima) try { giro = 0; ws.close(); } catch {} } catch {}
+  }
+  (async () => { await impostazioni(); collega(); setInterval(impostazioni, 20000);
+    setInterval(async () => { try { const m = (await (await fetch(BASE + 'musica.html?t=' + Date.now(), { cache: 'no-store' })).text()).match(new RegExp('const VERSIONE' + " = '([^']+)'")); if (m && m[1] !== VERSIONE) location.reload(); } catch {} }, 180000); })();
+}
+</script>
+</body>
+</html>
