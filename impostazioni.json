@@ -1,6 +1,6 @@
 {
  "versione": 1,
- "salvato": "2026-12-30T16:34:48.452Z",
+ "salvato": "2026-12-30T16:35:14.142Z",
  "impostazioni": {
   "sb": {
    "host": "192.168.0.2",
@@ -238,7 +238,7 @@
   "riscattabiliPiatt": {},
   "riscattabiliVol": {
    "QUA-CK": 0.91,
-   "Poldo": 0.51
+   "Poldo": 0.45
   },
   "riscattabiliTTS": {
    "TTS": true
