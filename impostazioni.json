@@ -1,6 +1,6 @@
 {
  "versione": 1,
- "salvato": "2026-12-30T14:57:40.791Z",
+ "salvato": "2026-12-30T16:06:38.000Z",
  "impostazioni": {
   "sb": {
    "host": "192.168.0.2",
@@ -524,7 +524,57 @@
   "ttsNome": false,
   "ttsVel": 1,
   "ttsMax": 190,
-  "ttsVietate": ""
+  "ttsVietate": "",
+  "musica": {
+   "attiva": true,
+   "comando": "!sr",
+   "acc": {
+    "gr": [
+     "mod",
+     "sub"
+    ],
+    "si": [],
+    "no": []
+   },
+   "attesa": 60,
+   "premio": "Richiedi Canzone",
+   "premioSkip": "SKIP",
+   "bits": 0,
+   "maxMinuti": 6,
+   "noEsplicite": true,
+   "vietate": "",
+   "skip": "!skip",
+   "skipAcc": {
+    "gr": [
+     "mod"
+    ],
+    "si": [],
+    "no": []
+   },
+   "song": "!song",
+   "rispondi": true,
+   "risposte": {
+    "ok": "🎵 {titolo} di {artista} è in coda! (chiesta da {utente})",
+    "errore": "⚠️ {utente}: {errore}",
+    "song": "🎶 Ora suona: {titolo} di {artista}{chiesta}",
+    "skip": "⏭️ Canzone saltata da {utente}"
+   },
+   "widget": {
+    "stile": "trollo",
+    "sfondo": "copertina",
+    "font": "Chakra Petch",
+    "auto": true,
+    "colore": "#e5132b",
+    "dim": 100,
+    "pos": "sinistra",
+    "chiesta": true,
+    "tempo": true,
+    "prossima": false,
+    "album": false,
+    "etichetta": "In riproduzione",
+    "pausa": "nascondi"
+   }
+  }
  },
  "pagina": {}
 }
