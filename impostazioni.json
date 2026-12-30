@@ -1,6 +1,6 @@
 {
  "versione": 1,
- "salvato": "2026-12-30T16:35:36.151Z",
+ "salvato": "2026-12-30T17:15:02.879Z",
  "impostazioni": {
   "sb": {
    "host": "192.168.0.2",
@@ -282,6 +282,12 @@
    }
   },
   "comandi": [
+   {
+    "c": "!sipuòfare",
+    "s": "si-puo-fareee.mp3",
+    "a": "",
+    "cd": 62
+   },
    {
     "c": "!colpadi",
     "s": "colpa-di-salvini-matteo-salvini.mp3",
