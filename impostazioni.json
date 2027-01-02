@@ -1,6 +1,6 @@
 {
  "versione": 1,
- "salvato": "2026-12-30T19:39:31.447Z",
+ "salvato": "2027-01-02T18:39:59.167Z",
  "impostazioni": {
   "sb": {
    "host": "192.168.0.2",
@@ -469,7 +469,7 @@
     "c": "!cuzzimma",
     "s": "",
     "a": "",
-    "cd": 30,
+    "cd": 0,
     "r": "👼{utente}  ha la benedizione di Santa Cuzzi al {numero}%👼"
    },
    {
