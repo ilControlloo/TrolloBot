@@ -1,6 +1,6 @@
 {
  "versione": 1,
- "salvato": "2027-01-02T18:39:59.167Z",
+ "salvato": "2027-01-02T18:40:14.478Z",
  "impostazioni": {
   "sb": {
    "host": "192.168.0.2",
@@ -476,7 +476,7 @@
     "c": "!trolliente",
     "s": "",
     "a": "",
-    "cd": 10,
+    "cd": 0,
     "r": "🧠 {bersaglio} ha il Trolliente Cuzzativo del: {numero}%🧠"
    },
    {
